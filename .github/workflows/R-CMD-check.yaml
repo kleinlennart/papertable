@@ -5,7 +5,27 @@ name: R-CMD-check
 on:
   push:
     branches: [main]
+    # Not for changes that can't break the package. *.md is only the top folder:
+    # the expected results of the tests are .md files too
+    paths-ignore: &docs
+      - "*.md"
+      - "*.qmd"
+      - "man/figures/**"
+      - "inst/skills/**"
+      - "vignettes/**"
+      - "pkgdown/**"
+      - "_pkgdown.yml"
+      - "scripts/**"
+      - "inst/WORDLIST"
+      - ".claude/**"
+      - ".vscode/**"
+      - ".mcp.json"
+      - ".gitignore"
+      - "skills-lock.json"
+      - ".github/workflows/pkgdown.yaml"
   pull_request:
+    paths-ignore: *docs
+  workflow_dispatch:
 
 permissions:
   contents: read

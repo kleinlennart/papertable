@@ -5,7 +5,12 @@ name: Format
 on:
   push:
     branches: [main]
+    paths: &code
+      - "**.R"
+      - "air.toml"
+      - ".github/workflows/format-check.yaml"
   pull_request:
+    paths: *code
 
 permissions:
   contents: read

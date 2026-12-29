@@ -1,11 +1,24 @@
 # Workflow derived from https://github.com/r-lib/actions/tree/v2/examples
 # Written by usethis::use_github_action("pkgdown"). Added: Quarto, for the article; no page for
-# AGENTS.md; and quiet = FALSE, or the log hides why an article fails.
+# AGENTS.md; quiet = FALSE, or the log hides why an article fails; and the paths.
 # Actions are locked to commits in actions.lock: run `gh actions-lock` after changing a `uses:`.
 on:
   push:
     branches: [main, master]
+    # Only for what the website shows
+    paths: &site
+      - "README.md"
+      - "NEWS.md"
+      - "LICENSE.md"
+      - "DESCRIPTION"
+      - "R/**"
+      - "man/**"
+      - "vignettes/**"
+      - "pkgdown/**"
+      - "_pkgdown.yml"
+      - ".github/workflows/pkgdown.yaml"
   pull_request:
+    paths: *site
   release:
     types: [published]
   workflow_dispatch:
