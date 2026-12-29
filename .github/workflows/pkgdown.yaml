@@ -1,63 +1,54 @@
-# Builds the website and puts it on GitHub Pages (Settings > Pages > Source: GitHub Actions).
-# From https://github.com/r-lib/actions/tree/v2/examples
+# Workflow derived from https://github.com/r-lib/actions/tree/v2/examples
+# Written by usethis::use_github_action("pkgdown"). Added: Quarto, for the article; no page for
+# AGENTS.md; and quiet = FALSE, or the log hides why an article fails.
 # Actions are locked to commits in actions.lock: run `gh actions-lock` after changing a `uses:`.
-name: Website
-
 on:
   push:
-    branches: [main]
+    branches: [main, master]
   pull_request:
   release:
     types: [published]
   workflow_dispatch:
 
-permissions:
-  contents: read
+name: pkgdown.yaml
+
+permissions: read-all
 
 jobs:
   pkgdown:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-    # One deploy at a time
+    # Only restrict concurrency for non-PR jobs
     concurrency:
       group: pkgdown-${{ github.event_name != 'pull_request' || github.run_id }}
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v7.0.1
+
       - uses: r-lib/actions/setup-pandoc@v2.14.1
+
       - uses: quarto-dev/quarto-actions/setup@v2.2.0
+
       - uses: r-lib/actions/setup-r@v2.14.1
-        with:
-          use-public-rspm: true
+
       - uses: r-lib/actions/setup-r-dependencies@v2.14.1
         with:
           extra-packages: any::pkgdown, local::.
           needs: website
-      - run: rm AGENTS.md # pkgdown would make a page of it
-      - name: Build the website
-        # quiet = FALSE: otherwise the log hides why an article fails
-        run: |
-          pkgdown::build_site_github_pages(
-            new_process = FALSE, install = FALSE, quiet = FALSE
-          )
-        shell: Rscript {0}
-      - if: github.event_name != 'pull_request'
-        uses: actions/upload-pages-artifact@v5.0.1
-        with:
-          path: docs
 
-  deploy:
-    if: github.event_name != 'pull_request'
-    needs: pkgdown
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v5.0.1
+      - name: Remove AGENTS.md
+        run: rm AGENTS.md
+
+      - name: Build site
+        run: pkgdown::build_site_github_pages(new_process = FALSE, install = FALSE, quiet = FALSE)
+        shell: Rscript {0}
+
+      - name: Deploy to GitHub pages 🚀
+        if: github.event_name != 'pull_request'
+        uses: JamesIves/github-pages-deploy-action@v4.8.0
+        with:
+          clean: false
+          branch: gh-pages
+          folder: docs
