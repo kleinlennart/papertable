@@ -16,6 +16,14 @@
       "source": "posit-dev/skills",
       "sourceType": "github"
     },
+    "latex-manuals": {
+      "commit": "cc255587e87161f9f639bef683f903da47d570cb",
+      "computedHash": "a01b76e4f77f82098677c26f9f749fbda4e4a76c06d7851d558ecd996fffbc1b",
+      "installMode": "copy",
+      "skillPath": "skills/latex-manuals/SKILL.md",
+      "source": "kleinlennart/latex-manuals",
+      "sourceType": "github"
+    },
     "quarto-authoring": {
       "commit": "2cacc6651c71834cdfa2055be63642c743669c2a",
       "computedHash": "a14760c30fdbca9f2cd26a6d206c8d3fe57e9ff9643a90e1f36f3b7816e37ddb",
