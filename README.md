@@ -4,6 +4,16 @@
 
 # {papertable}
 
+<!-- badges: start -->
+
+[![R-CMD-check](https://github.com/kleinlennart/papertable/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/kleinlennart/papertable/actions/workflows/R-CMD-check.yaml)
+[![LaTeX and
+Quarto](https://github.com/kleinlennart/papertable/actions/workflows/latex.yaml/badge.svg)](https://github.com/kleinlennart/papertable/actions/workflows/latex.yaml)
+[![Website](https://img.shields.io/badge/website-papertable-009edb.svg)](https://kleinlennart.github.io/papertable/)
+[![License:
+MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/kleinlennart/papertable/blob/main/LICENSE.md)
+<!-- badges: end -->
+
 **{papertable}** turns regression models into tables that are ready for
 a paper. You name the rows, and it takes care of the rest: standard
 errors, stars, notes, and a clean layout that follows the [Style
@@ -51,6 +61,13 @@ can read, such as those from [`lm()`](https://rdrr.io/r/stats/lm.html),
 [`glm()`](https://rdrr.io/r/stats/glm.html), and
 [`fixest::feols()`](https://lrberge.github.io/fixest/reference/feols.html).
 
+## Install
+
+``` r
+# install.packages("pak")
+pak::pak("kleinlennart/papertable")
+```
+
 ## Details it gets right
 
 {papertable} is opinionated. You can set up much of this in other
@@ -82,13 +99,6 @@ packages too, but here it is the default:
   that the paper needs, at the top of the file.
 - **Typos don’t go unnoticed:** a message names every label that is in
   none of the models.
-
-## Install
-
-``` r
-# install.packages("pak")
-pak::pak("kleinlennart/papertable")
-```
 
 ## Put it in the paper
 

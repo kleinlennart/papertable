@@ -34,6 +34,13 @@ knitr::knit_hooks$set(document = \(x) {
 
 # {papertable}
 
+<!-- badges: start -->
+[![R-CMD-check](https://github.com/kleinlennart/papertable/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/kleinlennart/papertable/actions/workflows/R-CMD-check.yaml)
+[![LaTeX and Quarto](https://github.com/kleinlennart/papertable/actions/workflows/latex.yaml/badge.svg)](https://github.com/kleinlennart/papertable/actions/workflows/latex.yaml)
+[![Website](https://img.shields.io/badge/website-papertable-009edb.svg)](https://kleinlennart.github.io/papertable/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/kleinlennart/papertable/blob/main/LICENSE.md)
+<!-- badges: end -->
+
 **{papertable}** turns regression models into tables that are ready for a paper. You name the rows, and it takes care of the rest: standard errors, stars, notes, and a clean layout that follows the [Style Manual](https://connect.apsanet.org/stylemanual/wp-content/uploads/sites/43/2023/12/Style-Manual-for-Political-Science-December-2023-Revision.pdf) of the American Political Science Association (APSA). No number is copied by hand, to ensure reproducibility.
 
 ## One table for LaTeX and Quarto
@@ -80,6 +87,13 @@ You can use the same `labels` for every table.
 
 It works with the models that {modelsummary} can read, such as those from `lm()`, `glm()`, and `fixest::feols()`.
 
+## Install
+
+```r
+# install.packages("pak")
+pak::pak("kleinlennart/papertable")
+```
+
 ## Details it gets right
 
 {papertable} is opinionated. You can set up much of this in other packages too, but here it is the default:
@@ -95,13 +109,6 @@ It works with the models that {modelsummary} can read, such as those from `lm()`
 - **Special characters are safe:** a `%`, `&`, or `_` in a label or note doesn't break the LaTeX document.
 - **No guessing about the preamble:** `save_tex()` lists the LaTeX lines that the paper needs, at the top of the file.
 - **Typos don't go unnoticed:** a message names every label that is in none of the models.
-
-## Install
-
-```r
-# install.packages("pak")
-pak::pak("kleinlennart/papertable")
-```
 
 ## Put it in the paper
 
