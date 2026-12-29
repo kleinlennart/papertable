@@ -48,6 +48,14 @@ can read, such as those from [`lm()`](https://rdrr.io/r/stats/lm.html),
 [`glm()`](https://rdrr.io/r/stats/glm.html), and
 [`fixest::feols()`](https://lrberge.github.io/fixest/reference/feols.html).
 
+## Install
+
+``` r
+
+# install.packages("pak")
+pak::pak("kleinlennart/papertable")
+```
+
 ## Details it gets right
 
 {papertable} is opinionated. You can set up much of this in other
@@ -80,14 +88,6 @@ packages too, but here it is the default:
   lists the LaTeX lines that the paper needs, at the top of the file.
 - **Typos don’t go unnoticed:** a message names every label that is in
   none of the models.
-
-## Install
-
-``` r
-
-# install.packages("pak")
-pak::pak("kleinlennart/papertable")
-```
 
 ## Put it in the paper
 

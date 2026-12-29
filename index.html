@@ -63,6 +63,8 @@
   <main id="main" class="col-md-9"><div class="section level1">
 <div class="page-header"><h1 id="papertable">{papertable}<a class="anchor" aria-label="anchor" href="#papertable"></a>
 </h1></div>
+<!-- badges: start -->
+
 <p><strong>{papertable}</strong> turns regression models into tables that are ready for a paper. You name the rows, and it takes care of the rest: standard errors, stars, notes, and a clean layout that follows the <a href="https://connect.apsanet.org/stylemanual/wp-content/uploads/sites/43/2023/12/Style-Manual-for-Political-Science-December-2023-Revision.pdf" class="external-link">Style Manual</a> of the American Political Science Association (APSA). No number is copied by hand, to ensure reproducibility.</p>
 <div class="section level2">
 <h2 id="one-table-for-latex-and-quarto">One table for LaTeX and Quarto<a class="anchor" aria-label="anchor" href="#one-table-for-latex-and-quarto"></a>
@@ -112,6 +114,13 @@
 <p>It works with the models that <a href="https://modelsummary.com" class="external-link">{modelsummary}</a> can read, such as those from <a href="https://rdrr.io/r/stats/lm.html" class="external-link"><code>lm()</code></a>, <a href="https://rdrr.io/r/stats/glm.html" class="external-link"><code>glm()</code></a>, and <a href="https://lrberge.github.io/fixest/reference/feols.html" class="external-link"><code>fixest::feols()</code></a>.</p>
 </div>
 <div class="section level2">
+<h2 id="install">Install<a class="anchor" aria-label="anchor" href="#install"></a>
+</h2>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># install.packages("pak")</span></span>
+<span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"kleinlennart/papertable"</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level2">
 <h2 id="details-it-gets-right">Details it gets right<a class="anchor" aria-label="anchor" href="#details-it-gets-right"></a>
 </h2>
 <p>{papertable} is opinionated. You can set up much of this in other packages too, but here it is the default:</p>
@@ -139,13 +148,6 @@
 <li>
 <strong>Typos don’t go unnoticed:</strong> a message names every label that is in none of the models.</li>
 </ul>
-</div>
-<div class="section level2">
-<h2 id="install">Install<a class="anchor" aria-label="anchor" href="#install"></a>
-</h2>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># install.packages("pak")</span></span>
-<span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"kleinlennart/papertable"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="put-it-in-the-paper">Put it in the paper<a class="anchor" aria-label="anchor" href="#put-it-in-the-paper"></a>
@@ -293,7 +295,15 @@ The file R writes: <code>tables/cars.tex</code>
 </ul>
 </div>
 
-
+<div class="dev-status">
+<h2 data-toc-skip>Dev status</h2>
+<ul class="list-unstyled">
+<li><a href="https://github.com/kleinlennart/papertable/actions/workflows/R-CMD-check.yaml" class="external-link"><img src="https://github.com/kleinlennart/papertable/actions/workflows/R-CMD-check.yaml/badge.svg" alt="R-CMD-check"></a></li>
+<li><a href="https://github.com/kleinlennart/papertable/actions/workflows/latex.yaml" class="external-link"><img src="https://github.com/kleinlennart/papertable/actions/workflows/latex.yaml/badge.svg" alt="LaTeX and Quarto"></a></li>
+<li><a href="https://kleinlennart.github.io/papertable/"><img src="https://img.shields.io/badge/website-papertable-009edb.svg" alt="Website"></a></li>
+<li><a href="https://github.com/kleinlennart/papertable/blob/main/LICENSE.md" class="external-link"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a></li>
+</ul>
+</div>
 
   </aside>
 </div>
