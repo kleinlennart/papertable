@@ -3,7 +3,8 @@ title: "An example with survey data"
 format:
   html:
     toc: true
-  pdf: default
+# Only HTML here: pkgdown renders every format, and its CI job has no LaTeX.
+# For a PDF: quarto render survey-data.qmd --to pdf
 ---
 
 This example goes from a survey to two finished tables. Render it as a web page or as a PDF: the code is the same for both.
