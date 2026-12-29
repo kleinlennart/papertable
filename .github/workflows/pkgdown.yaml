@@ -1,4 +1,4 @@
-# Builds the website and puts it on GitHub Pages, through the branch gh-pages.
+# Builds the website and puts it on GitHub Pages (Settings > Pages > Source: GitHub Actions).
 # From https://github.com/r-lib/actions/tree/v2/examples
 # Actions are locked to commits in actions.lock: run `gh actions-lock` after changing a `uses:`.
 name: Website
@@ -23,8 +23,6 @@ jobs:
       group: pkgdown-${{ github.event_name != 'pull_request' || github.run_id }}
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
-    permissions:
-      contents: write
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: r-lib/actions/setup-pandoc@v2.14.1
@@ -44,10 +42,22 @@ jobs:
             new_process = FALSE, install = FALSE, quiet = FALSE
           )
         shell: Rscript {0}
-      - name: Deploy
-        if: github.event_name != 'pull_request'
-        uses: JamesIves/github-pages-deploy-action@v4.9.0
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5.0.1
         with:
-          clean: false
-          branch: gh-pages
-          folder: docs
+          path: docs
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: pkgdown
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5.0.1
