@@ -1,0 +1,151 @@
+# Make a regression table
+
+`reg_table()` turns one or more regression models into a table that is
+ready for a paper. It shows the coefficients you name, their standard
+errors in parentheses, stars for significance, and the number of
+observations. The style follows the American Political Science
+Association (APSA).
+
+## Usage
+
+``` r
+reg_table(
+  models,
+  labels,
+  note = NULL,
+  rows = NULL,
+  digits = 3,
+  stars = c(`*` = 0.05, `**` = 0.01, `***` = 0.001),
+  ...
+)
+```
+
+## Arguments
+
+- models:
+
+  A model, or a list of models. The names of the list are the column
+  titles. Without names, the columns are (1), (2), and so on. Any model
+  that modelsummary can read works, such as those from
+  [`lm()`](https://rdrr.io/r/stats/lm.html),
+  [`glm()`](https://rdrr.io/r/stats/glm.html), or
+  [`fixest::feols()`](https://lrberge.github.io/fixest/reference/feols.html).
+
+- labels:
+
+  The rows of the table, in order:
+  `c(name_in_model = "Name in the table")`. Coefficients without a label
+  are not shown. If a label is in none of the models, a message tells
+  you, so you can use the same labels for all tables and still notice a
+  typo.
+
+- note:
+
+  One or more lines below the table, in Markdown: `*Source:*` prints in
+  italics.
+
+- rows:
+
+  More rows below the coefficients, written like `labels`:
+  `c("FE: country" = "Country fixed effects")`.
+
+- digits:
+
+  Number of decimal places. A number that is too small for them shows as
+  \< 0.001, or as \> -0.001 if it is negative, and a message names its
+  row. A larger unit helps, such as income in 1,000 dollars instead of
+  dollars.
+
+- stars:
+
+  The stars and their significance levels. The line that explains them
+  follows by itself. `FALSE` turns both off.
+
+- ...:
+
+  More arguments for
+  [`modelsummary::modelsummary()`](https://modelsummary.com/man/modelsummary.html),
+  all except `output`.
+
+## Value
+
+A tinytable.
+
+## Details
+
+The same table works in a LaTeX paper (see
+[`save_tex()`](https://kleinlennart.github.io/papertable/reference/save_tex.md))
+and in a Quarto document, as HTML or PDF. In a script or the terminal,
+it prints as text.
+
+## Change the table
+
+Everything you add in `...` goes to
+[`modelsummary::modelsummary()`](https://modelsummary.com/man/modelsummary.html)
+and replaces the default of `reg_table()`. Some common changes:
+
+|                               |                          |
+|-------------------------------|--------------------------|
+| To get                        | Add                      |
+| robust standard errors        | `vcov = "HC2"`           |
+| clustered standard errors     | `vcov = ~country`        |
+| confidence intervals          | `statistic = "conf.int"` |
+| odds ratios for a logit model | `exponentiate = TRUE`    |
+
+Robust and clustered standard errors need the sandwich package.
+
+The result is a tinytable, so you can go on with functions such as
+[`tinytable::style_tt()`](https://vincentarelbundock.github.io/tinytable/man/style_tt.html)
+and
+[`tinytable::group_tt()`](https://vincentarelbundock.github.io/tinytable/man/group_tt.html).
+
+## More rows below the coefficients
+
+*N* and R² appear by themselves, R² only for models that have one. With
+`rows`, you add others by their name in modelsummary. Common names are
+`"FE: country"` for the fixed effects of a fixest model, `"logLik"`,
+`"aic"`, `"bic"`, and `"adj.r.squared"`. To see all names for a model,
+run `names(modelsummary::get_gof(model))`.
+
+Fixed effects go above *N*, everything else below R².
+
+## See also
+
+[`save_tex()`](https://kleinlennart.github.io/papertable/reference/save_tex.md)
+to save the table for a LaTeX paper.
+
+## Examples
+
+``` r
+models <- list(
+  "(1)" = lm(mpg ~ wt, data = mtcars),
+  "(2)" = lm(mpg ~ wt + hp, data = mtcars)
+)
+labels <- c(wt = "Weight (1,000 lbs)", hp = "Horsepower")
+
+reg_table(
+  models,
+  labels,
+  note = c("*Source:* Motor Trend, 1974.", "*Note:* OLS.")
+)
+
+    
+      // The table is complete without scripts. Only adapt rules to live theme changes.
+      if (window.TinyTableRules) {
+        window.TinyTableRules.tables.add("tinytable_ne5x9tvarttdne73h2xa");
+        window.addEventListener("load", window.TinyTableRules.watch, { once: true });
+      }
+    
+
+    #tinytable_ne5x9tvarttdne73h2xa td.tinytable_css_1, #tinytable_ne5x9tvarttdne73h2xa th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
+    #tinytable_ne5x9tvarttdne73h2xa td.tinytable_css_2, #tinytable_ne5x9tvarttdne73h2xa th.tinytable_css_2 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
+    #tinytable_ne5x9tvarttdne73h2xa td.tt-s3, #tinytable_ne5x9tvarttdne73h2xa th.tt-s3 { position: relative; text-align: center }
+    #tinytable_ne5x9tvarttdne73h2xa td.tinytable_css_4, #tinytable_ne5x9tvarttdne73h2xa th.tinytable_css_4 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
+    #tinytable_ne5x9tvarttdne73h2xa td.tinytable_css_5, #tinytable_ne5x9tvarttdne73h2xa th.tinytable_css_5 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
+    #tinytable_ne5x9tvarttdne73h2xa td.tinytable_css_6, #tinytable_ne5x9tvarttdne73h2xa th.tinytable_css_6 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
+    #tinytable_ne5x9tvarttdne73h2xa td.tt-s7, #tinytable_ne5x9tvarttdne73h2xa th.tt-s7 { position: relative; text-align: left }
+    #tinytable_ne5x9tvarttdne73h2xa td.tinytable_css_8, #tinytable_ne5x9tvarttdne73h2xa th.tinytable_css_8 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
+    
+
+      
+```
