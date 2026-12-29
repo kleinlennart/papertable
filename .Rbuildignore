@@ -1,0 +1,12 @@
+^LICENSE\.md$
+^[.]?air[.]toml$
+^\.vscode$
+^AGENTS\.md$
+^\.claude$
+^\.sources$
+^private$
+^scripts$
+^CLAUDE\.local\.md$
+^\.mcp\.json$
+^skills-lock\.json$
+^\.agents$

@@ -1,0 +1,12 @@
+.Rproj.user
+.Rhistory
+.RData
+.httr-oauth
+.DS_Store
+.quarto
+.sources/
+private/
+CLAUDE.local.md
+# Restore the skills with: npx skills install --copy
+.claude/skills/
+.agents/
