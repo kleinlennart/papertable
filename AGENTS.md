@@ -10,6 +10,12 @@ Keep it small. Before adding an argument, check whether modelsummary or tinytabl
 - Every default is a visible argument. No `options()`: the same call gives the same table on every computer.
 - Never set global options. If a dependency needs one, set it only for the call, with withr or `on.exit()`.
 - To see how a dependency works, read the source of the installed version in `.sources/`. `Rscript scripts/get-sources.R` fetches it. Git ignores the folder, so name it in a search: `rg <text> .sources/tinytable/R`. Don't rely on memory: tinytable changes often.
+- The style follows the [APSA Style Manual](https://connect.apsanet.org/stylemanual/), December 2023. The same script fetches it to `.sources/apsa/style-manual.txt`. Look a rule up there before changing a default, and say so if the manual has no rule. What the defaults rest on:
+  - Notes in this order: source, general note, specific notes, significance. *Source:* and *Note:* in italics (pp. 59-60).
+  - Stars for .05, .01, and .001, separated by semicolons. Instead of stars, p-values in a column of their own (p. 60).
+  - Probability levels without the zero before the point (.05, p. 60), other numbers below one with it (0.25, p. 29).
+  - Italic *N* for the total. Row names in sentence case, empty cells stay blank (pp. 59-60).
+  - No rule for coefficients that round to zero. `< 0.001` is a choice of this package.
 - For LaTeX packages (tabularray, siunitx, caption), use the `latex-manuals` skill if it is available.
 - Snapshots don't show whether LaTeX compiles. After a change to the output, compile a small paper with LuaLaTeX and pdfLaTeX, render a small Quarto file to HTML and PDF, and look at the pages.
 - Examples and tests use data that comes with R.

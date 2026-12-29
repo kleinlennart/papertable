@@ -1,0 +1,131 @@
+---
+title: "An example with survey data"
+format:
+  html:
+    toc: true
+  pdf: default
+---
+
+This example goes from a survey to two finished tables. Render it as a web page or as a PDF: the code is the same for both.
+
+The data are from the US General Social Survey (GSS). They come with the package {carData}, so you can run everything here yourself.
+
+```{r}
+library(papertable)
+
+# Keep only people who answered every question
+gss <- na.omit(carData::GSSvocab)
+gss$age <- gss$age / 10
+```
+
+`r format(nrow(gss), big.mark = ",")` of `r format(nrow(carData::GSSvocab), big.mark = ",")` people remain.
+
+## Three linear models
+
+Do people with more education know more words? The GSS asks for the meaning of ten words and counts the right answers.
+
+The first model has only education. The second compares people within the same survey year. The third adds age, gender, and place of birth.
+
+```{r}
+models <- list(
+  "(1)" = lm(vocab ~ educ, data = gss),
+  "(2)" = fixest::feols(vocab ~ educ | year, data = gss),
+  "(3)" = fixest::feols(
+    vocab ~ educ + age + gender + nativeBorn | year,
+    data = gss
+  )
+)
+```
+
+To name the rows, you need the names in the model. This is how to look them up:
+
+```{r}
+names(coef(models[["(3)"]]))
+```
+
+Now the table:
+
+```{r}
+labels <- c(
+  educ = "Education (years)",
+  age = "Age (decades)",
+  gendermale = "Man",
+  nativeBornyes = "Born in the US"
+)
+
+vocabulary <- reg_table(
+  models,
+  labels,
+  note = c(
+    "*Source:* General Social Survey, 1978–2016.",
+    "*Note:* OLS, unweighted. Standard errors clustered by year."
+  ),
+  rows = c("FE: year" = "Year fixed effects"),
+  vcov = ~year
+)
+```
+
+```{r}
+#| label: tbl-vocabulary
+#| tbl-cap: "Education and Vocabulary"
+vocabulary
+```
+
+```{r}
+#| include: false
+educ <- vapply(models, \(model) coef(model)[["educ"]], 0)
+stopifnot("The text no longer fits" = all(educ > 0) && diff(range(educ)) < 0.05)
+```
+
+Each additional year of education goes with `r sprintf("%.3f", educ[[1]])` more right answers (@tbl-vocabulary, model 1). The other two models change little.
+
+For a LaTeX paper, save the same table:
+
+```{r}
+save_tex(vocabulary, "tables/vocabulary.tex")
+```
+
+## A logit model, with other choices
+
+{papertable} also works with other kinds of models. This one uses the British Election Panel Study, also from {carData}: who votes for the Conservatives?
+
+Here, the table shows odds ratios with confidence intervals and no stars. A logit model has no R², so `rows` adds the log likelihood.
+
+```{r}
+#| label: tbl-conservative
+#| tbl-cap: "Attitudes to Europe and the Conservative Vote"
+beps <- carData::BEPS
+beps$conservative <- beps$vote == "Conservative"
+
+logit <- glm(
+  conservative ~ Europe + economic.cond.national + age,
+  data = beps,
+  family = binomial
+)
+
+reg_table(
+  logit,
+  labels = c(
+    Europe = "Against European integration (1–11)",
+    economic.cond.national = "View of the economy (1–5)",
+    age = "Age (years)"
+  ),
+  note = c(
+    "*Source:* British Election Panel Study, 1997–2001.",
+    "*Note:* Logit. Odds ratios with 95% confidence intervals."
+  ),
+  rows = c(logLik = "Log likelihood"),
+  digits = 2,
+  stars = FALSE,
+  exponentiate = TRUE,
+  statistic = "conf.int"
+)
+```
+
+```{r}
+#| include: false
+odds <- exp(coef(logit))[["Europe"]]
+stopifnot("The text no longer fits" = odds > 1)
+```
+
+One more point against European integration goes with `r round(100 * (odds - 1))`% higher odds of voting Conservative (@tbl-conservative).

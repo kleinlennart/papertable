@@ -4,15 +4,32 @@ Version: 0.0.0.9000
 Authors@R: 
     person("Lennart", "Klein", , "31488915+kleinlennart@users.noreply.github.com", role = c("aut", "cre", "cph"),
            comment = c(ORCID = "0000-0003-2591-2113"))
-Description: Turns regression models into tables that are ready for a paper,
-    in 'LaTeX', 'HTML', and 'Quarto' documents. A thin layer of defaults for
-    political science on top of the 'modelsummary' and 'tinytable' packages.
+Description: Turns regression models into clean tables for 'LaTeX' papers
+    and 'HTML' pages, also through 'Quarto'. The defaults follow the style
+    of the American Political Science Association, and every one of them
+    can be changed. Builds on 'modelsummary' and 'tinytable'.
 License: MIT + file LICENSE
-Config/roxygen2/version: 8.1.2
-Encoding: UTF-8
-Roxygen: list(markdown = TRUE)
+Depends: 
+    R (>= 4.1.0)
+Imports: 
+    cli,
+    litedown,
+    modelsummary (>= 2.6.0),
+    rlang,
+    scales,
+    tinytable (>= 0.20.0)
 Suggests: 
+    fixest,
+    knitr,
+    rmarkdown,
+    sandwich,
     spelling,
-    testthat (>= 3.0.0)
+    testthat (>= 3.0.0),
+    withr
+Config/Needs/website: carData, fixest, quarto, sandwich
+Config/roxygen2/version: 8.1.2
 Config/testthat/edition: 3
+Config/testthat/parallel: true
+Encoding: UTF-8
 Language: en-US
+Roxygen: list(markdown = TRUE)

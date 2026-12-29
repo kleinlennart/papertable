@@ -10,3 +10,5 @@
 ^\.mcp\.json$
 ^skills-lock\.json$
 ^\.agents$
+^README\.qmd$
+^vignettes/articles$

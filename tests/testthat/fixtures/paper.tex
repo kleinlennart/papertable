@@ -1,0 +1,18 @@
+\documentclass{article}
+
+\usepackage{tabularray}
+\UseTblrLibrary{siunitx}
+\usepackage[labelfont=bf,labelsep=period,
+  singlelinecheck=off,position=top]{caption}
+
+\begin{document}
+
+See table~\ref{tab:cars}.
+
+\begin{table}
+  \caption{Weight and Fuel Efficiency}
+  \label{tab:cars}
+  \input{tables/cars}
+\end{table}
+
+\end{document}

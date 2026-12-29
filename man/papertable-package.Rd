@@ -6,7 +6,7 @@
 \alias{papertable-package}
 \title{papertable: Regression Tables for Papers}
 \description{
-Turns regression models into tables that are ready for a paper, in 'LaTeX', 'HTML', and 'Quarto' documents. A thin layer of defaults for political science on top of the 'modelsummary' and 'tinytable' packages.
+Turns regression models into clean tables for 'LaTeX' papers and 'HTML' pages, also through 'Quarto'. The defaults follow the style of the American Political Science Association, and every one of them can be changed. Builds on 'modelsummary' and 'tinytable'.
 }
 \author{
 \strong{Maintainer}: Lennart Klein \email{31488915+kleinlennart@users.noreply.github.com} (\href{https://orcid.org/0000-0003-2591-2113}{ORCID}) [copyright holder]

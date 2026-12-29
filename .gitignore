@@ -10,3 +10,6 @@ CLAUDE.local.md
 # Restore the skills with: npx skills install --copy
 .claude/skills/
 .agents/
+# What the articles make when rendered
+vignettes/articles/*
+!vignettes/articles/*.qmd

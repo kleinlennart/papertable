@@ -1,0 +1,232 @@
+
+
+<!-- README.md is made from README.qmd. Edit that file, then run devtools::build_readme() -->
+
+# {papertable}
+
+**{papertable}** turns regression models into tables that are ready for
+a paper. You name the rows, and it takes care of the rest: standard
+errors, stars, notes, and a clean layout that follows the [Style
+Manual](https://connect.apsanet.org/stylemanual/wp-content/uploads/sites/43/2023/12/Style-Manual-for-Political-Science-December-2023-Revision.pdf)
+of the American Political Science Association (APSA). No number is
+copied by hand, to ensure reproducibility.
+
+## One table for LaTeX and Quarto
+
+You write the table once. These lines use data that come with R:
+
+``` r
+library(papertable)
+
+models <- list(
+  "(1)" = lm(mpg ~ wt, data = mtcars),
+  "(2)" = lm(mpg ~ wt + hp, data = mtcars)
+)
+
+# One line for each row: variable = "what the table shows"
+labels <- c(
+  wt = "Weight (1,000 lbs)",
+  hp = "Horsepower"
+)
+
+table <- reg_table(
+  models,
+  labels,
+  note = c("*Source:* Motor Trend, 1974.", "*Note:* OLS.")
+)
+```
+
+The same `table` now works in a LaTeX paper and in a Quarto document.
+Nothing in the code above changes:
+
+| LaTeX paper (PDF) | Quarto page (HTML) |
+|:--:|:--:|
+| `save_tex(table, "tables/cars.tex")` | `table` |
+| <img src="man/figures/table-latex.png" width="380" alt="A regression table with two models in a LaTeX paper"> | <img src="man/figures/table-quarto.png" width="380" alt="The same table on a web page made with Quarto"> |
+
+You can use the same `labels` for every table.
+
+It works with the models that [{modelsummary}](https://modelsummary.com)
+can read, such as those from [`lm()`](https://rdrr.io/r/stats/lm.html),
+[`glm()`](https://rdrr.io/r/stats/glm.html), and
+[`fixest::feols()`](https://lrberge.github.io/fixest/reference/feols.html).
+
+## Details it gets right
+
+{papertable} is opinionated. You can set up much of this in other
+packages too, but here it is the default:
+
+- **Stars that mean what readers expect:** .05, .01, and .001, as in the
+  APSA manual. In
+  [{stargazer}](https://cran.r-project.org/package=stargazer) and
+  [`fixest::etable()`](https://lrberge.github.io/fixest/reference/etable.html),
+  one star means *p* \< .1 unless you change it.
+- **A proper line for the stars:** \* *p* \< .05; \*\* *p* \< .01;
+  \*\*\* *p* \< .001 (two-tailed). The *p* is in italics, there is no
+  zero before the point, and the line follows when you change `stars`.
+- **Source and note as APSA asks:** each on its own line, with *Source:*
+  and *Note:* in italics. The line for the stars always comes last.
+- **A real minus sign:** −5.344, not -5.344 with a hyphen.
+- **No 0.000:** a coefficient that is too small for three decimals shows
+  as \< 0.001, and a message suggests a larger unit. A small *p*-value
+  is \< .001.
+- **Consistent numbers:** three decimals for coefficients (0.040, not
+  0.04), two for R², and a comma in large numbers (27,360).
+- **Only the rows you need:** coefficients you have named, *N*, and R².
+  No AIC, BIC, F, or RMSE unless you ask.
+- **Readable fixed effects:** “Year fixed effects: Yes”, not `FE: year`
+  and an X.
+- **Special characters are safe:** a `%`, `&`, or `_` in a label or note
+  doesn’t break the LaTeX document.
+- **No guessing about the preamble:** `save_tex()` lists the LaTeX lines
+  that the paper needs, at the top of the file.
+- **Typos don’t go unnoticed:** a message names every label that is in
+  none of the models.
+
+## Install
+
+``` r
+# install.packages("pak")
+pak::pak("kleinlennart/papertable")
+```
+
+## Put it in the paper
+
+### LaTeX
+
+Save the table, and load it in the paper. Title and label stay in the
+paper, so you can run R again without losing them.
+
+``` r
+save_tex(table, "tables/cars.tex")
+```
+
+``` latex
+% before \begin{document}
+\usepackage{tabularray}
+\UseTblrLibrary{siunitx}
+% title: bold number, on the left
+\usepackage[labelfont=bf,labelsep=period,
+  singlelinecheck=off,position=top]{caption}
+
+% where the table goes
+\begin{table}
+  \caption{Weight and Fuel Efficiency}
+  \label{tab:cars}
+  \input{tables/cars}
+\end{table}
+```
+
+It works with both common ways to compile a paper, LuaLaTeX and
+pdfLaTeX.
+
+<details><summary>The file R writes: <code>tables/cars.tex</code></summary>
+
+``` latex
+% Made with papertable. Don't edit this file: change the R code, run it again.
+% The paper needs these lines before \begin{document}:
+%   \usepackage{tabularray}
+%   \UseTblrLibrary{siunitx}
+\begin{talltblr}[         %% tabularray outer open
+entry=none,label=none,
+note{}={\emph{Source:} Motor Trend, 1974.},
+note{{}}={\emph{Note:} OLS.},
+note{{}{}}={* \emph{p} \textless{} .05; ** \emph{p} \textless{} .01; *** \emph{p} \textless{} .001 (two-tailed)},
+]                     %% tabularray outer close
+{                     %% tabularray inner open
+colspec={Q[]Q[]Q[]},
+hline{2}={1-3}{solid, black, 0.05em},
+hline{6}={1-3}{solid, black, 0.05em},
+hline{1}={1-3}{solid, black, 0.08em},
+hline{8}={1-3}{solid, black, 0.08em},
+column{2-3}={}{halign=c},
+column{1}={}{halign=l},
+}                     %% tabularray inner close
+& (1) & (2) \\
+Weight (1,000 lbs) & $-$5.344*** & $-$3.878*** \\
+& (0.559) & (0.633) \\
+Horsepower &  & $-$0.032** \\
+&  & (0.009) \\
+\emph{N} & 32 & 32 \\
+R² & 0.75 & 0.83 \\
+\end{talltblr}
+```
+
+</details>
+
+### Quarto
+
+In a [Quarto](https://quarto.org) document, print the table in a chunk.
+It works for HTML and PDF, without a saved file.
+
+```` markdown
+```{r}
+#| label: tbl-cars
+#| tbl-cap: "Weight and Fuel Efficiency"
+table
+```
+
+As @tbl-cars shows, ...
+````
+
+## Change it
+
+The defaults are a choice, and you can change every one of them:
+
+``` r
+reg_table(models, labels, digits = 2)
+reg_table(models, labels, stars = FALSE)
+
+# Robust standard errors, or clustered ones
+reg_table(models, labels, vcov = "HC2")
+reg_table(models, labels, vcov = ~cyl)
+
+# Confidence intervals instead of standard errors
+reg_table(models, labels, statistic = "conf.int")
+
+# Another measure of fit
+reg_table(models, labels, rows = c(aic = "AIC"))
+
+# Fixed effects as a row, with a model from {fixest}
+fe <- fixest::feols(mpg ~ wt + hp | cyl, data = mtcars)
+reg_table(fe, labels, rows = c("FE: cyl" = "Cylinder fixed effects"))
+```
+
+Every argument of
+[`modelsummary::modelsummary()`](https://modelsummary.com/man/modelsummary.html)
+except `output` works here and replaces the default. For colors, lines,
+or groups of rows, go on with
+[{tinytable}](https://vincentarelbundock.github.io/tinytable/):
+
+``` r
+table |>
+  tinytable::style_tt(i = 1, bold = TRUE)
+```
+
+## Working with an agent
+
+Copy these lines into the `AGENTS.md` or `CLAUDE.md` of your paper:
+
+``` text
+- Regression tables come from papertable::reg_table(). Before using it, read the
+  file system.file("skills/papertable/SKILL.md", package = "papertable").
+- Never edit files in tables/. Change the R code and run it again.
+- After a change, compile the paper and look at the table.
+```
+
+The file is a short guide for agents that comes with the package.
+
+## Thanks
+
+{papertable} is a thin layer on top of other people’s work:
+
+- [{modelsummary}](https://modelsummary.com) builds the table, and
+  [{tinytable}](https://vincentarelbundock.github.io/tinytable/) styles
+  it. Thanks to [Vincent Arel-Bundock](https://arelbundock.com), who
+  wrote both, and to everyone who contributed.
+- [{parameters}](https://easystats.github.io/parameters/) and
+  [{performance}](https://easystats.github.io/performance/) read the
+  numbers from the models. Thanks to the
+  [easystats](https://easystats.github.io/easystats/) team: Daniel
+  Lüdecke, Dominique Makowski, Mattan S. Ben-Shachar, Indrajeet Patil,
+  and [many others](https://github.com/easystats).

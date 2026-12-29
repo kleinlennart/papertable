@@ -1,0 +1,21 @@
+---
+title: Test
+---
+
+```{r}
+#| include: false
+source("load.R")
+```
+
+```{r}
+#| label: tbl-cars
+#| tbl-cap: "Weight and Fuel Efficiency"
+#| echo: false
+reg_table(
+  lm(mpg ~ wt, data = mtcars),
+  c(wt = "Weight (1,000 lbs)"),
+  note = "*Note:* OLS, 95% CI."
+)
+```
+
+See @tbl-cars.
