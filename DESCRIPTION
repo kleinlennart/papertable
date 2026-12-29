@@ -9,6 +9,9 @@ Description: Turns regression models into clean tables for 'LaTeX' papers
     of the American Political Science Association, and every one of them
     can be changed. Builds on 'modelsummary' and 'tinytable'.
 License: MIT + file LICENSE
+URL: https://kleinlennart.github.io/papertable/,
+    https://github.com/kleinlennart/papertable
+BugReports: https://github.com/kleinlennart/papertable/issues
 Depends: 
     R (>= 4.1.0)
 Imports: 

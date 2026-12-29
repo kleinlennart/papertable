@@ -13,3 +13,4 @@ CLAUDE.local.md
 # What the articles make when rendered
 vignettes/articles/*
 !vignettes/articles/*.qmd
+docs/

@@ -1,0 +1,16 @@
+url: https://kleinlennart.github.io/papertable/
+template:
+  bootstrap: 5
+  light-switch: true
+
+reference:
+  - title: Tables
+    contents:
+      - reg_table
+      - save_tex
+
+articles:
+  - title: Articles
+    navbar: ~
+    contents:
+      - articles/survey-data

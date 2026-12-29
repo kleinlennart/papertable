@@ -1,0 +1,20 @@
+# Is the code formatted with Air? From https://github.com/posit-dev/setup-air
+# Actions are locked to commits in actions.lock: run `gh actions-lock` after changing a `uses:`.
+name: Format
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  air:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: posit-dev/setup-air@v1.0.3
+      - run: air format . --check
