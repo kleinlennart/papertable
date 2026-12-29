@@ -11,6 +11,7 @@ CLAUDE.local.md
 .claude/skills/
 .agents/
 # What the articles make when rendered
+vignettes/.*
 vignettes/articles/*
 !vignettes/articles/*.qmd
 docs/

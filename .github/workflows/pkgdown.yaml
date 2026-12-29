@@ -38,7 +38,11 @@ jobs:
           needs: website
       - run: rm AGENTS.md # pkgdown would make a page of it
       - name: Build the website
-        run: pkgdown::build_site_github_pages(new_process = FALSE, install = FALSE)
+        # quiet = FALSE: otherwise the log hides why an article fails
+        run: |
+          pkgdown::build_site_github_pages(
+            new_process = FALSE, install = FALSE, quiet = FALSE
+          )
         shell: Rscript {0}
       - name: Deploy
         if: github.event_name != 'pull_request'

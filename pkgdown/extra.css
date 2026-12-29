@@ -1,0 +1,4 @@
+/* pkgdown gives every table grey lines between the rows. Ours have their own lines */
+.table.tinytable > :not(caption) > * > * {
+  border-bottom-width: 0;
+}

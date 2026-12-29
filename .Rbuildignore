@@ -11,7 +11,7 @@
 ^skills-lock\.json$
 ^\.agents$
 ^README\.qmd$
-^vignettes/articles$
+^vignettes$
 ^\.github$
 ^_pkgdown\.yml$
 ^docs$
