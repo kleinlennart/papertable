@@ -12,6 +12,7 @@ reg_table(
   digits = 3,
   stars = c(`*` = 0.05, `**` = 0.01, `***` = 0.001),
   include_reference = TRUE,
+  controls = NULL,
   compact = FALSE,
   ...
 )
@@ -44,6 +45,10 @@ them follows by itself. \code{FALSE} turns both off.}
 
 \item{include_reference}{Show a row for the reference category? With \code{FALSE},
 the heading names it instead: "Region (reference: North)".}
+
+\item{controls}{Variables to sum up in one row, such as \code{c("age", "income")}.
+The row "Controls" says Yes for each model that has all of them. For several
+rows with their own names, use a list: \code{list("Demographic controls" = c("age", "gender"), "Region controls" = "region")}.}
 
 \item{compact}{Less space between the rows? This helps a long table fit on
 one page.}
@@ -113,8 +118,14 @@ A table with many rows may not fit on one page. \code{compact = TRUE} puts less
 space between the rows, and nothing else changes. \code{\link[=save_tex]{save_tex()}} tells you when
 a table is probably too tall.
 
-If that is not enough, put the standard errors next to the coefficients, in
-the same row. The columns get wider, so this suits tables with few models:
+For a short table in the text, show the controls as one row instead of one row
+for each. Leave them out of \code{labels}, and name them in \code{controls}:
+
+\if{html}{\out{<div class="sourceCode r">}}\preformatted{reg_table(models, labels, controls = c("age", "income"))
+}\if{html}{\out{</div>}}
+
+You can also put the standard errors next to the coefficients, in the same
+row. The columns get wider, so this suits tables with few models:
 
 \if{html}{\out{<div class="sourceCode r">}}\preformatted{reg_table(
   models,
@@ -125,9 +136,8 @@ the same row. The columns get wider, so this suits tables with few models:
 }\if{html}{\out{</div>}}
 
 To change the space between the rows in all tables of a LaTeX paper, add this
-line before
-\verb{\\begin\{document\}}. It needs the name \code{talltblr}, the kind of table that
-\code{reg_table()} makes:
+line before \verb{\\begin\{document\}}. It needs the name \code{talltblr}, the kind of
+table that \code{reg_table()} makes:
 
 \if{html}{\out{<div class="sourceCode latex">}}\preformatted{\\SetTblrInner[talltblr]\{rowsep=1pt\}
 }\if{html}{\out{</div>}}
@@ -159,6 +169,9 @@ reg_table(
 # A categorical variable needs one label
 flowers <- lm(Sepal.Length ~ Species + Petal.Width, data = iris)
 reg_table(flowers, c(Species = "Species", Petal.Width = "Petal width (cm)"))
+
+# One row for the controls
+reg_table(models, labels["wt"], controls = "hp")
 
 # Confidence intervals instead of standard errors and stars
 reg_table(models, labels, stars = FALSE, statistic = "conf.int")

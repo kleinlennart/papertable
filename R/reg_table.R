@@ -58,8 +58,15 @@
 #' space between the rows, and nothing else changes. [save_tex()] tells you when
 #' a table is probably too tall.
 #'
-#' If that is not enough, put the standard errors next to the coefficients, in
-#' the same row. The columns get wider, so this suits tables with few models:
+#' For a short table in the text, show the controls as one row instead of one row
+#' for each. Leave them out of `labels`, and name them in `controls`:
+#'
+#' ```r
+#' reg_table(models, labels, controls = c("age", "income"))
+#' ```
+#'
+#' You can also put the standard errors next to the coefficients, in the same
+#' row. The columns get wider, so this suits tables with few models:
 #'
 #' ```r
 #' reg_table(
@@ -71,9 +78,8 @@
 #' ```
 #'
 #' To change the space between the rows in all tables of a LaTeX paper, add this
-#' line before
-#' `\begin{document}`. It needs the name `talltblr`, the kind of table that
-#' `reg_table()` makes:
+#' line before `\begin{document}`. It needs the name `talltblr`, the kind of
+#' table that `reg_table()` makes:
 #'
 #' ```latex
 #' \SetTblrInner[talltblr]{rowsep=1pt}
@@ -111,6 +117,10 @@
 #'   them follows by itself. `FALSE` turns both off.
 #' @param include_reference Show a row for the reference category? With `FALSE`,
 #'   the heading names it instead: "Region (reference: North)".
+#' @param controls Variables to sum up in one row, such as `c("age", "income")`.
+#'   The row "Controls" says Yes for each model that has all of them. For several
+#'   rows with their own names, use a list: `list("Demographic controls" =
+#'   c("age", "gender"), "Region controls" = "region")`.
 #' @param compact Less space between the rows? This helps a long table fit on
 #'   one page.
 #' @param ... More arguments for [modelsummary::modelsummary()], all except
@@ -136,6 +146,9 @@
 #' flowers <- lm(Sepal.Length ~ Species + Petal.Width, data = iris)
 #' reg_table(flowers, c(Species = "Species", Petal.Width = "Petal width (cm)"))
 #'
+#' # One row for the controls
+#' reg_table(models, labels["wt"], controls = "hp")
+#'
 #' # Confidence intervals instead of standard errors and stars
 #' reg_table(models, labels, stars = FALSE, statistic = "conf.int")
 #'
@@ -155,6 +168,7 @@ reg_table <- function(
   digits = 3,
   stars = c("*" = 0.05, "**" = 0.01, "***" = 0.001),
   include_reference = TRUE,
+  controls = NULL,
   compact = FALSE,
   ...
 ) {
@@ -174,6 +188,7 @@ reg_table <- function(
       "{.arg include_reference} must be {.code TRUE} or {.code FALSE}."
     )
   }
+  controls <- as_controls(controls)
   if (!rlang::is_bool(compact)) {
     cli::cli_abort("{.arg compact} must be {.code TRUE} or {.code FALSE}.")
   }
@@ -189,7 +204,7 @@ reg_table <- function(
       p.value = format_p(digits),
       default = format_number(digits)
     ),
-    gof_map = fit_rows(rows, digits),
+    gof_map = fit_rows(rows, names(controls), digits),
     escape = FALSE, # left to format_tt()
     output = "tinytable"
   )
@@ -206,13 +221,23 @@ reg_table <- function(
   categories <- if (!"coef_map" %in% names(dots)) {
     find_categories(models, labels)
   }
+  if (!is.null(controls) && has_panels(models)) {
+    hint_panels_controls()
+    controls <- NULL
+  }
   new <- list(single = labels)
   table <- tryCatch(
     {
+      if (!is.null(categories) || !is.null(controls)) {
+        args$models <- extract_results(args)
+        args[c("vcov", "gof_function")] <- NULL # already in the results
+      }
+      if (!is.null(controls)) {
+        args$models <- add_controls(args$models, models, controls)
+      }
       if (!is.null(categories)) {
-        results <- extract_results(args)
         added <- add_categories(
-          results,
+          args$models,
           models,
           categories,
           labels,
@@ -222,7 +247,6 @@ reg_table <- function(
         args$models <- added$results
         args$coef_map <- new$coef_map
         args$include_reference <- TRUE # turns the added rows into a dash
-        args[c("vcov", "gof_function")] <- NULL # already in the results
       }
       do.call(modelsummary::modelsummary, args)
     },
@@ -239,7 +263,8 @@ reg_table <- function(
   hint_label_style(labels)
   hint_unused(c(new$single, rows), table)
   hint_too_small(c(labels, names(new$text)), table)
-  table <- name_fixed_effects(table, rows)
+  yes <- c(names(controls), rows[is_fixed_effect(names(rows))])
+  table <- write_yes(table, yes)
   if (!is.null(categories)) {
     table <- show_categories(table, new)
   }
@@ -294,7 +319,7 @@ format_p <- function(digits) {
 }
 
 # Below the coefficients, modelsummary shows only the rows named here
-fit_rows <- function(rows, digits) {
+fit_rows <- function(rows, controls, digits) {
   format_fit <- function(x) {
     whole <- isTRUE(all(x == round(x)))
     format_number(if (whole) 0 else digits)(x)
@@ -314,16 +339,20 @@ fit_rows <- function(rows, digits) {
   )
   default <- default[setdiff(names(default), names(rows))]
   fixed <- is_fixed_effect(names(rows))
-  unname(c(extra[fixed], default, extra[!fixed]))
+  controls <- lapply(
+    controls,
+    \(name) list(raw = control_id(name), clean = name, fmt = NULL)
+  )
+  unname(c(controls, extra[fixed], default, extra[!fixed]))
 }
 
 is_fixed_effect <- function(names) {
   startsWith(as.character(names), "FE: ")
 }
 
-# modelsummary marks fixed effects with an X
-name_fixed_effects <- function(table, rows) {
-  i <- which(table@data[[1]] %in% rows[is_fixed_effect(names(rows))])
+# modelsummary marks fixed effects with an X, and so does add_controls()
+write_yes <- function(table, rows) {
+  i <- which(table@data[[1]] %in% rows)
   if (length(i) == 0) {
     return(table)
   }
@@ -361,9 +390,18 @@ space_rows <- function(table, compact) {
     return(table)
   }
   rows <- setdiff(seq_len(nrow(table)), table@group_index_i)
+  # A cell keeps only the last CSS, so the compact space is written again
+  css <- if (compact) {
+    c(
+      "padding-top: 0.1em; padding-bottom: 0",
+      "padding-top: 0; padding-bottom: 0.1em"
+    )
+  } else {
+    c("padding-bottom: 0", "padding-top: 0")
+  }
   table |>
-    tinytable::style_tt(i = rows[below - 1], html_css = "padding-bottom: 0") |>
-    tinytable::style_tt(i = rows[below], html_css = "padding-top: 0") |>
+    tinytable::style_tt(i = rows[below - 1], html_css = css[[1]]) |>
+    tinytable::style_tt(i = rows[below], html_css = css[[2]]) |>
     tinytable::style_tt(finalize = latex_pairs)
 }
 

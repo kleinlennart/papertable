@@ -195,6 +195,16 @@ hint_interactions <- function(labeled, categories, terms) {
   }
 }
 
+hint_panels_controls <- function() {
+  hint(
+    c(
+      "!" = "In a table with several panels, {.arg controls} has no effect.",
+      i = "Name the controls in {.arg note} instead."
+    ),
+    class = "papertable_panels"
+  )
+}
+
 hint_panels <- function(names) {
   if (length(names) > 0) {
     hint(
@@ -205,6 +215,52 @@ hint_panels <- function(names) {
       class = "papertable_panels"
     )
   }
+}
+
+hint_controls <- function(name, controls, has, titles) {
+  unknown <- controls[!Reduce(`|`, has)]
+  if (length(unknown) > 0) {
+    hint(
+      c(
+        i = "Not in any model: {.val {unknown}}. So {.val {name}} is not {.val Yes} for any of them."
+      ),
+      class = "papertable_unused_labels"
+    )
+    return(invisible())
+  }
+  some <- vapply(has, \(x) any(x) && !all(x), NA)
+  if (!any(some)) {
+    return(invisible())
+  }
+  missing <- Map(
+    \(title, x) {
+      absent <- controls[!x]
+      cli::format_inline("Not in model {.val {title}}: {.val {absent}}.")
+    },
+    titles[some],
+    has[some]
+  )
+  # Variables that are always in the same models can share a row
+  pattern <- vapply(
+    seq_along(controls),
+    \(i) paste(vapply(has, \(x) x[[i]], NA), collapse = " "),
+    ""
+  )
+  groups <- split(controls, factor(pattern, unique(pattern)))
+  rows <- vapply(groups, \(x) paste(deparse(x), collapse = ""), "")
+  hint(
+    c(
+      "!" = "Some models have only a part of {.val {name}}. Their cell stays blank.",
+      rlang::set_names(gsub("([{}])", "\\1\\1", unlist(missing)), " "),
+      i = "Give each part a row of its own:"
+    ),
+    code = c(
+      "controls = list(",
+      paste0("  <name> = ", rows, c(rep(",", length(rows) - 1), "")),
+      ")"
+    ),
+    class = "papertable_controls"
+  )
 }
 
 # About the height in points with 11 pt text and \small: 12 for each line, and 4
@@ -221,6 +277,10 @@ hint_tall <- function(table, lines) {
   if (height <= 660) {
     return(invisible())
   }
+  controls <- c(
+    "Or with one row for all controls, without a label for each:",
+    "  reg_table(<your arguments>, controls = c(<variables>))"
+  )
   hint(
     c(
       "!" = "The table has {rows} rows and may be too tall for one page.",
@@ -233,10 +293,11 @@ hint_tall <- function(table, lines) {
     code = if (compact) {
       c(
         "reg_table(<your arguments>,",
-        "  estimate = \"{estimate}{stars} ({std.error})\", statistic = NULL)"
+        "  estimate = \"{estimate}{stars} ({std.error})\", statistic = NULL)",
+        controls
       )
     } else {
-      "reg_table(<your arguments>, compact = TRUE)"
+      c("reg_table(<your arguments>, compact = TRUE)", controls)
     },
     class = "papertable_tall"
   )

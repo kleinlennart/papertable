@@ -87,7 +87,9 @@ test_that("arguments in ... replace the defaults", {
 test_that("compact puts less space between the rows", {
   table <- cars_table(compact = TRUE)
   expect_match(tinytable::save_tt(table, "latex"), "rowsep=1pt")
-  expect_match(tinytable::save_tt(table, "html"), "padding-top: 0.1em")
+  html <- tinytable::save_tt(table, "html")
+  expect_match(html, "padding-top: 0.1em; padding-bottom: 0 ")
+  expect_match(html, "padding-top: 0; padding-bottom: 0.1em ")
   expect_equal(rows(table), rows(cars_table()))
 })
 
@@ -180,7 +182,18 @@ test_that("wrong arguments say how to fix them", {
     reg_table(model, c(wt = "Weight"), stars = TRUE)
     reg_table(model, c(wt = "Weight"), compact = "yes")
     reg_table(model, c(wt = "Weight"), output = "table.tex")
-    reg_table(model, c(wt = "Weight"), NULL, NULL, 3, FALSE, TRUE, FALSE, "HC2")
+    reg_table(
+      model,
+      c(wt = "Weight"),
+      NULL,
+      NULL,
+      3,
+      FALSE,
+      TRUE,
+      NULL,
+      FALSE,
+      "HC2"
+    )
     reg_table(model, c(wt = "Weight"), vcov = "nonsense")
   })
 })

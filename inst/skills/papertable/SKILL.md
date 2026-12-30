@@ -34,7 +34,7 @@ These are choices about the analysis, not about the table:
 
 - **Models, controls, and standard errors.** If they are not clear, ask, and say in `note` what was used.
 - **The reference category.** Suggest the group that the question is about. It should be a clear group, not "other", and not a small one. It is set in the data, before the model, never in the table.
-- **What to leave out of a table that is too long.** Dropping a row hides a result.
+- **What to leave out of a table that is too long.** Dropping a row hides a result. One row for the controls at least tells readers that they are in the model, and the full table can go into the appendix.
 
 In the text, remember that the stars compare each level with the reference, not the levels with each other.
 

@@ -377,7 +377,8 @@
       ! `reg_table()` has no argument `output`.
       i Save the table with `save_tex()` or `tinytable::save_tt()`.
     Code
-      reg_table(model, c(wt = "Weight"), NULL, NULL, 3, FALSE, TRUE, FALSE, "HC2")
+      reg_table(model, c(wt = "Weight"), NULL, NULL, 3, FALSE, TRUE, NULL, FALSE,
+      "HC2")
     Condition
       Error in `reg_table()`:
       ! Arguments for `modelsummary::modelsummary()` need a name.

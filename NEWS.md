@@ -2,6 +2,7 @@
 
 * `reg_table()` needs only one label for a categorical variable, such as `region = "Region"`. The table shows a heading, the levels, and a row with a dash for the reference category. Variables with two levels take one row. Labels for single levels, such as `regionNorth = "North"`, work as before.
 * `reg_table()` gains `compact`. With `TRUE`, there is less space between the rows, so that a long table fits on one page (#2).
+* `reg_table()` gains `controls`, which sums up variables in one row: "Controls: Yes" for each model that has all of them. A hint names models that have only a part.
 * `reg_table()` gains `include_reference`. With `FALSE`, the heading names the reference category instead of a row.
 * `reg_table()` puts each standard error close to its coefficient, with more space before the next one (#2).
 * `reg_table()` gives hints, with the code that fixes the problem: for a small or unclear reference category, levels that look like codes, and labels that are not yet names for readers. While Quarto or R Markdown renders, all messages of `reg_table()` appear in the log, not in the document.

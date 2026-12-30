@@ -85,10 +85,10 @@ interaction_terms <- function(name, terms) {
 
 # The categorical variables of each model, or NULL if no label needs them
 find_categories <- function(models, labels) {
+  panels <- has_panels(models)
   if (!rlang::is_bare_list(models)) {
     models <- list(models)
   }
-  panels <- any(vapply(models, rlang::is_bare_list, NA))
   if (panels) {
     models <- unlist(models, recursive = FALSE)
   }
@@ -106,6 +106,10 @@ find_categories <- function(models, labels) {
     return(NULL)
   }
   if (any(needs)) categories
+}
+
+has_panels <- function(models) {
+  rlang::is_bare_list(models) && any(vapply(models, rlang::is_bare_list, NA))
 }
 
 # Changes the results of the models, and says which rows belong to what:

@@ -55,6 +55,8 @@
       ! The table has 46 rows and may be too tall for one page.
       i It gets shorter with less space between the rows:
         reg_table(<your arguments>, compact = TRUE)
+        Or with one row for all controls, without a label for each:
+          reg_table(<your arguments>, controls = c(<variables>))
 
 ---
 
@@ -65,6 +67,8 @@
       i It gets shorter with the standard errors next to the coefficients:
         reg_table(<your arguments>,
           estimate = "{estimate}{stars} ({std.error})", statistic = NULL)
+        Or with one row for all controls, without a label for each:
+          reg_table(<your arguments>, controls = c(<variables>))
 
 # wrong arguments say how to fix them
 
