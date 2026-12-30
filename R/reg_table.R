@@ -22,7 +22,6 @@
 #' | clustered standard errors | `vcov = ~country` |
 #' | confidence intervals | `statistic = "conf.int"` |
 #' | odds ratios for a logit model | `exponentiate = TRUE` |
-#' | fixed effects of a fixest model | `rows = c("FE: country" = "Country fixed effects")` |
 #'
 #' Robust and clustered standard errors need the sandwich package.
 #'
@@ -89,11 +88,13 @@
 #'
 #' *N* and R² appear by themselves, R² only for models that have one. With
 #' `rows`, you add others by their name in modelsummary. Common names are
-#' `"FE: country"` for the fixed effects of a fixest model, `"logLik"`,
-#' `"aic"`, `"bic"`, and `"adj.r.squared"`. To see all names for a model, run
+#' `"logLik"`, `"aic"`, `"bic"`, and `"adj.r.squared"`. To see all names for a model, run
 #' `names(modelsummary::get_gof(model))`.
 #'
-#' Fixed effects go above *N*, everything else below R².
+#' The fixed effects of a fixest model also appear by themselves, above *N*:
+#' "Country fixed effects: Yes" for `feols(y ~ x | country)`. The name comes from
+#' the variable. If it is not a common one, such as `cty_id`, a message shows how
+#' to change it: `rows = c("FE: cty_id" = "Country fixed effects")`.
 #'
 #' @param models A model, or a list of models. The names of the list are the
 #'   column titles. Without names, the columns are (1), (2), and so on. Any
@@ -108,7 +109,7 @@
 #' @param note One or more lines below the table, in Markdown: `*Source:*`
 #'   prints in italics.
 #' @param rows More rows below the coefficients, written like `labels`:
-#'   `c("FE: country" = "Country fixed effects")`.
+#'   `c(aic = "AIC")`.
 #' @param digits Number of decimal places. A number that is too small for them
 #'   shows as < 0.001, or as > -0.001 if it is negative, and a message names
 #'   its row. A larger unit helps, such as income in 1,000 dollars, age in
@@ -157,9 +158,13 @@
 #' reg_table(logit, labels["wt"], rows = c(logLik = "Log likelihood"))
 #'
 #' @examplesIf rlang::is_installed("fixest")
-#' # Fixed effects
-#' fe <- fixest::feols(mpg ~ wt | cyl, data = mtcars)
-#' reg_table(fe, labels["wt"], rows = c("FE: cyl" = "Cylinder fixed effects"))
+#' # Fixed effects have rows of their own: trade between countries of the EU
+#' trade <- transform(fixest::trade, country = Destination, year = Year)
+#' fe <- fixest::feols(
+#'   log(Euros) ~ log(dist_km) | country + year,
+#'   data = trade
+#' )
+#' reg_table(fe, c("log(dist_km)" = "Distance in km (log)"))
 reg_table <- function(
   models,
   labels,
@@ -179,7 +184,7 @@ reg_table <- function(
   }
   check_names(labels, 'labels = c(name_in_model = "Name in the table")')
   if (!is.null(rows)) {
-    check_names(rows, 'rows = c("FE: country" = "Country fixed effects")')
+    check_names(rows, 'rows = c(aic = "AIC")')
   }
   check_digits(digits)
   check_stars(stars)
@@ -194,6 +199,7 @@ reg_table <- function(
   }
   dots <- list(...)
   check_dots(dots)
+  all_rows <- c(rows, fixed_effects(models, except = names(rows)))
 
   args <- list(
     models = models,
@@ -204,7 +210,7 @@ reg_table <- function(
       p.value = format_p(digits),
       default = format_number(digits)
     ),
-    gof_map = fit_rows(rows, names(controls), digits),
+    gof_map = fit_rows(all_rows, names(controls), digits),
     escape = FALSE, # left to format_tt()
     output = "tinytable"
   )
@@ -262,8 +268,11 @@ reg_table <- function(
 
   hint_label_style(labels)
   hint_unused(c(new$single, rows), table)
+  if (!"gof_map" %in% names(dots)) {
+    hint_fixed_effects(all_rows[setdiff(names(all_rows), names(rows))])
+  }
   hint_too_small(c(labels, names(new$text)), table)
-  yes <- c(names(controls), rows[is_fixed_effect(names(rows))])
+  yes <- c(names(controls), all_rows[is_fixed_effect(names(all_rows))])
   table <- write_yes(table, yes)
   if (!is.null(categories)) {
     table <- show_categories(table, new)
@@ -346,6 +355,28 @@ fit_rows <- function(rows, controls, digits) {
   unname(c(controls, extra[fixed], default, extra[!fixed]))
 }
 
+# Names for the fixed effects of fixest models: "FE: country" is what
+# modelsummary calls them, and "Country fixed effects" what readers see
+fixed_effects <- function(models, except = NULL) {
+  names <- unique(fixed_effect_names(models))
+  labels <- vapply(
+    gsub("^", ":", names, fixed = TRUE), # country^year
+    \(name) paste(start_label(name, NULL), "fixed effects"),
+    ""
+  )
+  labels <- rlang::set_names(labels, sprintf("FE: %s", names))
+  labels[setdiff(names(labels), except)]
+}
+
+fixed_effect_names <- function(models) {
+  if (inherits(models, "fixest")) {
+    return(models$fixef_vars)
+  }
+  if (rlang::is_bare_list(models) || inherits(models, "fixest_multi")) {
+    unlist(lapply(as.list(models), fixed_effect_names))
+  }
+}
+
 is_fixed_effect <- function(names) {
   startsWith(as.character(names), "FE: ")
 }
@@ -358,7 +389,7 @@ write_yes <- function(table, rows) {
   }
   tinytable::format_tt(
     table,
-    i = i,
+    i = setdiff(seq_len(nrow(table)), table@group_index_i)[i],
     j = seq_len(ncol(table))[-1],
     replace = list("Yes" = "X") # new = old
   )

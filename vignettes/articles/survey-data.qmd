@@ -86,7 +86,6 @@ vocabulary <- reg_table(
     "*Source:* General Social Survey, 1978–2016.",
     "*Note:* OLS, unweighted. Standard errors clustered by year."
   ),
-  rows = c("FE: year" = "Year fixed effects"),
   vcov = ~year
 )
 ```

@@ -51,3 +51,21 @@
         GDP_growth = "GDP growth"
       )
 
+# a hint shows how to name fixed effects that are not common
+
+    Code
+      . <- reg_table(model, labels)
+    Message
+      ! Maybe not a name for readers: "Cty id fixed effects".
+      i It comes from the variable. To change it:
+        rows = c("FE: cty_id" = "<name> fixed effects")
+    Code
+      . <- reg_table(both, labels)
+    Message
+      ! Maybe not a name for readers: "Cty id fixed effects" and "Am × year fixed effects".
+      i It comes from the variable. To change it:
+        rows = c(
+          "FE: cty_id" = "<name> fixed effects",
+          "FE: am^year" = "<name> fixed effects"
+        )
+

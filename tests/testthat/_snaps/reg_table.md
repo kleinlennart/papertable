@@ -253,7 +253,7 @@
 # fixed effects show as Yes, and other rows follow R²
 
     Code
-      latex(reg_table(models, c(x = "X"), rows = rows))
+      latex(reg_table(trade_models(), c(`log(dist_km)` = "X"), rows = c(logLik = "Log likelihood")))
     Output
       \begin{table}
       \centering
@@ -262,23 +262,24 @@
       note{}={* \emph{p} \textless{} .05; ** \emph{p} \textless{} .01; *** \emph{p} \textless{} .001 (two-tailed)},
       ]                     %% tabularray outer close
       {                     %% tabularray inner open
-      colspec={Q[]Q[]Q[]},
-      hline{2}={1-3}{solid, black, 0.05em},
-      hline{4}={1-3}{solid, black, 0.05em},
-      hline{1}={1-3}{solid, black, 0.08em},
-      hline{8}={1-3}{solid, black, 0.08em},
-      column{2-3}={}{halign=c},
+      colspec={Q[]Q[]Q[]Q[]},
+      hline{2}={1-4}{solid, black, 0.05em},
+      hline{4}={1-4}{solid, black, 0.05em},
+      hline{1}={1-4}{solid, black, 0.08em},
+      hline{9}={1-4}{solid, black, 0.08em},
+      column{2-4}={}{halign=c},
       column{1}={}{halign=l},
       row{2}={belowsep=0pt},
       row{3}={abovesep=0pt},
       }                     %% tabularray inner close
-      & (1) & (2) \\
-      X & $-$5.344*** & $-$3.206*** \\
-      & (0.559) & (0.754) \\
-      Cylinder fixed effects &  & Yes \\
-      \emph{N} & 32 & 32 \\
-      R² & 0.75 & 0.84 \\
-      Log likelihood & $-$80.015 &  \\
+      & (1) & (2) & (3) \\
+      X & $-$1.910*** & $-$2.386*** & $-$2.387*** \\
+      & (0.024) & (0.026) & (0.026) \\
+      Country fixed effects &  & Yes & Yes \\
+      Year fixed effects &  &  & Yes \\
+      \emph{N} & 38,325 & 38,325 & 38,325 \\
+      R² & 0.14 & 0.27 & 0.27 \\
+      Log likelihood & $-$96,185.478 &  &  \\
       \end{talltblr}
       \end{table}
 
@@ -309,9 +310,9 @@
     Message
       i Not in any model: "hp".
     Code
-      . <- reg_table(model, cars_labels, rows = c(`FE: cyl` = "Cylinders"))
+      . <- reg_table(model, cars_labels, rows = c(`FE: country` = "Countries"))
     Message
-      i Not in any model: "hp" and "FE: cyl".
+      i Not in any model: "hp" and "FE: country".
 
 # a model without any label is named in the error
 
@@ -353,7 +354,7 @@
     Condition
       Error in `reg_table()`:
       ! `rows` must be text with names.
-      i Write `rows = c("FE: country" = "Country fixed effects")`.
+      i Write `rows = c(aic = "AIC")`.
     Code
       reg_table(model, c(wt = "Weight"), digits = 1.5)
     Condition

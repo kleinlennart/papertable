@@ -131,11 +131,37 @@ test_that("standard errors can be robust or clustered", {
 
 test_that("fixed effects show as Yes, and other rows follow R\u00b2", {
   skip_if_not_installed("fixest")
-  data <- transform(mtcars, x = wt)
-  models <- list(lm(mpg ~ x, data), fixest::feols(mpg ~ x | cyl, data))
-  rows <- c("FE: cyl" = "Cylinder fixed effects", logLik = "Log likelihood")
-  # A variable named X stays X
-  expect_snapshot(latex(reg_table(models, c(x = "X"), rows = rows)))
+  expect_snapshot(latex(reg_table(
+    trade_models(),
+    c("log(dist_km)" = "X"), # a variable named X stays X
+    rows = c(logLik = "Log likelihood")
+  )))
+})
+
+test_that("fixed effects have a name, and rows can change it", {
+  skip_if_not_installed("fixest")
+  models <- trade_models()
+  expect_equal(
+    fixed_effects(models),
+    c(
+      "FE: country" = "Country fixed effects",
+      "FE: year" = "Year fixed effects"
+    )
+  )
+  name <- c("FE: country" = "Importing country fixed effects")
+  table <- reg_table(models, trade_labels, rows = name)
+  expect_equal(
+    rows(table)[3:4],
+    c("Importing country fixed effects", "Year fixed effects")
+  )
+
+  both <- fixest::feols(mpg ~ wt | am^gear, mtcars)
+  expect_equal(unname(fixed_effects(both)), "Am \u00d7 gear fixed effects")
+  expect_null(fixed_effect_names(lm(mpg ~ wt, mtcars)))
+  panels <- list(A = models[1:2], B = models[2:3])
+  table <- reg_table(panels, trade_labels, shape = "rbind")
+  html <- tinytable::save_tt(table, "html")
+  expect_length(gregexpr(">Yes<", html)[[1]], 4)
 })
 
 test_that("models without R\u00b2 show N only", {
@@ -156,7 +182,7 @@ test_that("labels and rows in no model are named in a message", {
   model <- lm(mpg ~ wt, data = mtcars)
   expect_snapshot({
     . <- reg_table(model, cars_labels)
-    . <- reg_table(model, cars_labels, rows = c("FE: cyl" = "Cylinders"))
+    . <- reg_table(model, cars_labels, rows = c("FE: country" = "Countries"))
   })
   expect_no_message(cars_table())
 })

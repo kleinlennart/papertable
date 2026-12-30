@@ -129,14 +129,14 @@ packages too, but here it is the default:
   is \< .001.
 - **Consistent numbers:** three decimals for coefficients (0.040, not
   0.04), two for R², and a comma in large numbers (27,360).
-- **Only the rows you need:** coefficients you have named, *N*, and R².
-  No AIC, BIC, F, or RMSE unless you ask.
+- **Only the rows you need:** coefficients you have named, fixed
+  effects, *N*, and R². No AIC, BIC, F, or RMSE unless you ask.
 - **Categories with their reference:** one label, `region = "Region"`,
   makes a heading, a row for each region, and a dash for the one that
   all others are compared with. See [an
   example](https://kleinlennart.github.io/papertable/articles/categorical-variables.html).
-- **Readable fixed effects:** “Year fixed effects: Yes”, not `FE: year`
-  and an X.
+- **Readable fixed effects:** “Year fixed effects: Yes” by itself, not
+  `FE: year` and an X.
 - **Special characters are safe:** a `%`, `&`, or `_` in a label or note
   doesn’t break the LaTeX document.
 - **No guessing about the preamble:** `save_tex()` lists the LaTeX lines
@@ -247,9 +247,11 @@ reg_table(models, labels, compact = TRUE)
 # Another measure of fit
 reg_table(models, labels, rows = c(aic = "AIC"))
 
-# Fixed effects as a row, with a model from {fixest}
-fe <- fixest::feols(mpg ~ wt + hp | cyl, data = mtcars)
-reg_table(fe, labels, rows = c("FE: cyl" = "Cylinder fixed effects"))
+# Trade in the EU, with a model from {fixest}. The table gets two more rows:
+# "Country fixed effects: Yes" and "Year fixed effects: Yes"
+trade <- transform(fixest::trade, country = Destination, year = Year)
+fe <- fixest::feols(log(Euros) ~ log(dist_km) | country + year, data = trade)
+reg_table(fe, c("log(dist_km)" = "Distance in km (log)"))
 ```
 
 Every argument of

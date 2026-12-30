@@ -18,19 +18,20 @@ test_that("controls take one row, above N", {
 test_that("controls keep the standard errors, and go with fixed effects", {
   skip_if_not_installed("fixest")
   skip_if_not_installed("sandwich")
-  models <- list(
-    lm(mpg ~ wt + hp, survey()),
-    fixest::feols(mpg ~ wt + hp | gear, survey(), weights = ~qsec)
-  )
-  table <- \(...) {
-    fe <- c("FE: gear" = "Gear fixed effects")
-    reg_table(models, survey_labels["wt"], rows = fe, vcov = "HC1", ...)
-  }
-  with <- table(controls = "hp")
+  models <- trade_models()
+  table <- \(...) reg_table(models, trade_labels, vcov = "HC1", ...)
+  with <- table(controls = "dist_km")
   expect_equal(with@data[-3, ], table()@data, ignore_attr = TRUE)
-  expect_equal(with@data[[1]][3:4], c("Controls", "Gear fixed effects"))
-  # The weights are not a control
-  expect_message(table(controls = "qsec"), class = "papertable_unused_labels")
+  expect_equal(
+    with@data[[1]][3:5],
+    c("Controls", "Country fixed effects", "Year fixed effects")
+  )
+  # Weights are not a control
+  model <- fixest::feols(mpg ~ wt, survey(), weights = ~qsec)
+  expect_message(
+    reg_table(model, survey_labels["wt"], controls = "qsec"),
+    class = "papertable_unused_labels"
+  )
 })
 
 test_that("a model with only a part of the controls stays blank", {

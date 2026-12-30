@@ -33,7 +33,7 @@ some to copy.}
 prints in italics.}
 
 \item{rows}{More rows below the coefficients, written like \code{labels}:
-\code{c("FE: country" = "Country fixed effects")}.}
+\code{c(aic = "AIC")}.}
 
 \item{digits}{Number of decimal places. A number that is too small for them
 shows as < 0.001, or as > -0.001 if it is negative, and a message names
@@ -80,7 +80,6 @@ replaces the default of \code{reg_table()}. Some common changes:\tabular{ll}{
    clustered standard errors \tab \code{vcov = ~country} \cr
    confidence intervals \tab \code{statistic = "conf.int"} \cr
    odds ratios for a logit model \tab \code{exponentiate = TRUE} \cr
-   fixed effects of a fixest model \tab \code{rows = c("FE: country" = "Country fixed effects")} \cr
 }
 
 
@@ -146,11 +145,13 @@ table that \code{reg_table()} makes:
 \section{More rows below the coefficients}{
 \emph{N} and R² appear by themselves, R² only for models that have one. With
 \code{rows}, you add others by their name in modelsummary. Common names are
-\code{"FE: country"} for the fixed effects of a fixest model, \code{"logLik"},
-\code{"aic"}, \code{"bic"}, and \code{"adj.r.squared"}. To see all names for a model, run
+\code{"logLik"}, \code{"aic"}, \code{"bic"}, and \code{"adj.r.squared"}. To see all names for a model, run
 \code{names(modelsummary::get_gof(model))}.
 
-Fixed effects go above \emph{N}, everything else below R².
+The fixed effects of a fixest model also appear by themselves, above \emph{N}:
+"Country fixed effects: Yes" for \code{feols(y ~ x | country)}. The name comes from
+the variable. If it is not a common one, such as \code{cty_id}, a message shows how
+to change it: \code{rows = c("FE: cty_id" = "Country fixed effects")}.
 }
 
 \examples{
@@ -181,9 +182,13 @@ logit <- glm(am ~ wt, data = mtcars, family = binomial)
 reg_table(logit, labels["wt"], rows = c(logLik = "Log likelihood"))
 
 \dontshow{if (rlang::is_installed("fixest")) withAutoprint(\{ # examplesIf}
-# Fixed effects
-fe <- fixest::feols(mpg ~ wt | cyl, data = mtcars)
-reg_table(fe, labels["wt"], rows = c("FE: cyl" = "Cylinder fixed effects"))
+# Fixed effects have rows of their own: trade between countries of the EU
+trade <- transform(fixest::trade, country = Destination, year = Year)
+fe <- fixest::feols(
+  log(Euros) ~ log(dist_km) | country + year,
+  data = trade
+)
+reg_table(fe, c("log(dist_km)" = "Distance in km (log)"))
 \dontshow{\}) # examplesIf}
 }
 \seealso{

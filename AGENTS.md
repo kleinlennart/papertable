@@ -21,7 +21,10 @@ Keep it small. Before adding an argument, check whether modelsummary or tinytabl
 - Something that could confuse readers is a `hint()`, not an error: the table is made anyway. Hints show the code that fixes the problem, and appear in the log while a document renders.
 - Research behind the package is in `research/`, with sources. Write new findings there, not into `docs/`: that is the built website, and git ignores it.
 - Snapshots don't show whether LaTeX compiles. After a change to the output, compile a small paper with LuaLaTeX and pdfLaTeX, render a small Quarto file to HTML and PDF, and look at the pages.
-- Examples and tests use data that comes with R.
+- Examples, tests, and the README use data that comes with R. Articles use survey data from {carData}.
+- Fixed effects are shown with `fixest::trade`, as country and year: trade between countries is an example that readers of social science understand.
+- A change to an argument, a hint, or an error can make other texts wrong. Check `README.qmd`, the articles, and the guide for agents, `inst/skills/papertable/SKILL.md`. `README.md` is made from `README.qmd` with `devtools::build_readme()`.
+- The guide for agents has only what the help pages can't tell: how to work, what to ask the user, and what to do when something goes wrong. No arguments or options: they are in the help pages, and a second copy goes out of date. Gaps in the package are listed there with their issue and a tested way around it. When the issue is fixed, delete the entry.
 - After generating code, also run `jarl check .`, the linter, and fix what it finds. It reads Quarto files too. If a finding is wrong, add `# jarl-ignore <rule>: <reason>` above the line.
 - Commits and pull request titles follow [Conventional Commits](https://www.conventionalcommits.org).
 

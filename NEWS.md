@@ -1,6 +1,7 @@
 # papertable (development version)
 
 * `reg_table()` needs only one label for a categorical variable, such as `region = "Region"`. The table shows a heading, the levels, and a row with a dash for the reference category. Variables with two levels take one row. Labels for single levels, such as `regionNorth = "North"`, work as before.
+* `reg_table()` shows the fixed effects of fixest models by itself, such as "Country fixed effects: Yes". If the name of the variable is not a common one, a hint shows how to change it with `rows`.
 * `reg_table()` gains `compact`. With `TRUE`, there is less space between the rows, so that a long table fits on one page (#2).
 * `reg_table()` gains `controls`, which sums up variables in one row: "Controls: Yes" for each model that has all of them. A hint names models that have only a part.
 * `reg_table()` gains `include_reference`. With `FALSE`, the heading names the reference category instead of a row.

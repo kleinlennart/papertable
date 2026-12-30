@@ -46,6 +46,38 @@ hint_too_small <- function(labels, table) {
   }
 }
 
+# Variables that make a good name for readers: "Country fixed effects"
+common_fixed_effects <- c(
+  c("country", "region", "state", "province", "county", "district", "city"),
+  c("municipality", "village", "neighborhood", "constituency"),
+  c("year", "quarter", "month", "week", "day", "date", "decade", "wave"),
+  c("person", "individual", "respondent", "household", "family", "cohort"),
+  c("school", "university", "class", "teacher", "student"),
+  c("firm", "company", "industry", "sector", "occupation", "product"),
+  c("party", "election", "interviewer")
+)
+
+hint_fixed_effects <- function(rows) {
+  rows <- rows[is_fixed_effect(names(rows))]
+  parts <- strsplit(tolower(sub("^FE: ", "", names(rows))), "^", fixed = TRUE)
+  rows <- rows[!vapply(parts, \(x) all(x %in% common_fixed_effects), NA)]
+  if (length(rows) > 0) {
+    lines <- sprintf("  %s = \"<name> fixed effects\"", quote_name(names(rows)))
+    hint(
+      c(
+        "!" = "Maybe not a name for readers: {.val {unname(rows)}}.",
+        i = "It comes from the variable. To change it:"
+      ),
+      code = if (length(rows) == 1) {
+        sprintf("rows = c(%s)", trimws(lines))
+      } else {
+        c("rows = c(", paste0(lines, c(rep(",", length(lines) - 1), "")), ")")
+      },
+      class = "papertable_fixed_effects"
+    )
+  }
+}
+
 hint_label_style <- function(labels) {
   raw <- labels == names(labels) | grepl("[[:alnum:]]_[[:alnum:]]", labels)
   if (any(raw)) {

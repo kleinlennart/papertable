@@ -53,3 +53,17 @@ test_that("the suggested labels are code that runs", {
   expect_named(labels, c("region", "gender", "wt", "log(hp)"))
   expect_no_error(reg_table(model, labels))
 })
+
+test_that("a hint shows how to name fixed effects that are not common", {
+  skip_if_not_installed("fixest")
+  data <- transform(mtcars, cty_id = gear, year = carb)
+  labels <- c(wt = "Weight")
+  model <- fixest::feols(mpg ~ wt | cty_id + year, data)
+  both <- fixest::feols(mpg ~ wt | cty_id + am^year, data, notes = FALSE)
+  expect_snapshot({
+    . <- reg_table(model, labels)
+    . <- reg_table(both, labels)
+  })
+  rows <- c("FE: cty_id" = "Country fixed effects")
+  expect_no_message(reg_table(model, labels, rows = rows))
+})

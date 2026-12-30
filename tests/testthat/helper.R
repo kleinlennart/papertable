@@ -8,6 +8,17 @@ cars_table <- function(...) {
   reg_table(models, cars_labels, ...)
 }
 
+# Trade between countries of the EU
+trade_models <- function() {
+  data <- transform(fixest::trade, country = Destination, year = Year)
+  list(
+    lm(log(Euros) ~ log(dist_km), data),
+    fixest::feols(log(Euros) ~ log(dist_km) | country, data),
+    fixest::feols(log(Euros) ~ log(dist_km) | country + year, data)
+  )
+}
+trade_labels <- c("log(dist_km)" = "Distance in km (log)")
+
 latex <- function(table) {
   cat(tinytable::save_tt(table, "latex"))
 }
