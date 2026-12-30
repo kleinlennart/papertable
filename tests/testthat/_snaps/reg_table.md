@@ -66,7 +66,7 @@
     Code
       latex(cars_table(digits = 1, stars = c(`+` = 0.1, `*` = 0.05)))
     Message
-      i Too small for the number of decimals: "Horsepower".
+      i Too small for the number of decimals: "Horsepower". [rounds-to-zero]
         Use a larger unit before the model, such as income in 1,000 dollars, age in decades, or population in millions.
     Output
       \begin{table}
@@ -131,7 +131,7 @@
     Code
       table <- reg_table(model, labels)
     Message
-      i Too small for the number of decimals: "Displacement (mm³)".
+      i Too small for the number of decimals: "Displacement (mm³)". [rounds-to-zero]
         Use a larger unit before the model, such as income in 1,000 dollars, age in decades, or population in millions.
     Code
       print(table, output = "markdown")
@@ -308,11 +308,11 @@
     Code
       . <- reg_table(model, cars_labels)
     Message
-      i Not in any model: "hp".
+      i Not in any model: `hp`. [unused-label]
     Code
       . <- reg_table(model, cars_labels, rows = c(`FE: country` = "Countries"))
     Message
-      i Not in any model: "hp" and "FE: country".
+      i Not in any model: `hp` and `FE: country`. [unused-label]
 
 # a model without any label is named in the error
 

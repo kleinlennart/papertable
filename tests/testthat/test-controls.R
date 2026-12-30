@@ -30,7 +30,7 @@ test_that("controls keep the standard errors, and go with fixed effects", {
   model <- fixest::feols(mpg ~ wt, survey(), weights = ~qsec)
   expect_message(
     reg_table(model, survey_labels["wt"], controls = "qsec"),
-    class = "papertable_unused_labels"
+    class = "papertable_unused_control"
   )
 })
 

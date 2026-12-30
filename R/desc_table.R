@@ -105,6 +105,7 @@ desc_table <- function(
 ) {
   rlang::check_required(x)
   call <- rlang::current_env()
+  data <- substitute(x)
   is_data <- is.data.frame(x)
   if (missing(labels)) {
     lines <- if (is_data) data_labels(x) else suggest_labels(as_models(x), TRUE)
@@ -144,7 +145,11 @@ desc_table <- function(
     samples$`In the models` <- models_sample(fitted, names, call)
   }
   if (is_data && !is.null(fitted)) {
-    samples[[2]] <- fill_from_data(samples[[2]], samples[[1]])
+    filled <- fill_from_data(samples[[2]], samples[[1]])
+    from_data <- !is.null(filled)
+    if (from_data) {
+      samples[[2]] <- filled
+    }
   }
   for (name in extra) {
     if (!name %in% names(samples[[1]])) {
@@ -169,21 +174,26 @@ desc_table <- function(
   if (!is_data) {
     hint_models_only(fitted, samples[[1]])
   } else if (is.null(fitted)) {
-    hint_missing(samples[[1]][names(variables)])
+    hint_missing(samples[[1]][names(variables)], data)
   } else {
     if (length(fitted) > 1) {
       check_samples(fitted, describe = TRUE)
     }
-    hint_differences(samples, variables)
+    if (from_data) {
+      hint_differences(samples, variables)
+    }
   }
   if (is.null(weights) && !is.null(fitted)) {
     hint_weights(fitted)
   }
   hint_label_style(labels)
+  if (!is_data) {
+    data <- data_of(fitted[[1]])
+  }
   hint_transformed(names(variables), samples[[1]])
   for (name in names(variables)) {
     if (variables[[name]]$kind == "levels") {
-      hint_codes(name, variables[[name]]$levels, "in the data")
+      hint_codes(name, variables[[name]]$levels, data, in_model = FALSE)
     }
   }
 
@@ -236,13 +246,13 @@ split_sample <- function(sample, by, total) {
 }
 
 # Variables that no model has can still be described for the people in them, if
-# both come from the same data
+# both come from the same data. Otherwise NULL
 fill_from_data <- function(sample, data) {
   i <- match(row.names(sample), row.names(data))
   plain <- Filter(\(x) make.names(x) == x, names(sample))
   if (anyNA(i) || !same_values(data[i, plain, drop = FALSE], sample)) {
     hint_other_data()
-    return(sample)
+    return(NULL)
   }
   for (name in setdiff(names(data), names(sample))) {
     sample[[name]] <- data[[name]][i]

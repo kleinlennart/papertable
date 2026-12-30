@@ -108,6 +108,12 @@ find_categories <- function(models, labels) {
   if (any(needs)) categories
 }
 
+category_names <- function(panels) {
+  unlist(lapply(unlist(panels, recursive = FALSE), \(model) {
+    names(read_categories(model))
+  }))
+}
+
 has_panels <- function(models) {
   rlang::is_bare_list(models) && any(vapply(models, rlang::is_bare_list, NA))
 }
@@ -158,7 +164,8 @@ add_categories <- function(results, models, categories, labels, reference) {
         rows$coef_map[others] <- others
         rows$text[others] <- escape_markdown(others)
         rows$single <- rows$single[names(rows$single) != name]
-        hint_no_reference(name, others, categories)
+        first <- Position(\(x) any(others %in% x), terms)
+        hint_no_reference(name, others, categories, data_of(models[[first]]))
       } else {
         rows$coef_map[[name]] <- label
         if (reference) {
@@ -185,7 +192,13 @@ add_categories <- function(results, models, categories, labels, reference) {
     rows$single <- rows$single[names(rows$single) != name]
 
     hint_references(name, matches[has])
-    hint_levels(name, categories[[has[1]]][[name]], matches[[has[1]]])
+    first <- has[[1]]
+    hint_levels(
+      name,
+      categories[[first]][[name]],
+      matches[[first]],
+      data_of(models[[first]])
+    )
   }
   hint_interactions(names(labels), categories, terms)
   list(results = results, rows = rows)

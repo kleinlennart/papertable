@@ -47,7 +47,7 @@ test_that("the sample and the models stand side by side", {
   both <- cells(data, gaps_labels[1:3], models = models[2])
   expect_message(
     desc_table(data, gaps_labels[1:2], models = models),
-    class = "papertable_samples"
+    class = "papertable_different_samples"
   )
   alone <- cells(models[2], gaps_labels[1:3], statistics = c("mean", "sd"))
   expect_equal(both[, 4:5], alone[, 2:3])

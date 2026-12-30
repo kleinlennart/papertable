@@ -3,8 +3,9 @@
     Code
       text(desc_table(gaps(), gaps_labels))
     Message
-      i 5 of 32 observations have a missing value.
+      i 5 of 32 observations have a missing value. [missing-values]
       i A model with all of these variables would use 27. To compare them with the sample:
+      
         desc_table(<data>, labels, models = <models>)
     Output
       
@@ -87,8 +88,9 @@
       text(desc_table(gaps(), gaps_labels[3:4], statistics = c("median", "missing"),
       digits = 1))
     Message
-      i 5 of 32 observations have a missing value.
+      i 5 of 32 observations have a missing value. [missing-values]
       i A model with all of these variables would use 27. To compare them with the sample:
+      
         desc_table(<data>, labels, models = <models>)
     Output
       
@@ -117,10 +119,10 @@
     Code
       text(desc_table(data, gaps_labels[1:4], models = models[2]))
     Message
-      ! The observations in the models differ from the sample:
+      ! The observations in the models differ from the sample: [different-people]
         region: 20.0% East, but 14.8% in the models.
       i So the results may not hold for the whole sample. Say in the text who is missing, and why.
-        More: https://kleinlennart.github.io/papertable/articles/know-your-sample.html
+      i Read more: Know your sample (<https://kleinlennart.github.io/papertable/articles/know-your-sample.html>)
     Output
       +------------------+--------+-------+--------+-------+
       |                  | Sample         | In the models  |
@@ -148,8 +150,8 @@
     Code
       text(desc_table(models, gaps_labels[1:3]))
     Message
-      ! The models don't use the same observations: 32 in "(1)"; 29 in "(2)".
-      i Values are missing in: wt (3).
+      ! The models don't use the same observations: 32 in "(1)"; 29 in "(2)". [different-samples]
+      i Values are missing in: `wt` (3).
       i The table describes everyone who is in at least one of them. For a single model: `desc_table(models[1], labels)`.
     Output
       
@@ -195,65 +197,70 @@
     Code
       . <- desc_table(data, gaps_labels)
     Message
-      i 5 of 32 observations have a missing value.
+      i 5 of 32 observations have a missing value. [missing-values]
       i A model with all of these variables would use 27. To compare them with the sample:
-        desc_table(<data>, labels, models = <models>)
+      
+        desc_table(data, labels, models = <models>)
     Code
       . <- desc_table(model, gaps_labels[3])
     Message
-      ! The outcome is not in the table: "mpg".
+      ! The outcome is not in the table: `mpg`. [missing-outcome]
       i Readers need it to understand the size of the coefficients. Add to `labels`:
+      
         mpg = <label>,
-      i 3 of 32 observations are in none of the models, because of missing values.
+      i 3 of 32 observations are in none of the models, because of missing values. [left-out-observations]
       i To show who is left out, compare the models with the data:
+      
         desc_table(data, labels, models = <models>)
     Code
       . <- desc_table(uneven, gaps_labels[c(1, 4)], models = lm(mpg ~ hp, uneven))
     Message
-      ! The observations in the models differ from the sample:
+      ! The observations in the models differ from the sample: [different-people]
         mpg: mean 20.09, but 16.65 in the models.
         region: 34.4% North, but 0.0% in the models.
       i So the results may not hold for the whole sample. Say in the text who is missing, and why.
-        More: https://kleinlennart.github.io/papertable/articles/know-your-sample.html
+      i Read more: Know your sample (<https://kleinlennart.github.io/papertable/articles/know-your-sample.html>)
     Code
       . <- desc_table(data, gaps_labels[1], by = "region")
     Message
-      ! 2 observations without a value for "region" are not in the table.
+      ! 2 observations without a value for `region` are not in the table. [missing-group]
 
 # hints say when the table could be misread
 
     Code
       . <- desc_table(data, c(labels, day = "Day", nope = "Nope"))
     Message
-      ! "day" is not in the table: it is a <Date> object.
+      ! `day` is not in the table: it is a <Date> object. [unsupported-type]
       i Make it a number or a category first, such as a year for a date.
-      i Not in the data: "nope".
+      i Not in the data: `nope`. [unused-label]
     Code
       . <- desc_table(lm(mpg ~ wt, data, weights = w), labels)
     Message
-      i The models have weights, but this table is not weighted: it shows who took part.
+      i The models have weights, but this table is not weighted: it shows who took part. [unweighted-table]
       i To describe the population instead, with survey weights:
+      
         weights = "w"
     Code
       . <- desc_table(lm(mpg ~ log(wt), data), c(mpg = "Miles", `log(wt)` = "Log"))
     Message
-      i "log(wt)" is described as in the model.
+      i `log(wt)` is described as in the model. [transformed-variable]
       i Readers understand the original unit better. To show it, use this label instead:
+      
         wt = <label>,
     Code
       . <- desc_table(models, labels)
     Message
-      ! The models come from different data, so the table describes only the largest one: "(1)".
+      ! The models come from different data, so the table describes only the largest one: "(1)". [different-data]
       i For another model, make a table of its own: `desc_table(models[2], labels)`.
     Code
       . <- desc_table(other, labels, models = models[1])
     Message
-      ! The models don't seem to come from this data, or it has changed since.
+      ! The models don't seem to come from this data, or it has changed since. [wrong-data]
       i Compare the models only with the data that they were made from.
     Code
       . <- desc_table(data, labels, by = "carb")
     Message
-      ! The table has 14 columns of numbers and may be too wide for one page.
+      ! The table has 14 columns of numbers and may be too wide for one page. [table-too-wide]
       i It gets narrower with `total = FALSE`, or with `statistics = "mean"`.
 
 # without labels, the error suggests some
@@ -319,7 +326,7 @@
     Code
       desc_table(data, c(nope = "Nope"))
     Message
-      i Not in the data: "nope".
+      i Not in the data: `nope`. [unused-label]
     Condition
       Error in `desc_table()`:
       ! None of the `labels` is a variable in the data.

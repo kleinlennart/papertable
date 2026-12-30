@@ -19,7 +19,7 @@ Rscript -e '?papertable::save_tex' | col -b
 
 - Never edit a `.tex` file that R wrote, and never type a number from a model. Change the R code and run it again.
 - `note` must match the code. If the standard errors change, change the note too. If coefficients are exponentiated, say so.
-- Read all messages. Lines that start with `!` are hints: the table was made, but something could confuse readers, and the hint shows the code that fixes it. While Quarto renders, hints are only in the log, so don't use `--quiet`.
+- Read all messages. Lines that start with `!` or `i` are hints: the table was made, but something could confuse readers, and the hint shows the code that fixes it. Fill in what is written `<like this>`: it is a choice for you or the user. While Quarto renders, hints are only in the log, so don't use `--quiet`. Each hint ends its first line with an ID, such as `[small-reference]`. <https://kleinlennart.github.io/papertable/articles/hints.html> has an example for each ID.
 
 ## Steps
 
@@ -52,7 +52,7 @@ In the text, remember that the stars compare each level with the reference, not 
 
 | What you see | Why, and what to do |
 | --- | --- |
-| `Not in any model: "hp"` | The label is not in the table. Fine if several tables share `labels`, otherwise a typo. |
+| ``Not in any model: `hp` `` | The label is not in the table. Fine if several tables share `labels`, otherwise a typo. |
 | `None of the labels is in model "(2)"` | Each model needs at least one labeled coefficient. The error lists the names in the model. |
 | `Too small for the number of decimals` | The unit of the variable is too small. Suggest a larger one to the user, change it before the model, and change the label too. More decimals don't help readers. |
 | LaTeX: `Environment talltblr undefined`, `Undefined control sequence` | Lines are missing from the preamble. The comment at the top of the `.tex` file lists all that this table needs. Color and underlined text need more than two lines. |

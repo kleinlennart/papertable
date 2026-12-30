@@ -30,7 +30,7 @@ test_that("a label for one level still works, also for the reference", {
   expect_snapshot(text(reg_table(model, labels)))
   expect_message(
     reg_table(model, labels, include_reference = FALSE),
-    class = "papertable_unused_labels"
+    class = "papertable_unused_label"
   )
 })
 

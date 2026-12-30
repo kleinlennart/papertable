@@ -1,32 +1,96 @@
 # Hints never stop the table. While Quarto or R Markdown renders, they go to the
-# log: whoever writes the paper sees them, whoever reads it doesn't. What the
-# reader has to fill in is written <like this>, which R refuses to run
-hint <- function(
-  message,
-  code = NULL,
-  class = NULL,
-  env = rlang::caller_env()
-) {
-  text <- cli::format_message(message, .envir = env)
-  if (length(code) > 0) {
-    text <- paste(c(text, paste0("  ", code)), collapse = "\n")
-  }
+# log: whoever writes the paper sees them, whoever reads it doesn't.
+#
+# The parts are text for cli, or a code_block() to copy. In the text, names of
+# variables are {.var} and values {.val}. The first line names the problem
+hint <- function(id, ..., env = rlang::caller_env()) {
+  id <- rlang::arg_match0(id, hint_ids)
+  parts <- Filter(Negate(is.null), list(...))
+  link <- cli::style_hyperlink(id, paste0(hints_article, "#", id))
+  parts[[1]][[1]] <- paste(parts[[1]][[1]], cli::col_grey("[", link, "]"))
+  text <- lapply(parts, \(part) {
+    if (inherits(part, "papertable_code")) {
+      c("", paste0("  ", highlight_code(part)), "")
+    } else {
+      cli::format_message(part, .envir = env)
+    }
+  })
+  text <- paste(unlist(text), collapse = "\n")
   if (isTRUE(getOption("knitr.in.progress"))) {
     chunk <- knitr::opts_current$get("label")
     where <- if (!is.null(chunk)) sprintf("In chunk \"%s\":", chunk)
     writeLines(c(where, cli::ansi_strip(text)), stderr())
   } else {
+    class <- paste0("papertable_", gsub("-", "_", id, fixed = TRUE))
     rlang::inform(text, class = c(class, "papertable_hint"))
   }
 }
+
+# What the reader has to fill in is written <like this>, which R refuses to run
+code_block <- function(...) {
+  code <- c(...)
+  if (length(code) > 0) structure(code, class = "papertable_code")
+}
+
+# cli can't color code that R can't read, so other names stand in for the gaps
+highlight_code <- function(code) {
+  code <- unclass(code)
+  if (cli::num_ansi_colors() == 1) {
+    return(code)
+  }
+  gaps <- unique(unlist(regmatches(code, gregexpr("<[a-z][a-z ]*>", code))))
+  names <- sprintf(".gap%d.", seq_along(gaps))
+  for (i in seq_along(gaps)) {
+    code <- gsub(gaps[[i]], names[[i]], code, fixed = TRUE)
+  }
+  code <- if (is_code(code)) {
+    cli::code_highlight(code)
+  } else {
+    # Lines for the inside of c()
+    inside <- cli::code_highlight(c("c(", code, "NULL)"))
+    inside[seq_along(code) + 1]
+  }
+  for (i in seq_along(gaps)) {
+    gap <- cli::style_bold(cli::col_yellow(gaps[[i]]))
+    code <- gsub(names[[i]], gap, code, fixed = TRUE)
+  }
+  code
+}
+
+is_code <- function(x) {
+  tryCatch(is.expression(parse(text = x)), error = \(cnd) FALSE)
+}
+
+# One for each problem, like the rules of a linter. Links and other people's code
+# rely on them, so don't change one without a reason
+hint_ids <- c(
+  # Labels
+  c("unused-label", "raw-label", "rounds-to-zero"),
+  # Categories
+  c("level-codes", "small-reference", "unclear-reference"),
+  c("different-references", "ordered-factor", "no-reference"),
+  c("missing-interaction", "interaction-label"),
+  # Models
+  c("different-samples", "partial-controls", "unused-control"),
+  c("fixed-effect-name", "panel-categories", "panel-controls"),
+  # Sample
+  c("missing-values", "missing-group", "unsupported-type", "missing-outcome"),
+  c("left-out-observations", "different-people", "transformed-variable"),
+  c("unweighted-table", "different-data", "wrong-data"),
+  # Size
+  c("table-too-tall", "table-too-wide")
+)
+
+# Shows an example for each of them
+hints_article <- "https://kleinlennart.github.io/papertable/articles/hints.html"
 
 # Compares the finished rows, so that no model is read twice
 hint_unused <- function(labels, table) {
   unused <- names(labels)[!labels %in% unlist(table@data)]
   if (length(unused) > 0) {
     hint(
-      c(i = "Not in any model: {.val {unused}}."),
-      class = "papertable_unused_labels"
+      "unused-label",
+      c(i = "Not in any model: {.var {unused}}.")
     )
   }
 }
@@ -37,11 +101,11 @@ hint_too_small <- function(labels, table) {
   labels <- intersect(labels, cells[small, ])
   if (length(labels) > 0) {
     hint(
+      "rounds-to-zero",
       c(
         i = "Too small for the number of decimals: {.val {labels}}.",
         " " = "Use a larger unit before the model, such as income in 1,000 dollars, age in decades, or population in millions."
-      ),
-      class = "papertable_too_small"
+      )
     )
   }
 }
@@ -64,16 +128,18 @@ hint_fixed_effects <- function(rows) {
   if (length(rows) > 0) {
     lines <- sprintf("  %s = \"<name> fixed effects\"", quote_name(names(rows)))
     hint(
+      "fixed-effect-name",
       c(
         "!" = "Maybe not a name for readers: {.val {unname(rows)}}.",
         i = "It comes from the variable. To change it:"
       ),
-      code = if (length(rows) == 1) {
-        sprintf("rows = c(%s)", trimws(lines))
-      } else {
-        c("rows = c(", paste0(lines, c(rep(",", length(lines) - 1), "")), ")")
-      },
-      class = "papertable_fixed_effects"
+      code_block(
+        if (length(rows) == 1) {
+          sprintf("rows = c(%s)", trimws(lines))
+        } else {
+          c("rows = c(", paste0(lines, c(rep(",", length(lines) - 1), "")), ")")
+        }
+      )
     )
   }
 }
@@ -83,11 +149,11 @@ hint_label_style <- function(labels) {
   if (any(raw)) {
     raw <- unname(labels[raw])
     hint(
+      "raw-label",
       c(
         "!" = "Not yet a name for readers: {.val {raw}}.",
         i = "Write words, with a capital at the start, such as {.val Political interest}."
-      ),
-      class = "papertable_label_style"
+      )
     )
   }
 }
@@ -96,44 +162,48 @@ hint_references <- function(name, matches) {
   references <- unique(unlist(lapply(matches, \(x) x$reference)))
   if (length(references) > 1) {
     hint(
+      "different-references",
       c(
-        "!" = "The models have different references for {.val {name}}: {.val {references}}.",
+        "!" = "The models have different references for {.var {name}}: {.val {references}}.",
         i = "Their coefficients can't be compared with each other."
-      ),
-      class = "papertable_references"
+      )
     )
   }
 }
 
-hint_levels <- function(name, category, match) {
+hint_levels <- function(name, category, match, data) {
   levels <- levels(category)
   if (identical(levels, c("FALSE", "TRUE"))) {
     return(invisible())
   }
-  hint_codes(name, levels)
+  hint_codes(name, levels, data)
   if (length(match$reference) == 1) {
-    hint_reference(name, category, match$reference)
+    hint_reference(name, category, match$reference, data)
   }
 }
 
-hint_codes <- function(name, levels, where = "before the model") {
+hint_codes <- function(name, levels, data, in_model = TRUE) {
   if (all(grepl("^([A-Z]{1,3}|[0-9]{1,3})$", levels))) {
     lines <- sprintf("  <name> = %s", encodeString(levels, quote = "\""))
     lines[-length(lines)] <- paste0(lines[-length(lines)], ",")
     hint(
+      "level-codes",
       c(
-        "!" = "The levels of {.val {name}} look like codes: {.val {levels}}.",
-        i = "Give them names {where}:"
+        "!" = "The levels of {.var {name}} look like codes: {.val {levels}}.",
+        i = if (in_model) {
+          "Give them names, and fit the model again:"
+        } else {
+          "Give them names in the data:"
+        }
       ),
-      code = mutate_code(name, "fct_recode", lines),
-      class = "papertable_codes"
+      code_block(mutate_code(data, name, "fct_recode", lines))
     )
   }
 }
 
 # Hardy (1993), Regression with Dummy Variables: the reference should be well
 # defined and not too small. She gives no number, 5% is a choice of this package
-hint_reference <- function(name, category, reference) {
+hint_reference <- function(name, category, reference, data) {
   share <- table(category) / length(category)
   unclear <- is_unclear(reference)
   if (!unclear && share[[reference]] >= 0.05) {
@@ -141,9 +211,9 @@ hint_reference <- function(name, category, reference) {
   }
   percent <- scales::percent(share[[reference]], accuracy = 0.1)
   problem <- if (unclear) {
-    "The reference for {.val {name}} is not a clear group: {.val {reference}}."
+    "The reference for {.var {name}} is not a clear group: {.val {reference}}."
   } else {
-    "The reference for {.val {name}} is a small group: {.val {reference}} ({percent} of the data)."
+    "The reference for {.var {name}} is a small group: {.val {reference}} ({percent} of the data)."
   }
   others <- sort(share[names(share) != reference], decreasing = TRUE)
   others <- utils::head(others[!is_unclear(names(others))], 5)
@@ -153,15 +223,15 @@ hint_reference <- function(name, category, reference) {
     scales::percent(as.vector(others), accuracy = 0.1)
   )
   hint(
+    if (unclear) "unclear-reference" else "small-reference",
     c(
       "!" = problem,
       i = "Every coefficient is a comparison with it.",
       i = "Which group fits depends on the research question.",
       i = if (length(others) > 0) "The largest others: {others}.",
-      i = "Set the reference before the model:"
+      i = "Set the reference, and fit the model again:"
     ),
-    code = mutate_code(name, "fct_relevel", "<reference>"),
-    class = "papertable_reference"
+    code_block(mutate_code(data, name, "fct_relevel", "<reference>"))
   )
 }
 
@@ -177,31 +247,39 @@ is_unclear <- function(level) {
   )
 }
 
-hint_no_reference <- function(name, terms, categories) {
+hint_no_reference <- function(name, terms, categories, data) {
   category <- Find(\(x) !is.null(x), lapply(categories, \(x) x[[name]]))
-  problem <- if (is.ordered(category)) {
-    "{.val {name}} is ordered, so the model has trends instead of a reference."
+  id <- if (is.ordered(category)) {
+    "ordered-factor"
   } else if (is.null(category)) {
-    "{.val {name}} is an interaction, so one label is not enough."
+    "interaction-label"
   } else {
-    "The coefficients of {.val {name}} are not differences from one reference."
+    "no-reference"
+  }
+  problem <- if (is.ordered(category)) {
+    "{.var {name}} is ordered, so the model has trends instead of a reference."
+  } else if (is.null(category)) {
+    "{.var {name}} is an interaction, so one label is not enough."
+  } else {
+    "The coefficients of {.var {name}} are not differences from one reference."
   }
   if (is.ordered(category)) {
     variable <- inner_variable(name)
-    fix <- "To compare the levels with a reference, change it before the model:"
+    fix <- "To compare the levels with a reference, change it, and fit the model again:"
     code <- sprintf(
       "mutate(%s = factor(%s, ordered = FALSE))",
       variable,
       variable
     )
+    code <- change_data(data, code)
   } else {
-    fix <- "The rows have the names from the model. Give each one a label:"
+    fix <- "The rows have the names from the model. Give each one a label in {.arg labels}:"
     code <- label_code(terms)
   }
   hint(
+    id,
     c("!" = problem, i = fix),
-    code = code,
-    class = "papertable_no_reference"
+    code_block(code)
   )
 }
 
@@ -221,34 +299,34 @@ hint_interactions <- function(labeled, categories, terms) {
   found <- setdiff(found, c(labeled, covered))
   if (length(found) > 0) {
     hint(
+      "missing-interaction",
       c(
         "!" = "The models have an interaction that is not in the table.",
-        i = "Without it, the rows of its variables are easy to misread. Add a label for each part:"
+        i = "Without it, the rows of its variables are easy to misread. Add to {.arg labels}:"
       ),
-      code = label_code(found),
-      class = "papertable_interaction"
+      code_block(label_code(found))
     )
   }
 }
 
 hint_panels_controls <- function() {
   hint(
+    "panel-controls",
     c(
       "!" = "In a table with several panels, {.arg controls} has no effect.",
       i = "Name the controls in {.arg note} instead."
-    ),
-    class = "papertable_panels"
+    )
   )
 }
 
 hint_panels <- function(names) {
   if (length(names) > 0) {
     hint(
+      "panel-categories",
       c(
-        "!" = "In a table with several panels, one label for {.val {names}} is not enough.",
+        "!" = "In a table with several panels, one label for {.var {names}} is not enough.",
         i = "Give each level a label, such as {.code regionNorth = \"North\"}."
-      ),
-      class = "papertable_panels"
+      )
     )
   }
 }
@@ -257,10 +335,10 @@ hint_controls <- function(name, controls, has, titles) {
   unknown <- controls[!Reduce(`|`, has)]
   if (length(unknown) > 0) {
     hint(
+      "unused-control",
       c(
-        i = "Not in any model: {.val {unknown}}. So {.val {name}} is not {.val Yes} for any of them."
-      ),
-      class = "papertable_unused_labels"
+        i = "Not in any model: {.var {unknown}}. So {.val {name}} is not {.val Yes} for any of them."
+      )
     )
     return(invisible())
   }
@@ -271,7 +349,7 @@ hint_controls <- function(name, controls, has, titles) {
   missing <- Map(
     \(title, x) {
       absent <- controls[!x]
-      cli::format_inline("Not in model {.val {title}}: {.val {absent}}.")
+      cli::format_inline("Not in model {.val {title}}: {.var {absent}}.")
     },
     titles[some],
     has[some]
@@ -285,22 +363,29 @@ hint_controls <- function(name, controls, has, titles) {
   groups <- split(controls, factor(pattern, unique(pattern)))
   rows <- vapply(groups, \(x) paste(deparse(x), collapse = ""), "")
   hint(
+    "partial-controls",
     c(
       "!" = "Some models have only a part of {.val {name}}. Their cell stays blank.",
       rlang::set_names(gsub("([{}])", "\\1\\1", unlist(missing)), " "),
       i = "Give each part a row of its own:"
     ),
-    code = c(
+    code_block(c(
       "controls = list(",
       paste0("  <name> = ", rows, c(rep(",", length(rows) - 1), "")),
       ")"
-    ),
-    class = "papertable_controls"
+    ))
   )
 }
 
 # Explains what missing values do to a table, and what to do about them
-sample_article <- "https://kleinlennart.github.io/papertable/articles/know-your-sample.html"
+sample_article <- c(
+  "Know your sample" = "https://kleinlennart.github.io/papertable/articles/know-your-sample.html"
+)
+
+# A terminal that can't show links shows the address
+read_more <- function(article) {
+  sprintf("Read more: {.href [%s](%s)}", names(article), article)
+}
 
 # Different samples can be the right choice, so the hint doesn't say which one is
 hint_samples <- function(sizes, titles, missing, variables, data, describe) {
@@ -313,42 +398,51 @@ hint_samples <- function(sizes, titles, missing, variables, data, describe) {
     paste(sizes, "in", groups, collapse = "; ")
   }
   counts <- utils::head(missing$counts, 5)
-  counts <- sprintf("%s (%s)", names(counts), scales::comma(unname(counts)))
+  counts <- sprintf("`%s` (%s)", names(counts), scales::comma(unname(counts)))
   # Taking the logarithm of a negative number also drops rows
   known <- is.null(missing) || missing$explained
   if (describe) {
     hint(
+      "different-samples",
       c(
         "!" = "The models don't use the same observations: {sizes}.",
         i = if (length(counts) > 0) "Values are missing in: {counts}.",
         i = "The table describes everyone who is in at least one of them. For a single model: {.code desc_table(models[1], labels)}."
-      ),
-      class = "papertable_samples"
+      )
     )
     return(invisible())
   }
   hint(
+    "different-samples",
     c(
       "!" = "The models don't use the same observations: {sizes}.",
       i = if (length(counts) > 0) "Values are missing in: {counts}.",
       i = "So a coefficient can also change because of the sample, not only because of the other variables. If different samples are what you want, say why in the text.",
       i = if (known) "To compare the models, fit all of them to the same data:"
     ),
-    code = c(
-      if (known) drop_na_code(data, variables),
-      paste("More:", sample_article)
-    ),
-    class = "papertable_samples"
+    code_block(if (known) drop_na_code(data, variables)),
+    c(i = read_more(sample_article))
   )
 }
 
 # What the data is called outside of the model, if that can be known
 data_name <- function(data) {
-  if (is.symbol(data) && !startsWith(as.character(data), "..")) {
-    quote_name(as.character(data))
-  } else {
-    "<data>"
+  if (!is.symbol(data) || startsWith(as.character(data), "..")) {
+    return("<data>")
   }
+  name <- as.character(data)
+  if (make.names(name) == name) name else sprintf("`%s`", name)
+}
+
+data_of <- function(model) {
+  tryCatch(insight::get_call(model)$data, error = \(cnd) NULL)
+}
+
+# Code that changes the data. Data from a package needs a name of its own
+change_data <- function(data, lines) {
+  name <- data_name(data)
+  from <- if (rlang::is_call(data, "::")) deparse1(data) else name
+  c(sprintf("%s <- %s |>", name, from), paste0("  ", lines))
 }
 
 drop_na_code <- function(data, variables) {
@@ -373,6 +467,7 @@ hint_tall <- function(table, lines) {
   }
   if (identical(attr(table, "made_by"), "desc_table")) {
     hint(
+      "table-too-tall",
       c(
         "!" = "The table has {rows} rows and may be too tall for one page.",
         i = if (compact) {
@@ -381,16 +476,12 @@ hint_tall <- function(table, lines) {
           "It gets shorter with less space between the rows:"
         }
       ),
-      code = if (!compact) "desc_table(<your arguments>, compact = TRUE)",
-      class = "papertable_tall"
+      code_block(if (!compact) "desc_table(<your arguments>, compact = TRUE)")
     )
     return(invisible())
   }
-  controls <- c(
-    "Or with one row for all controls, without a label for each:",
-    "  reg_table(<your arguments>, controls = c(<variables>))"
-  )
   hint(
+    "table-too-tall",
     c(
       "!" = "The table has {rows} rows and may be too tall for one page.",
       i = if (compact) {
@@ -399,16 +490,18 @@ hint_tall <- function(table, lines) {
         "It gets shorter with less space between the rows:"
       }
     ),
-    code = if (compact) {
-      c(
-        "reg_table(<your arguments>,",
-        "  estimate = \"{estimate}{stars} ({std.error})\", statistic = NULL)",
-        controls
-      )
-    } else {
-      c("reg_table(<your arguments>, compact = TRUE)", controls)
-    },
-    class = "papertable_tall"
+    code_block(
+      if (compact) {
+        c(
+          "reg_table(<your arguments>,",
+          "  estimate = \"{estimate}{stars} ({std.error})\", statistic = NULL)"
+        )
+      } else {
+        "reg_table(<your arguments>, compact = TRUE)"
+      }
+    ),
+    c(i = "Or with one row for all controls, without a label for each:"),
+    code_block("reg_table(<your arguments>, controls = c(<variables>))")
   )
 }
 
@@ -426,13 +519,15 @@ inner_variable <- function(name) {
   )
 }
 
-mutate_code <- function(name, fun, lines) {
+mutate_code <- function(data, name, fun, lines) {
   variable <- inner_variable(name)
   value <- if (variable == name) name else sprintf("factor(%s)", variable)
-  if (length(lines) == 1) {
-    return(sprintf("mutate(%s = %s(%s, %s))", variable, fun, value, lines))
+  code <- if (length(lines) == 1) {
+    sprintf("mutate(%s = %s(%s, %s))", variable, fun, value, lines)
+  } else {
+    c(sprintf("mutate(%s = %s(%s,", variable, fun, value), lines, "))")
   }
-  c(sprintf("mutate(%s = %s(%s,", variable, fun, value), lines, "))")
+  change_data(data, code)
 }
 
 quote_name <- function(name) {
@@ -454,7 +549,10 @@ stop_without_labels <- function(labels, what, call) {
   ))
   text <- sub("^.*?(?=`labels`)", "", paste(text, collapse = "\n"), perl = TRUE)
   rlang::abort(
-    paste(c(text, if (length(labels) > 0) c("", labels)), collapse = "\n"),
+    paste(
+      c(text, if (length(labels) > 0) c("", highlight_code(labels))),
+      collapse = "\n"
+    ),
     class = "papertable_no_labels",
     call = call
   )
@@ -569,19 +667,19 @@ hint_not_in_data <- function(labels, described, samples) {
   unused <- unused[!grepl(":", parts, fixed = TRUE)]
   if (length(unused) > 0) {
     hint(
-      c(i = "Not in the data: {.val {unused}}."),
-      class = "papertable_unused_labels"
+      "unused-label",
+      c(i = "Not in the data: {.var {unused}}.")
     )
   }
 }
 
 hint_no_kind <- function(name, x) {
   hint(
+    "unsupported-type",
     c(
-      "!" = "{.val {name}} is not in the table: it is {.obj_type_friendly {x}}.",
+      "!" = "{.var {name}} is not in the table: it is {.obj_type_friendly {x}}.",
       i = "Make it a number or a category first, such as a year for a date."
-    ),
-    class = "papertable_no_kind"
+    )
   )
 }
 
@@ -591,12 +689,12 @@ hint_outcome <- function(models, labeled) {
   if (length(without) > 0) {
     names <- unique(vapply(without, \(x) x[[1]], ""))
     hint(
+      "missing-outcome",
       c(
-        "!" = "The outcome is not in the table: {.val {names}}.",
+        "!" = "The outcome is not in the table: {.var {names}}.",
         i = "Readers need it to understand the size of the coefficients. Add to {.arg labels}:"
       ),
-      code = label_code(names),
-      class = "papertable_outcome"
+      code_block(label_code(names))
     )
   }
 }
@@ -614,27 +712,29 @@ hint_models_only <- function(models, sample) {
     code <- if (together) insight::get_call(models[[1]])$data
     name <- data_name(code)
     hint(
+      "left-out-observations",
       c(
         i = "{scales::comma(left_out)} of {scales::comma(length(all))} observations {cli::qty(left_out)}{?is/are} in none of the models, because of missing values.",
         i = "To show who is left out, compare the models with the data:"
       ),
-      code = sprintf("desc_table(%s, labels, models = <models>)", name),
-      class = "papertable_left_out"
+      code_block(sprintf("desc_table(%s, labels, models = <models>)", name))
     )
   }
 }
 
-hint_missing <- function(sample) {
+hint_missing <- function(sample, data) {
   incomplete <- sum(!stats::complete.cases(sample))
   if (incomplete > 0 && ncol(sample) > 1) {
     complete <- scales::comma(nrow(sample) - incomplete)
     hint(
+      "missing-values",
       c(
         i = "{scales::comma(incomplete)} of {scales::comma(nrow(sample))} observations {cli::qty(incomplete)}{?has/have} a missing value.",
         i = "A model with all of these variables would use {complete}. To compare them with the sample:"
       ),
-      code = "desc_table(<data>, labels, models = <models>)",
-      class = "papertable_missing"
+      code_block(
+        sprintf("desc_table(%s, labels, models = <models>)", data_name(data))
+      )
     )
   }
 }
@@ -670,13 +770,13 @@ hint_differences <- function(samples, variables) {
   if (length(found) > 0) {
     found <- gsub("([{}])", "\\1\\1", found)
     hint(
+      "different-people",
       c(
         "!" = "The observations in the models differ from the sample:",
         rlang::set_names(paste0(found, " in the models."), " "),
         i = "So the results may not hold for the whole sample. Say in the text who is missing, and why."
       ),
-      code = paste("More:", sample_article),
-      class = "papertable_differences"
+      c(i = read_more(sample_article))
     )
   }
 }
@@ -688,12 +788,15 @@ hint_weights <- function(models) {
   weights <- weights[make.names(weights) == weights]
   if (length(weights) > 0) {
     hint(
+      "unweighted-table",
       c(
         i = "The models have weights, but this table is not weighted: it shows who took part.",
         i = "To describe the population instead, with survey weights:"
       ),
-      code = sprintf("weights = %s", encodeString(weights[[1]], quote = "\"")),
-      class = "papertable_weights"
+      code_block(sprintf(
+        "weights = %s",
+        encodeString(weights[[1]], quote = "\"")
+      ))
     )
   }
 }
@@ -705,12 +808,12 @@ hint_transformed <- function(names, sample) {
   if (length(names) > 0) {
     original <- unique(unlist(lapply(names, \(x) all.vars(str2lang(x)))))
     hint(
+      "transformed-variable",
       c(
-        i = "{.val {names}} {?is/are} described as in the model.",
+        i = "{.var {names}} {?is/are} described as in the model.",
         i = "Readers understand the original unit better. To show it, use {cli::qty(original)}{?this label/these labels} instead:"
       ),
-      code = label_code(original),
-      class = "papertable_transformed"
+      code_block(label_code(original))
     )
   }
 }
@@ -718,31 +821,31 @@ hint_transformed <- function(names, sample) {
 hint_no_group <- function(by, missing) {
   if (missing > 0) {
     hint(
+      "missing-group",
       c(
-        "!" = "{scales::comma(missing)} {cli::qty(missing)}observation{?s} without a value for {.val {by}} {cli::qty(missing)}{?is/are} not in the table."
-      ),
-      class = "papertable_no_group"
+        "!" = "{scales::comma(missing)} {cli::qty(missing)}observation{?s} without a value for {.var {by}} {cli::qty(missing)}{?is/are} not in the table."
+      )
     )
   }
 }
 
 hint_different_data <- function(title) {
   hint(
+    "different-data",
     c(
       "!" = "The models come from different data, so the table describes only the largest one: {.val {title}}.",
       i = "For another model, make a table of its own: {.code desc_table(models[2], labels)}."
-    ),
-    class = "papertable_different_data"
+    )
   )
 }
 
 hint_other_data <- function() {
   hint(
+    "wrong-data",
     c(
       "!" = "The models don't seem to come from this data, or it has changed since.",
       i = "Compare the models only with the data that they were made from."
-    ),
-    class = "papertable_different_data"
+    )
   )
 }
 
@@ -755,11 +858,11 @@ hint_wide <- function(cells) {
   ))
   if (columns > 9) {
     hint(
+      "table-too-wide",
       c(
         "!" = "The table has {columns} columns of numbers and may be too wide for one page.",
         i = "It gets narrower with {.code total = FALSE}, or with {.code statistics = \"mean\"}."
-      ),
-      class = "papertable_wide"
+      )
     )
   }
 }

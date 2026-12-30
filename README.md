@@ -136,20 +136,24 @@ births_table <- reg_table(
   births,
   c(education = "Education", age = "Age (years)")
 )
-#> ! The reference for "education" is a small group: "0-5yrs" (4.8% of the data).
+#> ! The reference for `education` is a small group: "0-5yrs" (4.8% of the data).
+#>   [small-reference]
 #> ℹ Every coefficient is a comparison with it.
 #> ℹ Which group fits depends on the research question.
 #> ℹ The largest others: "6-11yrs" (48.4%) and "12+ yrs" (46.8%).
-#> ℹ Set the reference before the model:
-#>   mutate(education = fct_relevel(education, <reference>))
+#> ℹ Set the reference, and fit the model again:
+#> 
+#>   infert <- infert |>
+#>     mutate(education = fct_relevel(education, <reference>))
 ```
 
 The table is made anyway. Other hints are about models that don’t use
 the same observations, levels that look like codes, numbers that are too
 small, or a label that is in none of the models. They are for you, not
 for your readers: in Quarto, they appear in the terminal, never in the
-document. See [more
-examples](https://kleinlennart.github.io/papertable/articles/categorical-variables.html).
+document. See [all
+hints](https://kleinlennart.github.io/papertable/articles/hints.html),
+each with a small example.
 
 ## Details it gets right
 
@@ -324,7 +328,7 @@ Copy these lines into the `AGENTS.md` or `CLAUDE.md` of your paper:
 
 The file is a short guide for agents that comes with the package.
 
-## Thanks
+## Acknowledgments
 
 {papertable} is a thin layer on top of other people’s work:
 
@@ -338,3 +342,8 @@ The file is a short guide for agents that comes with the package.
   [easystats](https://easystats.github.io/easystats/) team: Daniel
   Lüdecke, Dominique Makowski, Mattan S. Ben-Shachar, Indrajeet Patil,
   and [many others](https://github.com/easystats).
+- The hints are partly inspired by [Correct, transparent, and
+  reproducible data
+  agents](https://opensource.posit.co/blog/2026-10-09_ai-newsletter/) by
+  Sara Altman and Simon Couch at Posit. One of its principles is “Help
+  the agent be correct”.

@@ -1,3 +1,10 @@
+# papertable (development version)
+
+* Each hint has an ID, such as `small-reference`, at the end of its first line. In terminals that support it, a click opens the example on a new page, [All hints](https://kleinlennart.github.io/papertable/articles/hints.html).
+* Hints show their code with colors and with space around it, so that it is easy to copy. Code that changes the data is now complete, with the name of the data.
+* `desc_table()` no longer compares the models with data that they don't come from.
+* `reg_table()` no longer says that a categorical variable is in no model if the table has several panels.
+
 # papertable 0.3.0
 
 * `desc_table()` is new. It describes the sample for a paper: mean, standard deviation, minimum, and maximum of numbers, and the number and percentage of each level of a categorical variable. It takes a data frame or models, and the same labels as `reg_table()`. With both, it shows the sample next to the observations that are in the models, and a hint names large differences. With `by`, each group gets its own columns, and `weights` takes survey weights.

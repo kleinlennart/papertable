@@ -50,7 +50,7 @@ test_that("the samples of fixest models are compared too", {
   small <- fixest::feols(mpg ~ hp | region, data, notes = FALSE)
   large <- fixest::feols(mpg ~ hp + wt | region, data, notes = FALSE)
   expect_snapshot(check_samples(list(small, large)))
-  samples <- "papertable_samples"
+  samples <- "papertable_different_samples"
   expect_message(
     check_samples(list(lm(mpg ~ hp, data), large)),
     class = samples

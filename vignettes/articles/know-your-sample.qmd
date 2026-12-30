@@ -235,7 +235,7 @@ withCallingHandlers(
     desc_table(chile, labels, models = models["(2)"])
     options(old)
   },
-  papertable_differences = \(cnd) stop("The text no longer fits")
+  papertable_different_people = \(cnd) stop("The text no longer fits")
 )
 ```
 

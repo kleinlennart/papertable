@@ -65,9 +65,10 @@
       controls <- c("hp", "qsec", "disp")
       table <- reg_table(models, cars_labels["wt"], controls = controls)
     Message
-      ! Some models have only a part of "Controls". Their cell stays blank.
-        Not in model "A": "disp".
+      ! Some models have only a part of "Controls". Their cell stays blank. [partial-controls]
+        Not in model "A": `disp`.
       i Give each part a row of its own:
+      
         controls = list(
           <name> = c("hp", "qsec"),
           <name> = "disp"
@@ -98,12 +99,12 @@
     Code
       . <- reg_table(model, cars_labels["wt"], controls = c("hp", "weigth"))
     Message
-      i Not in any model: "weigth". So "Controls" is not "Yes" for any of them.
+      i Not in any model: `weigth`. So "Controls" is not "Yes" for any of them. [unused-control]
     Code
       panels <- list(A = list(model), B = list(model))
       . <- reg_table(panels, cars_labels["wt"], controls = "hp", shape = "rbind")
     Message
-      ! In a table with several panels, `controls` has no effect.
+      ! In a table with several panels, `controls` has no effect. [panel-controls]
       i Name the controls in `note` instead.
 
 ---

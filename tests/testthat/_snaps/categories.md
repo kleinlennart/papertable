@@ -181,7 +181,7 @@
     Code
       text(reg_table(models, survey_labels["region"]))
     Message
-      ! The models have different references for "region": "North" and "East".
+      ! The models have different references for `region`: "North" and "East". [different-references]
       i Their coefficients can't be compared with each other.
     Output
       
@@ -216,9 +216,11 @@
     Code
       . <- text(reg_table(lm(mpg ~ region, ordered), survey_labels["region"]))
     Message
-      ! "region" is ordered, so the model has trends instead of a reference.
-      i To compare the levels with a reference, change it before the model:
-        mutate(region = factor(region, ordered = FALSE))
+      ! `region` is ordered, so the model has trends instead of a reference. [ordered-factor]
+      i To compare the levels with a reference, change it, and fit the model again:
+      
+        ordered <- ordered |>
+          mutate(region = factor(region, ordered = FALSE))
     Output
       
       +----------+-----------+
@@ -247,15 +249,17 @@
     Code
       . <- reg_table(model, labels)
     Message
-      ! The models have an interaction that is not in the table.
-      i Without it, the rows of its variables are easy to misread. Add a label for each part:
+      ! The models have an interaction that is not in the table. [missing-interaction]
+      i Without it, the rows of its variables are easy to misread. Add to `labels`:
+      
         "regionEast:genderMale" = <label>,
         "regionSouth:genderMale" = <label>,
     Code
       . <- text(reg_table(model, c(labels, `region:gender` = "Both")))
     Message
-      ! "region:gender" is an interaction, so one label is not enough.
-      i The rows have the names from the model. Give each one a label:
+      ! `region:gender` is an interaction, so one label is not enough. [interaction-label]
+      i The rows have the names from the model. Give each one a label in `labels`:
+      
         "regionEast:genderMale" = <label>,
         "regionSouth:genderMale" = <label>,
     Output
@@ -300,7 +304,6 @@
     Code
       . <- reg_table(models, labels, shape = "rbind")
     Message
-      ! In a table with several panels, one label for "region" is not enough.
+      ! In a table with several panels, one label for `region` is not enough. [panel-categories]
       i Give each level a label, such as `regionNorth = "North"`.
-      i Not in any model: "region".
 

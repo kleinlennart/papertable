@@ -3,6 +3,14 @@ template:
   bootstrap: 5
   light-switch: true
 
+navbar:
+  structure:
+    left: [start, reference, articles, news]
+  components:
+    start:
+      text: Getting Started
+      href: articles/survey-data.html
+
 reference:
   - title: Tables
     contents:
@@ -11,9 +19,12 @@ reference:
       - save_tex
 
 articles:
+  - title: Getting started
+    contents:
+      - articles/survey-data
   - title: Articles
     navbar: ~
     contents:
-      - articles/survey-data
       - articles/know-your-sample
       - articles/categorical-variables
+      - articles/hints

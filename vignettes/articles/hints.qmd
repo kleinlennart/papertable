@@ -1,0 +1,386 @@
+---
+title: "All hints"
+description: "Every hint that papertable gives, with a small example: what it says, when it appears, and the code that fixes the problem."
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    code-link: true
+# Only HTML here: pkgdown renders every format, and its CI job has no LaTeX.
+# For a PDF: quarto render hints.qmd --to pdf
+---
+
+{papertable} tells you when something could confuse your readers, and shows the code that fixes it. A hint never stops the table, and you can ignore it if you have a reason. In a Quarto document, hints appear in the terminal, never on the page.
+
+The hints are for people and for agents, such as Claude Code: both can read the problem and copy the code. The idea comes partly from a [post by Posit](https://opensource.posit.co/blog/2026-10-09_ai-newsletter/), which asks how to help an agent be correct by encouraging sound statistics and reproducible work.
+
+Each hint has an ID, such as `small-reference`, at the end of its first line. In Positron and RStudio, a click on it leads to this page. Most hints end with code to copy. What you have to fill in is yellow, such as `<reference>`. Here is every hint, with a small example that causes it. The tables are left out.
+
+```{=html}
+<style>
+.hint-id {
+  float: right;
+  margin-top: 0.25em;
+  font-size: 0.75em;
+  font-weight: 400;
+}
+
+nav .hint-id { display: none; }
+
+/* The hints look like a terminal, in the colors of the logo */
+pre.hint {
+  margin-bottom: 1rem;
+  padding: 0.8rem 1rem;
+  border: 0;
+  border-radius: 6px;
+  background: #1b2a41;
+  color: #fbf6ea;
+}
+pre.hint code {
+  padding: 0;
+  background: none;
+  color: inherit;
+}
+.hint .ansi-bold { font-weight: 700; }
+.hint .ansi-link { color: inherit; text-decoration: underline; }
+.hint .ansi-color-2 { color: #7bd88f; }
+.hint .ansi-color-3 { color: #f2c14e; }
+.hint .ansi-color-4 { color: #7db7ff; }
+.hint .ansi-color-6 { color: #5cd6d6; }
+</style>
+```
+
+```{r}
+#| label: setup
+#| include: false
+path <- "../../tests/testthat/examples/hints.R"
+knitr::read_chunk(path)
+labels_in <- function(path, pattern) {
+  na.omit(stringr::str_match(readLines(path), pattern)[, 2])
+}
+missing <- setdiff(
+  labels_in(path, "^# ---- (.+) ----$"),
+  labels_in("hints.qmd", "^#\\| label: (.+)$")
+)
+if (length(missing) > 0) {
+  stop("Hints without a place on this page: ", toString(missing))
+}
+
+# The ID in a box on the right, and only the words in the table of contents
+heading <- function(words, id) {
+  sprintf('%s `%s`{.hint-id} {#%s toc-text="%s"}', words, id, id, words)
+}
+
+# The hints with their colors and links, as in a terminal
+if (knitr::is_html_output()) {
+  options(
+    cli.num_colors = 256L,
+    cli.hyperlink = TRUE,
+    cli.code_theme = list(call = "cyan", string = "green")
+  )
+  knitr::knit_hooks$set(message = \(x, options) {
+    x <- gsub("https://[^#[:space:]]+/hints.html#", "#", x)
+    x <- cli::ansi_html(sub("\n+$", "", x))
+    # A link to the saved file would show a folder of this computer
+    x <- gsub('<a [^>]*href="file:[^>]*>(.*?)</a>', "\\1", x, perl = TRUE)
+    stopifnot("A hint shows a local folder" = !grepl("file:/", x))
+    c(
+      "\n```{=html}\n",
+      '<pre class="hint"><code>',
+      x,
+      "</code></pre>\n```\n"
+    ) |>
+      paste(collapse = "")
+  })
+}
+
+# The page shows the hints and not the tables. Files go to a temporary folder
+knitr::opts_chunk$set(results = "hide", comment = "")
+knitr::opts_knit$set(root.dir = tempdir())
+options(knitr.in.progress = NULL)
+```
+
+The examples use a survey from Chile in 1988, which comes with [{carData}](https://cran.r-project.org/package=carData).[^data]
+
+[^data]: To see what each variable means, type `?carData::Chile` in the R console. This opens the help page of the data.
+
+```{r}
+#| label: load
+library(papertable)
+```
+
+```{r}
+#| label: data
+```
+
+## Labels
+
+If you leave out the labels, `reg_table()` and `desc_table()` suggest some to copy. [Know your sample](know-your-sample.qmd) shows how that looks.
+
+### `r heading("A label that is in no model", "unused-label")`
+
+Often a typo, or a variable that you took out of the model.
+
+```{r}
+#| label: unused-label
+```
+
+`desc_table()` says the same about the data:
+
+```{r}
+#| label: unused-label--data
+```
+
+### `r heading("A label that is not a name yet", "raw-label")`
+
+Readers should see words, not the name of a variable.
+
+```{r}
+#| label: raw-label
+```
+
+### `r heading("A number that is too small", "rounds-to-zero")`
+
+The coefficient rounds to 0.000, so the table shows < 0.001. That says little about the size of the effect.
+
+```{r}
+#| label: rounds-to-zero
+```
+
+## Categories
+
+[Regions, education, and other categories](categorical-variables.qmd) explains them in detail.
+
+### `r heading("Levels that look like codes", "level-codes")`
+
+Readers don't know what `PS` means.
+
+```{r}
+#| label: level-codes
+```
+
+`desc_table()` looks at the levels too:
+
+```{r}
+#| label: level-codes--data
+```
+
+### `r heading("A small reference", "small-reference")`
+
+Fewer than 5% of the people are in the reference category, so every comparison with it is uncertain.
+
+```{r}
+#| label: small-reference
+```
+
+### `r heading("An unclear reference", "unclear-reference")`
+
+Nobody knows what a difference from "Don't know" or "Other" means.
+
+```{r}
+#| label: unclear-reference
+```
+
+### `r heading("Different references", "different-references")`
+
+The same row means something else in each model.
+
+```{r}
+#| label: different-references
+```
+
+### `r heading("Ordered categories", "ordered-factor")`
+
+R gives an ordered factor trends, not differences between groups.
+
+```{r}
+#| label: ordered-factor
+```
+
+### `r heading("No single reference", "no-reference")`
+
+R can also compare each region with the average of all regions. Then the coefficients are not differences from one group.
+
+```{r}
+#| label: no-reference
+```
+
+### `r heading("An interaction that is not in the table", "missing-interaction")`
+
+With an interaction in the model, the row for education is only about women, the reference for gender.
+
+```{r}
+#| label: missing-interaction
+```
+
+### `r heading("One label for an interaction", "interaction-label")`
+
+An interaction has a row for each combination, and each row needs a name.
+
+```{r}
+#| label: interaction-label
+```
+
+## Models, controls, and fixed effects
+
+### `r heading("Models with different people", "different-samples")`
+
+R drops everyone with a missing value, so a model with more variables can describe fewer people. [Know your sample](know-your-sample.qmd) follows an example.
+
+```{r}
+#| label: different-samples
+```
+
+For `desc_table()`, the question is who the table describes:
+
+```{r}
+#| label: different-samples--description
+```
+
+### `r heading("Only a part of the controls", "partial-controls")`
+
+"Controls: Yes" would be wrong for a model that has only some of them.
+
+```{r}
+#| label: partial-controls
+```
+
+### `r heading("A control that is in no model", "unused-control")`
+
+Often a typo, too.
+
+```{r}
+#| label: unused-control
+```
+
+### `r heading("Names of fixed effects", "fixed-effect-name")`
+
+The row for fixed effects gets its name from the variable. Names such as "Country" and "Year" are fine, but not every variable has one. This example uses trade between countries of the EU, from [{fixest}](https://lrberge.github.io/fixest/).
+
+```{r}
+#| label: fixed-effect-name
+```
+
+### `r heading("Panels with categories", "panel-categories")`
+
+A table with several panels can't group the levels of a category under a heading.
+
+```{r}
+#| label: panel-categories
+```
+
+### `r heading("Panels with controls", "panel-controls")`
+
+The row for controls doesn't work in panels either.
+
+```{r}
+#| label: panel-controls
+```
+
+## Describe the sample
+
+These hints come from `desc_table()`. It takes data, models, or both.
+
+### `r heading("Missing values", "missing-values")`
+
+The table describes everyone, but a model would leave some people out.
+
+```{r}
+#| label: missing-values
+```
+
+### `r heading("People without a group", "missing-group")`
+
+With `by`, everyone needs a group.
+
+```{r}
+#| label: missing-group
+```
+
+### `r heading("Neither a number nor a category", "unsupported-type")`
+
+A date has no useful mean, and too many different values to count.
+
+```{r}
+#| label: unsupported-type
+```
+
+### `r heading("The outcome is missing", "missing-outcome")`
+
+Without its mean and spread, nobody can tell whether a coefficient is large.
+
+```{r}
+#| label: missing-outcome
+```
+
+### `r heading("People who are in no model", "left-out-observations")`
+
+If you give only a model, the table can't show who was dropped.
+
+```{r}
+#| label: left-out-observations
+```
+
+### `r heading("The people in the models are different", "different-people")`
+
+The hint appears if a mean differs by more than 0.1 standard deviations, or a share by more than 5 percentage points.
+
+```{r}
+#| label: different-people
+```
+
+### `r heading("A variable that was transformed", "transformed-variable")`
+
+A mean of 2.8 on a log scale means nothing to most readers.
+
+```{r}
+#| label: transformed-variable
+```
+
+### `r heading("Survey weights", "unweighted-table")`
+
+With weights in the model, the table can describe two things: the people who took part, or the population.
+
+```{r}
+#| label: unweighted-table
+```
+
+### `r heading("Models from different data", "different-data")`
+
+Here, age has another unit in each data set, so the people can't be put together.
+
+```{r}
+#| label: different-data
+```
+
+### `r heading("Data that the models don't come from", "wrong-data")`
+
+The data changed after the model was made, so the two can't be compared.
+
+```{r}
+#| label: wrong-data
+```
+
+## The size of the table
+
+### `r heading("Too long for one page", "table-too-tall")`
+
+`save_tex()` estimates the height of the table. This one has a row for each year of the US [General Social Survey](https://gss.norc.org).
+
+```{r}
+#| label: table-too-tall
+```
+
+With `compact = TRUE`, the hint suggests something else:
+
+```{r}
+#| label: table-too-tall--compact
+```
+
+### `r heading("Too many columns", "table-too-wide")`
+
+With `by`, each group gets its own columns.
+
+```{r}
+#| label: table-too-wide
+```

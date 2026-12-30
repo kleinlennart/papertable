@@ -14,7 +14,7 @@ test_that("hints name the problem and show the code", {
 
 test_that("code with a gap to fill in doesn't run by accident", {
   code <- list(
-    mutate_code("region", "fct_relevel", "<reference>"),
+    mutate_code(quote(survey), "region", "fct_relevel", "<reference>"),
     label_code(c("a", "b"))
   )
   parses <- \(x) !inherits(try(parse(text = x), silent = TRUE), "try-error")
@@ -66,4 +66,41 @@ test_that("a hint shows how to name fixed effects that are not common", {
   })
   rows <- c("FE: cty_id" = "Country fixed effects")
   expect_no_message(reg_table(model, labels, rows = rows))
+})
+
+test_that("every hint has an example, which the website shows", {
+  skip_if_not_installed("carData")
+  skip_if_not_installed("fixest")
+  examples <- read_examples(test_path("examples", "hints.R"))
+  ids <- sub("--.*", "", names(examples))
+  expect_setequal(ids, c("data", hint_ids))
+
+  withr::local_dir(withr::local_tempdir())
+  env <- new.env()
+  hints <- lapply(examples, hints_of, env = env)
+  classes <- lapply(hints, \(hint) vapply(hint, \(cnd) class(cnd)[[1]], ""))
+  expected <- paste0("papertable_", gsub("-", "_", ids))
+  expect_equal(unlist(classes[-1], use.names = FALSE), expected[-1])
+  text <- vapply(unlist(hints, recursive = FALSE), conditionMessage, "")
+  expect_snapshot(cat(text, sep = "\n\n"))
+})
+
+test_that("the ID is a link if the terminal can show one", {
+  withr::local_options(cli.hyperlink = TRUE, cli.num_colors = 256L)
+  model <- lm(mpg ~ wt, mtcars)
+  link <- cli::style_hyperlink("raw-label", paste0(hints_article, "#raw-label"))
+  expect_message(reg_table(model, c(wt = "wt")), link, fixed = TRUE)
+})
+
+test_that("colors don't change the code to copy", {
+  withr::local_options(cli.num_colors = 256L)
+  code <- list(
+    mutate_code(quote(survey), "region", "fct_relevel", "<reference>"),
+    c("reg_table(<your arguments>,", "  digits = 2)"),
+    label_code(c("a", "a:b"))
+  )
+  colored <- lapply(code, highlight_code)
+  expect_equal(lapply(colored, cli::ansi_strip), code, ignore_attr = TRUE)
+  expect_all_true(vapply(colored, \(x) any(cli::ansi_has_any(x)), NA))
+  expect_match(colored[[3]], cli::col_yellow("<label>"), fixed = TRUE)
 })

@@ -277,6 +277,9 @@ reg_table <- function(
   hint_label_style(labels)
   # One set of labels can serve desc_table() too, which shows the outcome
   unused <- new$single[!names(new$single) %in% outcome_names(models)]
+  if (has_panels(models)) {
+    unused <- unused[!names(unused) %in% category_names(models)] # hint_panels()
+  }
   hint_unused(c(unused, rows), table)
   if (!"gof_map" %in% names(dots)) {
     hint_fixed_effects(all_rows[setdiff(names(all_rows), names(rows))])
