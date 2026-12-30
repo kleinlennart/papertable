@@ -12,14 +12,29 @@ This example goes from a survey to two finished tables. Render it as a web page 
 The data are from the US General Social Survey (GSS). They come with the package {carData}, so you can run everything here yourself.
 
 ```{r}
+#| message: false
 library(papertable)
+library(tidyverse)
 
-# Keep only people who answered every question
-gss <- na.omit(carData::GSSvocab)
-gss$age <- gss$age / 10
+gss <- carData::GSSvocab |>
+  # Keep people who answered all the questions used here
+  drop_na(vocab, educ, year, age, gender, nativeBorn) |>
+  mutate(age = age / 10)
 ```
 
-`r format(nrow(gss), big.mark = ",")` of `r format(nrow(carData::GSSvocab), big.mark = ",")` people remain.
+`r format(nrow(gss), big.mark = ",")` of `r format(nrow(carData::GSSvocab), big.mark = ",")` people remain. `report_sample()` from {report} describes them:
+
+```{r}
+gss |>
+  select(
+    "Right answers" = vocab,
+    "Years of education" = educ,
+    "Age in decades" = age,
+    Gender = gender,
+    "Born in the US" = nativeBorn
+  ) |>
+  report::report_sample()
+```
 
 ## Three linear models
 
@@ -38,10 +53,16 @@ models <- list(
 )
 ```
 
-To name the rows, you need the names in the model. This is how to look them up:
+To name the rows, you need the names in the model:
 
 ```{r}
 names(coef(models[["(3)"]]))
+```
+
+`model_parameters()` from {parameters} shows them together with the results:
+
+```{r}
+parameters::model_parameters(models[["(3)"]], pretty_names = FALSE)
 ```
 
 Now the table:
@@ -74,7 +95,7 @@ vocabulary
 
 ```{r}
 #| include: false
-educ <- vapply(models, \(model) coef(model)[["educ"]], 0)
+educ <- map_dbl(models, \(model) coef(model)[["educ"]])
 stopifnot("The text no longer fits" = all(educ > 0) && diff(range(educ)) < 0.05)
 ```
 
@@ -95,8 +116,8 @@ Here, the table shows odds ratios with confidence intervals and no stars. A logi
 ```{r}
 #| label: tbl-conservative
 #| tbl-cap: "Attitudes to Europe and the Conservative Vote"
-beps <- carData::BEPS
-beps$conservative <- beps$vote == "Conservative"
+beps <- carData::BEPS |>
+  mutate(conservative = vote == "Conservative")
 
 logit <- glm(
   conservative ~ Europe + economic.cond.national + age,

@@ -62,6 +62,7 @@ replaces the default of \code{reg_table()}. Some common changes:\tabular{ll}{
    clustered standard errors \tab \code{vcov = ~country} \cr
    confidence intervals \tab \code{statistic = "conf.int"} \cr
    odds ratios for a logit model \tab \code{exponentiate = TRUE} \cr
+   a row for the reference category \tab \code{include_reference = TRUE}, and a label for it \cr
 }
 
 

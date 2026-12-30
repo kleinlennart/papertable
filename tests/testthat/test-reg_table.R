@@ -95,6 +95,16 @@ test_that("fixed effects show as Yes, and other rows follow R\u00b2", {
   expect_snapshot(latex(reg_table(models, c(x = "X"), rows = rows)))
 })
 
+test_that("the reference category gets a row with a dash", {
+  data <- transform(mtcars, cyl = factor(cyl))
+  models <- list(lm(mpg ~ cyl, data), lm(mpg ~ cyl + wt, data))
+  labels <- c(cyl4 = "Four", cyl6 = "Six", cyl8 = "Eight", wt = "Weight")
+  table <- reg_table(models, labels, include_reference = TRUE)
+  expect_snapshot(latex(table))
+  expect_match(tinytable::save_tt(table, "html"), "\u2014", fixed = TRUE)
+  expect_no_match(tinytable::save_tt(table, "html"), "<li>", fixed = TRUE)
+})
+
 test_that("models without R\u00b2 show N only", {
   logit <- glm(am ~ wt, data = mtcars, family = binomial)
   expect_snapshot(print(

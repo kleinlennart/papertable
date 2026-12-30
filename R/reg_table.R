@@ -19,6 +19,7 @@
 #' | clustered standard errors | `vcov = ~country` |
 #' | confidence intervals | `statistic = "conf.int"` |
 #' | odds ratios for a logit model | `exponentiate = TRUE` |
+#' | a row for the reference category | `include_reference = TRUE`, and a label for it |
 #'
 #' Robust and clustered standard errors need the sandwich package.
 #'
@@ -142,6 +143,7 @@ reg_table <- function(
   inform_too_small(labels, table)
   table |>
     name_fixed_effects(rows) |>
+    mark_reference() |>
     tinytable::format_tt(markdown = TRUE) |> # also escapes %, _, < and so on
     tinytable::style_tt(finalize = latex_minus)
 }
@@ -218,6 +220,16 @@ name_fixed_effects <- function(table, rows) {
     i = i,
     j = seq_len(ncol(table))[-1],
     replace = list("Yes" = "X") # new = old
+  )
+}
+
+# With include_reference = TRUE, modelsummary writes a hyphen, which Markdown
+# reads as a list. The APSA manual (p. 59) has an em dash for empty cells
+mark_reference <- function(table) {
+  tinytable::format_tt(
+    table,
+    j = seq_len(ncol(table))[-1],
+    replace = list("\u2014" = "-") # new = old
   )
 }
 

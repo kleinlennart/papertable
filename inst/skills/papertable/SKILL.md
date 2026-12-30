@@ -83,6 +83,8 @@ table
 | no stars | `stars = FALSE` |
 | other levels | `stars = c("+" = .1, "*" = .05, "**" = .01)` |
 | odds ratios | `exponentiate = TRUE`, and say so in `note` |
+| a row for the reference category of a factor | `include_reference = TRUE`, and a label for it, such as `regionSantiago = "Santiago (reference)"` |
+| a heading above the levels of a factor | `add_rows`: a data frame with the heading in the first column, `""` for each model, and `attr(headings, "position") <- 1`. Then indent the levels with `tinytable::style_tt(i = 2:4, j = 1, indent = 1)`. Not `group_tt(i = )`: the line above *N* stays behind |
 | fixed effects as a row | `fixest::feols(y ~ x \| country)` with `rows = c("FE: country" = "Country fixed effects")` |
 | another measure of fit | `rows = c(logLik = "Log likelihood")` |
 | names for `rows` | `names(modelsummary::get_gof(model))` |

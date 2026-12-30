@@ -1,6 +1,6 @@
 Package: papertable
 Title: Regression Tables for Papers
-Version: 0.1.0
+Version: 0.1.0.9000
 Authors@R: 
     person("Lennart", "Klein", , "31488915+kleinlennart@users.noreply.github.com", role = c("aut", "cre", "cph"),
            comment = c(ORCID = "0000-0003-2591-2113"))
@@ -29,7 +29,7 @@ Suggests:
     spelling,
     testthat (>= 3.0.0),
     withr
-Config/Needs/website: carData, fixest, quarto, sandwich
+Config/Needs/website: carData, fixest, parameters, quarto, report, sandwich, tidyverse
 Config/roxygen2/version: 8.1.2
 Config/testthat/edition: 3
 Config/testthat/parallel: true
