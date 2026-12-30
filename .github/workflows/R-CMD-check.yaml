@@ -1,4 +1,6 @@
-# R CMD check on all systems. From https://github.com/r-lib/actions/tree/v2/examples
+# R CMD check. A push checks one system, to be fast. All five run for pull requests
+# and with "Run workflow" on GitHub: do that before a release.
+# From https://github.com/r-lib/actions/tree/v2/examples
 # Actions are locked to commits in actions.lock: run `gh actions-lock` after changing a `uses:`.
 name: R-CMD-check
 
@@ -32,7 +34,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  # A push doesn't stop a check of all systems
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -43,12 +46,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        config:
-          - { os: macos-latest, r: "release" }
-          - { os: windows-latest, r: "release" }
-          - { os: ubuntu-latest, r: "devel", http-user-agent: "release" }
-          - { os: ubuntu-latest, r: "release" }
-          - { os: ubuntu-latest, r: "oldrel-1" }
+        config: >-
+          ${{ fromJSON(github.event_name == 'push' && '[
+            { "os": "ubuntu-latest", "r": "release" }
+          ]' || '[
+            { "os": "macos-latest", "r": "release" },
+            { "os": "windows-latest", "r": "release" },
+            { "os": "ubuntu-latest", "r": "devel", "http-user-agent": "release" },
+            { "os": "ubuntu-latest", "r": "release" },
+            { "os": "ubuntu-latest", "r": "oldrel-1" }
+          ]') }}
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
       R_KEEP_PKG_SOURCE: yes
