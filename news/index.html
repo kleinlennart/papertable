@@ -45,7 +45,13 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="papertable-development-version">papertable (development version)<a class="anchor" aria-label="anchor" href="#papertable-development-version"></a></h2>
 <ul><li>
-<code><a href="../reference/reg_table.html">reg_table()</a></code> shows a dash for the reference category of a factor when you add <code>include_reference = TRUE</code>. Before, the cell contained an empty list.</li>
+<code><a href="../reference/reg_table.html">reg_table()</a></code> needs only one label for a categorical variable, such as <code>region = "Region"</code>. The table shows a heading, the levels, and a row with a dash for the reference category. Variables with two levels take one row. Labels for single levels, such as <code>regionNorth = "North"</code>, work as before.</li>
+<li>
+<code><a href="../reference/reg_table.html">reg_table()</a></code> gains <code>include_reference</code>. With <code>FALSE</code>, the heading names the reference category instead of a row.</li>
+<li>
+<code><a href="../reference/reg_table.html">reg_table()</a></code> gives hints, with the code that fixes the problem: for a small or unclear reference category, levels that look like codes, and labels that are not yet names for readers. While Quarto or R Markdown renders, all messages of <code><a href="../reference/reg_table.html">reg_table()</a></code> appear in the log, not in the document.</li>
+<li>
+<code><a href="../reference/reg_table.html">reg_table()</a></code> suggests labels to copy if you leave them out.</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.1.0" id="papertable-010">papertable 0.1.0<a class="anchor" aria-label="anchor" href="#papertable-010"></a></h2>

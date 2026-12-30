@@ -83,7 +83,7 @@
 
 
     <p>A region has no number, so a regression model can’t use it directly. R compares the regions instead: one of them is the reference category, and every other region gets a coefficient for its difference from it. A reader can only understand these numbers if the table names the reference.</p>
-<p>This example shows how to choose the reference and how to put it in the table.</p>
+<p><code><a href="../reference/reg_table.html">reg_table()</a></code> does that by itself. This example shows how to prepare the data for it.</p>
 <section class="level2"><h2 id="who-supported-pinochet">Who supported Pinochet?<a class="anchor" aria-label="anchor" href="#who-supported-pinochet"></a>
 </h2>
 <p>In October 1988, Chile voted on eight more years under Augusto Pinochet. A survey from April and May of that year asked people about their support for the status quo. Did the capital think differently from the rest of the country?</p>
@@ -93,37 +93,48 @@
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://kleinlennart.github.io/papertable/">papertable</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tidyverse.tidyverse.org" class="external-link">tidyverse</a></span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu">carData</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/carData/man/Chile.html" class="external-link">Chile</a></span> <span class="op">|&gt;</span></span>
+<span><span class="va">chile</span> <span class="op">&lt;-</span> <span class="fu">carData</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/carData/man/Chile.html" class="external-link">Chile</a></span> <span class="op">|&gt;</span></span>
+<span>  <span class="co"># Keep people who answered all the questions used here</span></span>
+<span>  <span class="fu"><a href="https://tidyr.tidyverse.org/reference/drop_na.html" class="external-link">drop_na</a></span><span class="op">(</span><span class="va">statusquo</span>, <span class="va">region</span>, <span class="va">education</span>, <span class="va">age</span>, <span class="va">sex</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">chile</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/count.html" class="external-link">count</a></span><span class="op">(</span><span class="va">region</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>  region   n
-1      C 600
+1      C 595
 2      M 100
-3      N 322
-4      S 718
-5     SA 960</code></pre>
+3      N 321
+4      S 708
+5     SA 948</code></pre>
 </div>
 </div>
 <p>The regions are short codes in alphabetical order. R takes the first level as the reference, here <code>C</code> for central Chile. That is an accident of the alphabet, not a choice.</p>
 </section><section class="level2"><h2 id="choose-the-reference">Choose the reference<a class="anchor" aria-label="anchor" href="#choose-the-reference"></a>
 </h2>
-<p>Pick a category that readers know, that has many people in it, and that fits your question. Here it is Santiago, because the question is about the capital. For education, it is primary school, the lowest level.</p>
-<p><code><a href="https://forcats.tidyverse.org/reference/fct_recode.html" class="external-link">fct_recode()</a></code> gives the levels readable names, and <code><a href="https://forcats.tidyverse.org/reference/fct_relevel.html" class="external-link">fct_relevel()</a></code> puts them in order. The first one is the reference.</p>
+<p>Pick the reference before you make the model. A good one is:</p>
+<ul>
+<li>
+<strong>the group your question is about.</strong> To ask how the rest of the country differs from the capital, the capital is the reference.</li>
+<li>
+<strong>a clear group.</strong> “Other” or “don’t know” mixes different people, and nobody knows what a difference from it means.</li>
+<li>
+<strong>not too small.</strong> Every coefficient is a comparison with it, so a small reference makes all of them uncertain.</li>
+</ul>
+<p>The last two are advice from Hardy’s <em>Regression with Dummy Variables</em> (<a href="https://doi.org/10.4135/9781412985628" class="external-link">1993</a>). Another reference changes the coefficients, but not the model: its predictions and its fit stay the same.</p>
+<p><code><a href="https://forcats.tidyverse.org/reference/fct_recode.html" class="external-link">fct_recode()</a></code> gives the levels names that readers understand, and <code><a href="https://forcats.tidyverse.org/reference/fct_relevel.html" class="external-link">fct_relevel()</a></code> puts them in order. The first one is the reference.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">chile</span> <span class="op">&lt;-</span> <span class="fu">carData</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/carData/man/Chile.html" class="external-link">Chile</a></span> <span class="op">|&gt;</span></span>
-<span>  <span class="co"># Keep people who answered all the questions used here</span></span>
-<span>  <span class="fu"><a href="https://tidyr.tidyverse.org/reference/drop_na.html" class="external-link">drop_na</a></span><span class="op">(</span><span class="va">statusquo</span>, <span class="va">region</span>, <span class="va">education</span>, <span class="va">age</span>, <span class="va">sex</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<code class="sourceCode R"><span><span class="va">chile</span> <span class="op">&lt;-</span> <span class="va">chile</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
 <span>    region <span class="op">=</span> <span class="va">region</span> <span class="op">|&gt;</span></span>
 <span>      <span class="fu"><a href="https://forcats.tidyverse.org/reference/fct_recode.html" class="external-link">fct_recode</a></span><span class="op">(</span></span>
 <span>        Santiago <span class="op">=</span> <span class="st">"SA"</span>,</span>
-<span>        Metropolitan <span class="op">=</span> <span class="st">"M"</span>,</span>
+<span>        <span class="st">"Metropolitan area"</span> <span class="op">=</span> <span class="st">"M"</span>,</span>
 <span>        North <span class="op">=</span> <span class="st">"N"</span>,</span>
 <span>        Central <span class="op">=</span> <span class="st">"C"</span>,</span>
 <span>        South <span class="op">=</span> <span class="st">"S"</span></span>
 <span>      <span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>      <span class="fu"><a href="https://forcats.tidyverse.org/reference/fct_relevel.html" class="external-link">fct_relevel</a></span><span class="op">(</span><span class="st">"Santiago"</span>, <span class="st">"Metropolitan"</span>, <span class="st">"North"</span>, <span class="st">"Central"</span>, <span class="st">"South"</span><span class="op">)</span>,</span>
+<span>      <span class="fu"><a href="https://forcats.tidyverse.org/reference/fct_relevel.html" class="external-link">fct_relevel</a></span><span class="op">(</span><span class="st">"Santiago"</span>, <span class="st">"Metropolitan area"</span>, <span class="st">"North"</span>, <span class="st">"Central"</span>, <span class="st">"South"</span><span class="op">)</span>,</span>
 <span>    education <span class="op">=</span> <span class="va">education</span> <span class="op">|&gt;</span></span>
 <span>      <span class="fu"><a href="https://forcats.tidyverse.org/reference/fct_recode.html" class="external-link">fct_recode</a></span><span class="op">(</span></span>
 <span>        Primary <span class="op">=</span> <span class="st">"P"</span>,</span>
@@ -131,6 +142,7 @@
 <span>        Postsecondary <span class="op">=</span> <span class="st">"PS"</span></span>
 <span>      <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>      <span class="fu"><a href="https://forcats.tidyverse.org/reference/fct_relevel.html" class="external-link">fct_relevel</a></span><span class="op">(</span><span class="st">"Primary"</span>, <span class="st">"Secondary"</span>, <span class="st">"Postsecondary"</span><span class="op">)</span>,</span>
+<span>    sex <span class="op">=</span> <span class="fu"><a href="https://forcats.tidyverse.org/reference/fct_recode.html" class="external-link">fct_recode</a></span><span class="op">(</span><span class="va">sex</span>, woman <span class="op">=</span> <span class="st">"F"</span>, man <span class="op">=</span> <span class="st">"M"</span><span class="op">)</span>,</span>
 <span>    age <span class="op">=</span> <span class="va">age</span> <span class="op">/</span> <span class="fl">10</span></span>
 <span>  <span class="op">)</span></span>
 <span></span>
@@ -140,91 +152,43 @@
 <span>  <span class="st">"(3)"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">statusquo</span> <span class="op">~</span> <span class="va">region</span> <span class="op">+</span> <span class="va">education</span> <span class="op">+</span> <span class="va">age</span> <span class="op">+</span> <span class="va">sex</span>, data <span class="op">=</span> <span class="va">chile</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 </div>
-</section><section class="level2"><h2 id="name-the-levels">Name the levels<a class="anchor" aria-label="anchor" href="#name-the-levels"></a>
+</section><section class="level2"><h2 id="name-the-rows">Name the rows<a class="anchor" aria-label="anchor" href="#name-the-rows"></a>
 </h2>
-<p>In the model, each level has its own name: the variable, followed by the level.</p>
+<p>Without labels, <code><a href="../reference/reg_table.html">reg_table()</a></code> stops and suggests some:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">models</span><span class="op">[[</span><span class="st">"(2)"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>[1] "(Intercept)"            "regionMetropolitan"     "regionNorth"
-[4] "regionCentral"          "regionSouth"            "educationSecondary"
-[7] "educationPostsecondary"</code></pre>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/reg_table.html">reg_table</a></span><span class="op">(</span><span class="va">models</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-error">
+<pre><code>Error in `reg_table()`:
+! `labels` is missing: the names of the rows.
+ℹ Start with these, and change the names:
+
+labels &lt;- c(
+  region = "Region",        # 5 levels, reference: Santiago
+  education = "Education",  # 3 levels, reference: Primary
+  age = "Age",
+  sex = "Sex"               # 2 levels, reference: woman
+)</code></pre>
 </div>
 </div>
-<p><code>model_parameters()</code> from {parameters} shows the names together with the results:</p>
+<p>Copy them, and change the names. A variable needs only one label, however many levels it has.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">parameters</span><span class="fu">::</span><span class="fu"><a href="https://easystats.github.io/parameters/reference/model_parameters.html" class="external-link">model_parameters</a></span><span class="op">(</span><span class="va">models</span><span class="op">[[</span><span class="st">"(2)"</span><span class="op">]</span><span class="op">]</span>, pretty_names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>Parameter              | Coefficient |   SE |         95% CI | t(2665) |      p
--------------------------------------------------------------------------------
-(Intercept)            |       -0.02 | 0.04 | [-0.10,  0.06] |   -0.45 | 0.655
-regionMetropolitan     |        0.41 | 0.10 | [ 0.21,  0.62] |    3.99 | &lt; .001
-regionNorth            |        0.29 | 0.06 | [ 0.17,  0.42] |    4.60 | &lt; .001
-regionCentral          |        0.12 | 0.05 | [ 0.02,  0.22] |    2.34 | 0.020
-regionSouth            |        0.31 | 0.05 | [ 0.22,  0.41] |    6.35 | &lt; .001
-educationSecondary     |       -0.21 | 0.04 | [-0.30, -0.13] |   -5.09 | &lt; .001
-educationPostsecondary |       -0.30 | 0.06 | [-0.41, -0.20] |   -5.53 | &lt; .001</code></pre>
-</div>
-<div class="cell-output cell-output-stderr">
-<pre><code>
-Uncertainty intervals (equal-tailed) and p-values (two-tailed) computed
-  using a Wald t-distribution approximation.</code></pre>
-</div>
-</div>
-<p>Santiago and primary school are missing, because they have no coefficient. They still get a label:</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">labels</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>  regionSantiago <span class="op">=</span> <span class="st">"Santiago (reference)"</span>,</span>
-<span>  regionMetropolitan <span class="op">=</span> <span class="st">"Metropolitan area"</span>,</span>
-<span>  regionNorth <span class="op">=</span> <span class="st">"North"</span>,</span>
-<span>  regionCentral <span class="op">=</span> <span class="st">"Central"</span>,</span>
-<span>  regionSouth <span class="op">=</span> <span class="st">"South"</span>,</span>
-<span>  educationPrimary <span class="op">=</span> <span class="st">"Primary (reference)"</span>,</span>
-<span>  educationSecondary <span class="op">=</span> <span class="st">"Secondary"</span>,</span>
-<span>  educationPostsecondary <span class="op">=</span> <span class="st">"Postsecondary"</span>,</span>
+<span>  region <span class="op">=</span> <span class="st">"Region"</span>,</span>
+<span>  education <span class="op">=</span> <span class="st">"Education"</span>,</span>
 <span>  age <span class="op">=</span> <span class="st">"Age (decades)"</span>,</span>
-<span>  sexM <span class="op">=</span> <span class="st">"Man"</span></span>
-<span><span class="op">)</span></span></code></pre></div>
-</div>
-</section><section class="level2"><h2 id="make-the-table">Make the table<a class="anchor" aria-label="anchor" href="#make-the-table"></a>
-</h2>
-<p>Two arguments go through <code><a href="../reference/reg_table.html">reg_table()</a></code> to {modelsummary}:</p>
-<ul>
-<li>
-<code>include_reference = TRUE</code> gives each reference category a row, with a dash in place of the number.</li>
-<li>
-<code>add_rows</code> adds the headings “Region” and “Education”. They are rows without numbers, and <code>position</code> says where they go.</li>
-</ul>
-<p>To find the positions, count the rows of the finished table. A heading and a reference take one row each. Every other coefficient takes two: the number and its standard error. So region fills rows 1 to 10, and the heading for education is row 11.</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">headings</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
-<span>  <span class="op">~</span><span class="va">term</span>,       <span class="op">~</span><span class="st">"(1)"</span>, <span class="op">~</span><span class="st">"(2)"</span>, <span class="op">~</span><span class="st">"(3)"</span>,</span>
-<span>  <span class="st">"Region"</span>,    <span class="st">""</span>,     <span class="st">""</span>,     <span class="st">""</span>,</span>
-<span>  <span class="st">"Education"</span>, <span class="st">""</span>,     <span class="st">""</span>,     <span class="st">""</span></span>
+<span>  sex <span class="op">=</span> <span class="st">"Gender"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">headings</span>, <span class="st">"position"</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">11</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">note</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  <span class="st">"*Source:* FLACSO/Chile, April and May 1988."</span>,</span>
 <span>  <span class="st">"*Note:* OLS, unweighted. Robust standard errors (HC2). Higher values mean more support for the status quo."</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 </div>
-<p>At the end, <code>style_tt()</code> from {tinytable} indents the levels below their headings.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/reg_table.html">reg_table</a></span><span class="op">(</span></span>
-<span>  <span class="va">models</span>,</span>
-<span>  <span class="va">labels</span>,</span>
-<span>  note <span class="op">=</span> <span class="va">note</span>,</span>
-<span>  vcov <span class="op">=</span> <span class="st">"HC2"</span>,</span>
-<span>  include_reference <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  add_rows <span class="op">=</span> <span class="va">headings</span></span>
-<span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">tinytable</span><span class="fu">::</span><span class="fu"><a href="https://vincentarelbundock.github.io/tinytable/man/style_tt.html" class="external-link">style_tt</a></span><span class="op">(</span>i <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span><span class="op">:</span><span class="fl">10</span>, <span class="fl">12</span><span class="op">:</span><span class="fl">16</span><span class="op">)</span>, j <span class="op">=</span> <span class="fl">1</span>, indent <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode cell-code" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/reg_table.html">reg_table</a></span><span class="op">(</span><span class="va">models</span>, <span class="va">labels</span>, note <span class="op">=</span> <span class="va">note</span>, vcov <span class="op">=</span> <span class="st">"HC2"</span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-status-quo" class="cell quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-status-quo-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Table 1: Region, Education, and Support for the Status Quo
@@ -233,23 +197,23 @@ Table 1: Region, Education, and Support for the Status Quo
 <script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.js"></script><script>
       // The table is complete without scripts. Only adapt rules to live theme changes.
       if (window.TinyTableRules) {
-        window.TinyTableRules.tables.add("tinytable_8mo5z3e617v3jxp74agf");
+        window.TinyTableRules.tables.add("tinytable_x1wfnnb52jr1swmb3sxj");
         window.addEventListener("load", window.TinyTableRules.watch, { once: true });
       }
     </script><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.css">
 <style>
-    #tinytable_8mo5z3e617v3jxp74agf td.tinytable_css_1, #tinytable_8mo5z3e617v3jxp74agf th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
-    #tinytable_8mo5z3e617v3jxp74agf td.tinytable_css_2, #tinytable_8mo5z3e617v3jxp74agf th.tinytable_css_2 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
-    #tinytable_8mo5z3e617v3jxp74agf td.tt-s3, #tinytable_8mo5z3e617v3jxp74agf th.tt-s3 { position: relative; text-align: center }
-    #tinytable_8mo5z3e617v3jxp74agf td.tinytable_css_4, #tinytable_8mo5z3e617v3jxp74agf th.tinytable_css_4 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
-    #tinytable_8mo5z3e617v3jxp74agf td.tinytable_css_5, #tinytable_8mo5z3e617v3jxp74agf th.tinytable_css_5 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
-    #tinytable_8mo5z3e617v3jxp74agf td.tinytable_css_6, #tinytable_8mo5z3e617v3jxp74agf th.tinytable_css_6 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
-    #tinytable_8mo5z3e617v3jxp74agf td.tt-s7, #tinytable_8mo5z3e617v3jxp74agf th.tt-s7 { position: relative; text-align: left; padding-left: 1em }
-    #tinytable_8mo5z3e617v3jxp74agf td.tt-s8, #tinytable_8mo5z3e617v3jxp74agf th.tt-s8 { position: relative; text-align: left }
-    #tinytable_8mo5z3e617v3jxp74agf td.tinytable_css_9, #tinytable_8mo5z3e617v3jxp74agf th.tinytable_css_9 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
+    #tinytable_x1wfnnb52jr1swmb3sxj td.tinytable_css_1, #tinytable_x1wfnnb52jr1swmb3sxj th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
+    #tinytable_x1wfnnb52jr1swmb3sxj td.tinytable_css_2, #tinytable_x1wfnnb52jr1swmb3sxj th.tinytable_css_2 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
+    #tinytable_x1wfnnb52jr1swmb3sxj td.tt-s3, #tinytable_x1wfnnb52jr1swmb3sxj th.tt-s3 { position: relative; text-align: center }
+    #tinytable_x1wfnnb52jr1swmb3sxj td.tinytable_css_4, #tinytable_x1wfnnb52jr1swmb3sxj th.tinytable_css_4 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
+    #tinytable_x1wfnnb52jr1swmb3sxj td.tinytable_css_5, #tinytable_x1wfnnb52jr1swmb3sxj th.tinytable_css_5 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
+    #tinytable_x1wfnnb52jr1swmb3sxj td.tinytable_css_6, #tinytable_x1wfnnb52jr1swmb3sxj th.tinytable_css_6 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
+    #tinytable_x1wfnnb52jr1swmb3sxj td.tt-s7, #tinytable_x1wfnnb52jr1swmb3sxj th.tt-s7 { position: relative; text-align: left; padding-left: 1em }
+    #tinytable_x1wfnnb52jr1swmb3sxj td.tt-s8, #tinytable_x1wfnnb52jr1swmb3sxj th.tt-s8 { position: relative; text-align: left }
+    #tinytable_x1wfnnb52jr1swmb3sxj td.tinytable_css_9, #tinytable_x1wfnnb52jr1swmb3sxj th.tinytable_css_9 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
     </style>
 <div class="container">
-      <table class="table tinytable" id="tinytable_8mo5z3e617v3jxp74agf" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+      <table class="table tinytable" id="tinytable_x1wfnnb52jr1swmb3sxj" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
 <thead><tr>
 <th scope="col" data-row="0" data-col="1" class="tinytable_css_9"></th>
                 <th scope="col" data-row="0" data-col="2" class="tinytable_css_4">(1)</th>
@@ -373,7 +337,7 @@ Table 1: Region, Education, and Support for the Status Quo
 <td data-row="18" data-col="4" class="tt-s3">(0.014)</td>
 </tr>
 <tr>
-<td data-row="19" data-col="1" class="tt-s8">Man</td>
+<td data-row="19" data-col="1" class="tt-s8">Gender: man (ref. woman)</td>
 <td data-row="19" data-col="2" class="tt-s3"></td>
 <td data-row="19" data-col="3" class="tt-s3"></td>
 <td data-row="19" data-col="4" class="tt-s3">−0.125***</td>
@@ -407,26 +371,19 @@ Table 1: Region, Education, and Support for the Status Quo
 </div>
 <p>Every number for a region is the difference from Santiago. In all three models, support for the status quo was higher everywhere outside the city. In the south, it was 0.35 points higher in model 1 and 0.34 points higher among people of the same education, age, and gender (<a href="#tbl-status-quo" class="quarto-xref">Table 1</a>, model 3). The scale has a standard deviation of about 1.</p>
 <p>The stars belong to the same comparison. They say whether a region differs from Santiago, not whether the north differs from the south.</p>
+<p>A variable with two levels, such as gender, takes one row, which names both.</p>
 </section><section class="level2"><h2 id="a-shorter-table">A shorter table<a class="anchor" aria-label="anchor" href="#a-shorter-table"></a>
 </h2>
-<p>With many variables, the rows for the reference take up space. You can name the reference in the heading instead. Leave out <code>include_reference</code> and the labels of the two reference categories:</p>
+<p>With many variables, the rows for the reference take up space. With <code>include_reference = FALSE</code>, the heading names it instead:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">headings</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
-<span>  <span class="op">~</span><span class="va">term</span>,                            <span class="op">~</span><span class="st">"(1)"</span>, <span class="op">~</span><span class="st">"(2)"</span>, <span class="op">~</span><span class="st">"(3)"</span>,</span>
-<span>  <span class="st">"Region (reference: Santiago)"</span>,   <span class="st">""</span>,     <span class="st">""</span>,     <span class="st">""</span>,</span>
-<span>  <span class="st">"Education (reference: primary)"</span>, <span class="st">""</span>,     <span class="st">""</span>,     <span class="st">""</span></span>
-<span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">headings</span>, <span class="st">"position"</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">10</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="../reference/reg_table.html">reg_table</a></span><span class="op">(</span></span>
+<div class="sourceCode cell-code" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/reg_table.html">reg_table</a></span><span class="op">(</span></span>
 <span>  <span class="va">models</span>,</span>
-<span>  <span class="va">labels</span><span class="op">[</span><span class="op">!</span><span class="fu"><a href="https://stringr.tidyverse.org/reference/str_detect.html" class="external-link">str_detect</a></span><span class="op">(</span><span class="va">labels</span>, <span class="st">"reference"</span><span class="op">)</span><span class="op">]</span>,</span>
+<span>  <span class="va">labels</span>,</span>
 <span>  note <span class="op">=</span> <span class="va">note</span>,</span>
 <span>  vcov <span class="op">=</span> <span class="st">"HC2"</span>,</span>
-<span>  add_rows <span class="op">=</span> <span class="va">headings</span></span>
-<span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">tinytable</span><span class="fu">::</span><span class="fu"><a href="https://vincentarelbundock.github.io/tinytable/man/style_tt.html" class="external-link">style_tt</a></span><span class="op">(</span>i <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span><span class="op">:</span><span class="fl">9</span>, <span class="fl">11</span><span class="op">:</span><span class="fl">14</span><span class="op">)</span>, j <span class="op">=</span> <span class="fl">1</span>, indent <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
+<span>  include_reference <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span></code></pre></div>
 <div id="tbl-status-quo-short" class="cell quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-status-quo-short-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Table 2: The Same Models, With the Reference in the Heading
@@ -435,23 +392,23 @@ Table 2: The Same Models, With the Reference in the Heading
 <script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.js"></script><script>
       // The table is complete without scripts. Only adapt rules to live theme changes.
       if (window.TinyTableRules) {
-        window.TinyTableRules.tables.add("tinytable_5fslr4yl0xwd7e578wi3");
+        window.TinyTableRules.tables.add("tinytable_pg3egtgs02cxeb0225b3");
         window.addEventListener("load", window.TinyTableRules.watch, { once: true });
       }
     </script><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.css">
 <style>
-    #tinytable_5fslr4yl0xwd7e578wi3 td.tinytable_css_1, #tinytable_5fslr4yl0xwd7e578wi3 th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
-    #tinytable_5fslr4yl0xwd7e578wi3 td.tinytable_css_2, #tinytable_5fslr4yl0xwd7e578wi3 th.tinytable_css_2 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
-    #tinytable_5fslr4yl0xwd7e578wi3 td.tt-s3, #tinytable_5fslr4yl0xwd7e578wi3 th.tt-s3 { position: relative; text-align: center }
-    #tinytable_5fslr4yl0xwd7e578wi3 td.tinytable_css_4, #tinytable_5fslr4yl0xwd7e578wi3 th.tinytable_css_4 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
-    #tinytable_5fslr4yl0xwd7e578wi3 td.tinytable_css_5, #tinytable_5fslr4yl0xwd7e578wi3 th.tinytable_css_5 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
-    #tinytable_5fslr4yl0xwd7e578wi3 td.tinytable_css_6, #tinytable_5fslr4yl0xwd7e578wi3 th.tinytable_css_6 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
-    #tinytable_5fslr4yl0xwd7e578wi3 td.tt-s7, #tinytable_5fslr4yl0xwd7e578wi3 th.tt-s7 { position: relative; text-align: left; padding-left: 1em }
-    #tinytable_5fslr4yl0xwd7e578wi3 td.tt-s8, #tinytable_5fslr4yl0xwd7e578wi3 th.tt-s8 { position: relative; text-align: left }
-    #tinytable_5fslr4yl0xwd7e578wi3 td.tinytable_css_9, #tinytable_5fslr4yl0xwd7e578wi3 th.tinytable_css_9 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
+    #tinytable_pg3egtgs02cxeb0225b3 td.tinytable_css_1, #tinytable_pg3egtgs02cxeb0225b3 th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
+    #tinytable_pg3egtgs02cxeb0225b3 td.tinytable_css_2, #tinytable_pg3egtgs02cxeb0225b3 th.tinytable_css_2 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
+    #tinytable_pg3egtgs02cxeb0225b3 td.tt-s3, #tinytable_pg3egtgs02cxeb0225b3 th.tt-s3 { position: relative; text-align: center }
+    #tinytable_pg3egtgs02cxeb0225b3 td.tinytable_css_4, #tinytable_pg3egtgs02cxeb0225b3 th.tinytable_css_4 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
+    #tinytable_pg3egtgs02cxeb0225b3 td.tinytable_css_5, #tinytable_pg3egtgs02cxeb0225b3 th.tinytable_css_5 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
+    #tinytable_pg3egtgs02cxeb0225b3 td.tinytable_css_6, #tinytable_pg3egtgs02cxeb0225b3 th.tinytable_css_6 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
+    #tinytable_pg3egtgs02cxeb0225b3 td.tt-s7, #tinytable_pg3egtgs02cxeb0225b3 th.tt-s7 { position: relative; text-align: left; padding-left: 1em }
+    #tinytable_pg3egtgs02cxeb0225b3 td.tt-s8, #tinytable_pg3egtgs02cxeb0225b3 th.tt-s8 { position: relative; text-align: left }
+    #tinytable_pg3egtgs02cxeb0225b3 td.tinytable_css_9, #tinytable_pg3egtgs02cxeb0225b3 th.tinytable_css_9 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
     </style>
 <div class="container">
-      <table class="table tinytable" id="tinytable_5fslr4yl0xwd7e578wi3" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+      <table class="table tinytable" id="tinytable_pg3egtgs02cxeb0225b3" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
 <thead><tr>
 <th scope="col" data-row="0" data-col="1" class="tinytable_css_9"></th>
                 <th scope="col" data-row="0" data-col="2" class="tinytable_css_4">(1)</th>
@@ -521,7 +478,7 @@ Table 2: The Same Models, With the Reference in the Heading
 <td data-row="9" data-col="4" class="tt-s3">(0.049)</td>
 </tr>
 <tr>
-<td data-row="10" data-col="1" class="tt-s8">Education (reference: primary)</td>
+<td data-row="10" data-col="1" class="tt-s8">Education (reference: Primary)</td>
 <td data-row="10" data-col="2" class="tt-s3"></td>
 <td data-row="10" data-col="3" class="tt-s3"></td>
 <td data-row="10" data-col="4" class="tt-s3"></td>
@@ -563,7 +520,7 @@ Table 2: The Same Models, With the Reference in the Heading
 <td data-row="16" data-col="4" class="tt-s3">(0.014)</td>
 </tr>
 <tr>
-<td data-row="17" data-col="1" class="tt-s8">Man</td>
+<td data-row="17" data-col="1" class="tt-s8">Gender: man (ref. woman)</td>
 <td data-row="17" data-col="2" class="tt-s3"></td>
 <td data-row="17" data-col="3" class="tt-s3"></td>
 <td data-row="17" data-col="4" class="tt-s3">−0.125***</td>
@@ -595,7 +552,35 @@ Table 2: The Same Models, With the Reference in the Heading
 </figure>
 </div>
 </div>
-<p>Both forms appear in published articles. The Style Manual of the American Political Science Association (APSA) has no rule for reference categories. It asks for a table that makes sense without the text, and it allows a dash in an empty cell.</p>
+<p>The Style Manual of the American Political Science Association (APSA) has no rule for reference categories. It asks for a table that makes sense without the text, and it allows a dash in an empty cell.</p>
+</section><section class="level2"><h2 id="hints-while-you-work">Hints while you work<a class="anchor" aria-label="anchor" href="#hints-while-you-work"></a>
+</h2>
+<p><code><a href="../reference/reg_table.html">reg_table()</a></code> tells you when something could confuse readers. With the codes from the original data, it says:</p>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>! The levels of "region" look like codes: "C", "M", "N", "S", and "SA".
+ℹ Give them names before the model:
+  mutate(region = fct_recode(region,
+    &lt;name&gt; = "C",
+    &lt;name&gt; = "M",
+    &lt;name&gt; = "N",
+    &lt;name&gt; = "S",
+    &lt;name&gt; = "SA"
+  ))</code></pre>
+</div>
+</div>
+<p>The table is made anyway. When you render a Quarto document, the hints appear in the terminal, never in the document.</p>
+</section><section class="level2"><h2 id="without-a-reference">Without a reference<a class="anchor" aria-label="anchor" href="#without-a-reference"></a>
+</h2>
+<p>Some variables have no single reference: ordered factors, variables with other contrasts, and interactions such as <code>region * sex</code>. Their rows appear with the names from the model, and a hint shows how to label them one by one:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">labels</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>  region <span class="op">=</span> <span class="st">"Region"</span>,</span>
+<span>  sex <span class="op">=</span> <span class="st">"Gender"</span>,</span>
+<span>  <span class="st">"regionNorth:sexman"</span> <span class="op">=</span> <span class="st">"North × man"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+</div>
 </section><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);

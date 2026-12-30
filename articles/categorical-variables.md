@@ -6,8 +6,8 @@ every other region gets a coefficient for its difference from it. A
 reader can only understand these numbers if the table names the
 reference.
 
-This example shows how to choose the reference and how to put it in the
-table.
+[`reg_table()`](https://kleinlennart.github.io/papertable/reference/reg_table.md)
+does that by itself. This example shows how to prepare the data for it.
 
 ## Who supported Pinochet?
 
@@ -23,16 +23,20 @@ The data come with {carData}, so you can run everything here yourself.
 library(papertable)
 library(tidyverse)
 
-carData::Chile |>
+chile <- carData::Chile |>
+  # Keep people who answered all the questions used here
+  drop_na(statusquo, region, education, age, sex)
+
+chile |>
   count(region)
 ```
 
       region   n
-    1      C 600
+    1      C 595
     2      M 100
-    3      N 322
-    4      S 718
-    5     SA 960
+    3      N 321
+    4      S 708
+    5     SA 948
 
 The regions are short codes in alphabetical order. R takes the first
 level as the reference, here `C` for central Chile. That is an accident
@@ -40,30 +44,38 @@ of the alphabet, not a choice.
 
 ## Choose the reference
 
-Pick a category that readers know, that has many people in it, and that
-fits your question. Here it is Santiago, because the question is about
-the capital. For education, it is primary school, the lowest level.
+Pick the reference before you make the model. A good one is:
+
+- **the group your question is about.** To ask how the rest of the
+  country differs from the capital, the capital is the reference.
+- **a clear group.** “Other” or “don’t know” mixes different people, and
+  nobody knows what a difference from it means.
+- **not too small.** Every coefficient is a comparison with it, so a
+  small reference makes all of them uncertain.
+
+The last two are advice from Hardy’s *Regression with Dummy Variables*
+([1993](https://doi.org/10.4135/9781412985628)). Another reference
+changes the coefficients, but not the model: its predictions and its fit
+stay the same.
 
 [`fct_recode()`](https://forcats.tidyverse.org/reference/fct_recode.html)
-gives the levels readable names, and
+gives the levels names that readers understand, and
 [`fct_relevel()`](https://forcats.tidyverse.org/reference/fct_relevel.html)
 puts them in order. The first one is the reference.
 
 ``` r
 
-chile <- carData::Chile |>
-  # Keep people who answered all the questions used here
-  drop_na(statusquo, region, education, age, sex) |>
+chile <- chile |>
   mutate(
     region = region |>
       fct_recode(
         Santiago = "SA",
-        Metropolitan = "M",
+        "Metropolitan area" = "M",
         North = "N",
         Central = "C",
         South = "S"
       ) |>
-      fct_relevel("Santiago", "Metropolitan", "North", "Central", "South"),
+      fct_relevel("Santiago", "Metropolitan area", "North", "Central", "South"),
     education = education |>
       fct_recode(
         Primary = "P",
@@ -71,6 +83,7 @@ chile <- carData::Chile |>
         Postsecondary = "PS"
       ) |>
       fct_relevel("Primary", "Secondary", "Postsecondary"),
+    sex = fct_recode(sex, woman = "F", man = "M"),
     age = age / 10
   )
 
@@ -81,85 +94,39 @@ models <- list(
 )
 ```
 
-## Name the levels
+## Name the rows
 
-In the model, each level has its own name: the variable, followed by the
-level.
-
-``` r
-
-names(coef(models[["(2)"]]))
-```
-
-    [1] "(Intercept)"            "regionMetropolitan"     "regionNorth"
-    [4] "regionCentral"          "regionSouth"            "educationSecondary"
-    [7] "educationPostsecondary"
-
-`model_parameters()` from {parameters} shows the names together with the
-results:
+Without labels,
+[`reg_table()`](https://kleinlennart.github.io/papertable/reference/reg_table.md)
+stops and suggests some:
 
 ``` r
 
-parameters::model_parameters(models[["(2)"]], pretty_names = FALSE)
+reg_table(models)
 ```
 
-    Parameter              | Coefficient |   SE |         95% CI | t(2665) |      p
-    -------------------------------------------------------------------------------
-    (Intercept)            |       -0.02 | 0.04 | [-0.10,  0.06] |   -0.45 | 0.655
-    regionMetropolitan     |        0.41 | 0.10 | [ 0.21,  0.62] |    3.99 | < .001
-    regionNorth            |        0.29 | 0.06 | [ 0.17,  0.42] |    4.60 | < .001
-    regionCentral          |        0.12 | 0.05 | [ 0.02,  0.22] |    2.34 | 0.020
-    regionSouth            |        0.31 | 0.05 | [ 0.22,  0.41] |    6.35 | < .001
-    educationSecondary     |       -0.21 | 0.04 | [-0.30, -0.13] |   -5.09 | < .001
-    educationPostsecondary |       -0.30 | 0.06 | [-0.41, -0.20] |   -5.53 | < .001
+    Error in `reg_table()`:
+    ! `labels` is missing: the names of the rows.
+    ℹ Start with these, and change the names:
 
+    labels <- c(
+      region = "Region",        # 5 levels, reference: Santiago
+      education = "Education",  # 3 levels, reference: Primary
+      age = "Age",
+      sex = "Sex"               # 2 levels, reference: woman
+    )
 
-    Uncertainty intervals (equal-tailed) and p-values (two-tailed) computed
-      using a Wald t-distribution approximation.
-
-Santiago and primary school are missing, because they have no
-coefficient. They still get a label:
+Copy them, and change the names. A variable needs only one label,
+however many levels it has.
 
 ``` r
 
 labels <- c(
-  regionSantiago = "Santiago (reference)",
-  regionMetropolitan = "Metropolitan area",
-  regionNorth = "North",
-  regionCentral = "Central",
-  regionSouth = "South",
-  educationPrimary = "Primary (reference)",
-  educationSecondary = "Secondary",
-  educationPostsecondary = "Postsecondary",
+  region = "Region",
+  education = "Education",
   age = "Age (decades)",
-  sexM = "Man"
+  sex = "Gender"
 )
-```
-
-## Make the table
-
-Two arguments go through
-[`reg_table()`](https://kleinlennart.github.io/papertable/reference/reg_table.md)
-to {modelsummary}:
-
-- `include_reference = TRUE` gives each reference category a row, with a
-  dash in place of the number.
-- `add_rows` adds the headings “Region” and “Education”. They are rows
-  without numbers, and `position` says where they go.
-
-To find the positions, count the rows of the finished table. A heading
-and a reference take one row each. Every other coefficient takes two:
-the number and its standard error. So region fills rows 1 to 10, and the
-heading for education is row 11.
-
-``` r
-
-headings <- tribble(
-  ~term,       ~"(1)", ~"(2)", ~"(3)",
-  "Region",    "",     "",     "",
-  "Education", "",     "",     ""
-)
-attr(headings, "position") <- c(1, 11)
 
 note <- c(
   "*Source:* FLACSO/Chile, April and May 1988.",
@@ -167,20 +134,9 @@ note <- c(
 )
 ```
 
-At the end, `style_tt()` from {tinytable} indents the levels below their
-headings.
-
 ``` r
 
-reg_table(
-  models,
-  labels,
-  note = note,
-  vcov = "HC2",
-  include_reference = TRUE,
-  add_rows = headings
-) |>
-  tinytable::style_tt(i = c(2:10, 12:16), j = 1, indent = 1)
+reg_table(models, labels, note = note, vcov = "HC2")
 ```
 
 |  | \(1\) | \(2\) | \(3\) |
@@ -203,7 +159,7 @@ reg_table(
 |  |  | (0.056) | (0.058) |
 | Age (decades) |  |  | 0.065\*\*\* |
 |  |  |  | (0.014) |
-| Man |  |  | −0.125\*\*\* |
+| Gender: man (ref. woman) |  |  | −0.125\*\*\* |
 |  |  |  | (0.038) |
 | *N* | 2,672 | 2,672 | 2,672 |
 | R² | 0.02 | 0.04 | 0.05 |
@@ -223,29 +179,23 @@ deviation of about 1.
 The stars belong to the same comparison. They say whether a region
 differs from Santiago, not whether the north differs from the south.
 
+A variable with two levels, such as gender, takes one row, which names
+both.
+
 ## A shorter table
 
-With many variables, the rows for the reference take up space. You can
-name the reference in the heading instead. Leave out `include_reference`
-and the labels of the two reference categories:
+With many variables, the rows for the reference take up space. With
+`include_reference = FALSE`, the heading names it instead:
 
 ``` r
 
-headings <- tribble(
-  ~term,                            ~"(1)", ~"(2)", ~"(3)",
-  "Region (reference: Santiago)",   "",     "",     "",
-  "Education (reference: primary)", "",     "",     ""
-)
-attr(headings, "position") <- c(1, 10)
-
 reg_table(
   models,
-  labels[!str_detect(labels, "reference")],
+  labels,
   note = note,
   vcov = "HC2",
-  add_rows = headings
-) |>
-  tinytable::style_tt(i = c(2:9, 11:14), j = 1, indent = 1)
+  include_reference = FALSE
+)
 ```
 
 |  | \(1\) | \(2\) | \(3\) |
@@ -259,14 +209,14 @@ reg_table(
 |  | (0.052) | (0.052) | (0.051) |
 | South | 0.348\*\*\* | 0.312\*\*\* | 0.338\*\*\* |
 |  | (0.049) | (0.049) | (0.049) |
-| Education (reference: primary) |  |  |  |
+| Education (reference: Primary) |  |  |  |
 | Secondary |  | −0.213\*\*\* | −0.137\*\* |
 |  |  | (0.042) | (0.045) |
 | Postsecondary |  | −0.304\*\*\* | −0.215\*\*\* |
 |  |  | (0.056) | (0.058) |
 | Age (decades) |  |  | 0.065\*\*\* |
 |  |  |  | (0.014) |
-| Man |  |  | −0.125\*\*\* |
+| Gender: man (ref. woman) |  |  | −0.125\*\*\* |
 |  |  |  | (0.038) |
 | *N* | 2,672 | 2,672 | 2,672 |
 | R² | 0.02 | 0.04 | 0.05 |
@@ -276,7 +226,41 @@ reg_table(
 
 Table 2: The Same Models, With the Reference in the Heading
 
-Both forms appear in published articles. The Style Manual of the
-American Political Science Association (APSA) has no rule for reference
-categories. It asks for a table that makes sense without the text, and
-it allows a dash in an empty cell.
+The Style Manual of the American Political Science Association (APSA)
+has no rule for reference categories. It asks for a table that makes
+sense without the text, and it allows a dash in an empty cell.
+
+## Hints while you work
+
+[`reg_table()`](https://kleinlennart.github.io/papertable/reference/reg_table.md)
+tells you when something could confuse readers. With the codes from the
+original data, it says:
+
+    ! The levels of "region" look like codes: "C", "M", "N", "S", and "SA".
+    ℹ Give them names before the model:
+      mutate(region = fct_recode(region,
+        <name> = "C",
+        <name> = "M",
+        <name> = "N",
+        <name> = "S",
+        <name> = "SA"
+      ))
+
+The table is made anyway. When you render a Quarto document, the hints
+appear in the terminal, never in the document.
+
+## Without a reference
+
+Some variables have no single reference: ordered factors, variables with
+other contrasts, and interactions such as `region * sex`. Their rows
+appear with the names from the model, and a hint shows how to label them
+one by one:
+
+``` r
+
+labels <- c(
+  region = "Region",
+  sex = "Gender",
+  "regionNorth:sexman" = "North × man"
+)
+```
