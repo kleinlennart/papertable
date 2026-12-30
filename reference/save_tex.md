@@ -14,7 +14,9 @@ save_tex(table, path, overwrite = TRUE)
 - table:
 
   A table from
-  [`reg_table()`](https://kleinlennart.github.io/papertable/reference/reg_table.md),
+  [`reg_table()`](https://kleinlennart.github.io/papertable/reference/reg_table.md)
+  or
+  [`desc_table()`](https://kleinlennart.github.io/papertable/reference/desc_table.md),
   or any other tinytable.
 
 - path:
@@ -70,7 +72,7 @@ table <- reg_table(lm(mpg ~ wt, data = mtcars), c(wt = "Weight"))
 
 path <- file.path(tempdir(), "tables", "cars.tex")
 save_tex(table, path)
-#> ✔ Saved /tmp/RtmpMTSvBS/tables/cars.tex.
+#> ✔ Saved /tmp/RtmpwpIGbG/tables/cars.tex.
 #> ℹ The paper needs these lines before `\begin{document}`:
 #>   \usepackage{tabularray}
 #>   \UseTblrLibrary{siunitx}

@@ -1,9 +1,10 @@
-# papertable: Regression Tables for Papers
+# papertable: Regression and Descriptive Tables for Papers
 
-Turns regression models into clean tables for 'LaTeX' papers and 'HTML'
-pages, also through 'Quarto'. The defaults follow the style of the
-American Political Science Association, and every one of them can be
-changed. Builds on 'modelsummary' and 'tinytable'.
+Turns regression models, and the data behind them, into clean tables for
+'LaTeX' papers and 'HTML' pages, also through 'Quarto'. The defaults
+follow the style of the American Political Science Association, and
+every one of them can be changed. Builds on 'modelsummary' and
+'tinytable'.
 
 ## See also
 

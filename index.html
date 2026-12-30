@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Regression Tables for Papers • papertable</title>
+<title>Regression and Descriptive Tables for Papers • papertable</title>
 <!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="favicon-96x96.png">
 <link rel="icon" type="”image/svg+xml”" href="favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -15,9 +15,9 @@
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><link href="extra.css" rel="stylesheet">
-<meta property="og:title" content="Regression Tables for Papers">
-<meta name="description" content="Turns regression models into clean tables for LaTeX papers and HTML pages, also through Quarto. The defaults follow the style of the American Political Science Association, and every one of them can be changed. Builds on modelsummary and tinytable.">
-<meta property="og:description" content="Turns regression models into clean tables for LaTeX papers and HTML pages, also through Quarto. The defaults follow the style of the American Political Science Association, and every one of them can be changed. Builds on modelsummary and tinytable.">
+<meta property="og:title" content="Regression and Descriptive Tables for Papers">
+<meta name="description" content="Turns regression models, and the data behind them, into clean tables for LaTeX papers and HTML pages, also through Quarto. The defaults follow the style of the American Political Science Association, and every one of them can be changed. Builds on modelsummary and tinytable.">
+<meta property="og:description" content="Turns regression models, and the data behind them, into clean tables for LaTeX papers and HTML pages, also through Quarto. The defaults follow the style of the American Political Science Association, and every one of them can be changed. Builds on modelsummary and tinytable.">
 <meta property="og:image" content="https://kleinlennart.github.io/papertable/logo.png">
 </head>
 <body>
@@ -28,7 +28,7 @@
 
     <a class="navbar-brand me-2" href="index.html">papertable</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -124,11 +124,22 @@
 <p>It works with the models that <a href="https://modelsummary.com" class="external-link">{modelsummary}</a> can read, such as those from <a href="https://rdrr.io/r/stats/lm.html" class="external-link"><code>lm()</code></a>, <a href="https://rdrr.io/r/stats/glm.html" class="external-link"><code>glm()</code></a>, and <a href="https://lrberge.github.io/fixest/reference/feols.html" class="external-link"><code>fixest::feols()</code></a>.</p>
 </div>
 <div class="section level2">
+<h2 id="describe-the-sample">Describe the sample<a class="anchor" aria-label="anchor" href="#describe-the-sample"></a>
+</h2>
+<p><code><a href="reference/desc_table.html">desc_table()</a></code> describes the people behind the results, with the same labels. A model leaves out everyone with a missing value, so the sample and the people in the models can differ. You can show both:</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference/desc_table.html">desc_table</a></span><span class="op">(</span><span class="va">data</span>, <span class="va">labels</span><span class="op">)</span> <span class="co"># everyone in the data</span></span>
+<span><span class="fu"><a href="reference/desc_table.html">desc_table</a></span><span class="op">(</span><span class="va">models</span>, <span class="va">labels</span><span class="op">)</span> <span class="co"># everyone in the models</span></span>
+<span><span class="fu"><a href="reference/desc_table.html">desc_table</a></span><span class="op">(</span><span class="va">data</span>, <span class="va">labels</span>, models <span class="op">=</span> <span class="va">models</span><span class="op">)</span> <span class="co"># side by side</span></span>
+<span><span class="fu"><a href="reference/desc_table.html">desc_table</a></span><span class="op">(</span><span class="va">data</span>, <span class="va">labels</span>, by <span class="op">=</span> <span class="st">"gender"</span><span class="op">)</span> <span class="co"># groups</span></span></code></pre></div>
+<p>Numbers get their mean, standard deviation, minimum, and maximum. Categorical variables get the number and percentage of each level.</p>
+</div>
+<div class="section level2">
 <h2 id="it-helps-while-you-work">It helps while you work<a class="anchor" aria-label="anchor" href="#it-helps-while-you-work"></a>
 </h2>
 <p>{papertable} is a nudge: it points you to good practice, and never stands in your way.</p>
 <p>You don’t need to know what the rows are called in the model. Leave out the labels, and <code><a href="reference/reg_table.html">reg_table()</a></code> suggests some to copy:</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">births</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">parity</span> <span class="op">~</span> <span class="va">education</span> <span class="op">+</span> <span class="va">age</span>, data <span class="op">=</span> <span class="va">infert</span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/reg_table.html">reg_table</a></span><span class="op">(</span><span class="va">births</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Error in `reg_table()`:</span></span>
@@ -140,7 +151,7 @@
 <span><span class="co">#&gt;   age = "Age"</span></span>
 <span><span class="co">#&gt; )</span></span></code></pre></div>
 <p>It also tells you when something could confuse your readers, and shows the code that fixes it:</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">births_table</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/reg_table.html">reg_table</a></span><span class="op">(</span></span>
 <span>  <span class="va">births</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>education <span class="op">=</span> <span class="st">"Education"</span>, age <span class="op">=</span> <span class="st">"Age (years)"</span><span class="op">)</span></span>
@@ -156,7 +167,7 @@
 <div class="section level2">
 <h2 id="install">Install<a class="anchor" aria-label="anchor" href="#install"></a>
 </h2>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># install.packages("pak")</span></span>
 <span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"kleinlennart/papertable"</span><span class="op">)</span></span></code></pre></div>
 </div>
@@ -196,73 +207,73 @@
 <h3 id="latex">LaTeX<a class="anchor" aria-label="anchor" href="#latex"></a>
 </h3>
 <p>Save the table, and load it in the paper. Title and label stay in the paper, so you can run R again without losing them.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/save_tex.html">save_tex</a></span><span class="op">(</span><span class="va">table</span>, <span class="st">"tables/cars.tex"</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb6"><pre class="sourceCode latex"><code class="sourceCode latex"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="co">% before \begin{document}</span></span>
-<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="bu">\usepackage</span>{<span class="ex">tabularray</span>}</span>
-<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a><span class="fu">\UseTblrLibrary</span>{siunitx}</span>
-<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a><span class="co">% title: bold number, on the left</span></span>
-<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a><span class="bu">\usepackage</span>[labelfont=bf,labelsep=period,</span>
-<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a>  singlelinecheck=off,position=top]{<span class="ex">caption</span>}</span>
-<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a></span>
-<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a><span class="co">% where the table goes</span></span>
-<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a><span class="kw">\begin</span>{<span class="ex">table</span>}</span>
-<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a>  <span class="fu">\caption</span>{Weight and Fuel Efficiency}</span>
-<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a>  <span class="kw">\label</span>{<span class="ex">tab:cars</span>}</span>
-<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a>  <span class="fu">\input</span>{tables/cars}</span>
-<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a><span class="kw">\end</span>{<span class="ex">table</span>}</span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre class="sourceCode latex"><code class="sourceCode latex"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="co">% before \begin{document}</span></span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="bu">\usepackage</span>{<span class="ex">tabularray</span>}</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a><span class="fu">\UseTblrLibrary</span>{siunitx}</span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a><span class="co">% title: bold number, on the left</span></span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a><span class="bu">\usepackage</span>[labelfont=bf,labelsep=period,</span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a>  singlelinecheck=off,position=top]{<span class="ex">caption</span>}</span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a></span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a><span class="co">% where the table goes</span></span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a><span class="kw">\begin</span>{<span class="ex">table</span>}</span>
+<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a>  <span class="fu">\caption</span>{Weight and Fuel Efficiency}</span>
+<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a>  <span class="kw">\label</span>{<span class="ex">tab:cars</span>}</span>
+<span id="cb7-12"><a href="#cb7-12" tabindex="-1"></a>  <span class="fu">\input</span>{tables/cars}</span>
+<span id="cb7-13"><a href="#cb7-13" tabindex="-1"></a><span class="kw">\end</span>{<span class="ex">table</span>}</span></code></pre></div>
 <p>It works with both common ways to compile a paper, LuaLaTeX and pdfLaTeX.</p>
 <details><summary>
 The file R writes: <code>tables/cars.tex</code>
-</summary><div class="sourceCode" id="cb7"><pre class="sourceCode latex"><code class="sourceCode latex"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="co">% Made with papertable. Don't edit this file: change the R code, run it again.</span></span>
-<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="co">% The paper needs these lines before \begin{document}:</span></span>
-<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a><span class="co">%   \usepackage{tabularray}</span></span>
-<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a><span class="co">%   \UseTblrLibrary{siunitx}</span></span>
-<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a><span class="kw">\begin</span>{<span class="ex">talltblr</span>}[         <span class="co">%% tabularray outer open</span></span>
-<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a>entry=none,label=none,</span>
-<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a>note{}={<span class="fu">\emph</span>{Source:} Motor Trend, 1974.},</span>
-<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a>note{{}}={<span class="fu">\emph</span>{Note:} OLS.},</span>
-<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a>note{{}{}}={* <span class="fu">\emph</span>{p} <span class="fu">\textless</span>{} .05; ** <span class="fu">\emph</span>{p} <span class="fu">\textless</span>{} .01; *** <span class="fu">\emph</span>{p} <span class="fu">\textless</span>{} .001 (two-tailed)},</span>
-<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a>]                     <span class="co">%% tabularray outer close</span></span>
-<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a>{                     <span class="co">%% tabularray inner open</span></span>
-<span id="cb7-12"><a href="#cb7-12" tabindex="-1"></a>colspec={Q[]Q[]Q[]},</span>
-<span id="cb7-13"><a href="#cb7-13" tabindex="-1"></a>hline{2}={1-3}{solid, black, 0.05em},</span>
-<span id="cb7-14"><a href="#cb7-14" tabindex="-1"></a>hline{6}={1-3}{solid, black, 0.05em},</span>
-<span id="cb7-15"><a href="#cb7-15" tabindex="-1"></a>hline{1}={1-3}{solid, black, 0.08em},</span>
-<span id="cb7-16"><a href="#cb7-16" tabindex="-1"></a>hline{8}={1-3}{solid, black, 0.08em},</span>
-<span id="cb7-17"><a href="#cb7-17" tabindex="-1"></a>column{2-3}={}{halign=c},</span>
-<span id="cb7-18"><a href="#cb7-18" tabindex="-1"></a>column{1}={}{halign=l},</span>
-<span id="cb7-19"><a href="#cb7-19" tabindex="-1"></a>row{2,4}={belowsep=0pt},</span>
-<span id="cb7-20"><a href="#cb7-20" tabindex="-1"></a>row{3,5}={abovesep=0pt},</span>
-<span id="cb7-21"><a href="#cb7-21" tabindex="-1"></a>}                     <span class="co">%% tabularray inner close</span></span>
-<span id="cb7-22"><a href="#cb7-22" tabindex="-1"></a>&amp; (1) &amp; (2) <span class="fu">\\</span></span>
-<span id="cb7-23"><a href="#cb7-23" tabindex="-1"></a>Weight (1,000 lbs) &amp; <span class="ss">$-$</span>5.344*** &amp; <span class="ss">$-$</span>3.878*** <span class="fu">\\</span></span>
-<span id="cb7-24"><a href="#cb7-24" tabindex="-1"></a>&amp; (0.559) &amp; (0.633) <span class="fu">\\</span></span>
-<span id="cb7-25"><a href="#cb7-25" tabindex="-1"></a>Horsepower &amp;  &amp; <span class="ss">$-$</span>0.032** <span class="fu">\\</span></span>
-<span id="cb7-26"><a href="#cb7-26" tabindex="-1"></a>&amp;  &amp; (0.009) <span class="fu">\\</span></span>
-<span id="cb7-27"><a href="#cb7-27" tabindex="-1"></a><span class="fu">\emph</span>{N} &amp; 32 &amp; 32 <span class="fu">\\</span></span>
-<span id="cb7-28"><a href="#cb7-28" tabindex="-1"></a>R² &amp; 0.75 &amp; 0.83 <span class="fu">\\</span></span>
-<span id="cb7-29"><a href="#cb7-29" tabindex="-1"></a><span class="kw">\end</span>{<span class="ex">talltblr</span>}</span></code></pre></div>
+</summary><div class="sourceCode" id="cb8"><pre class="sourceCode latex"><code class="sourceCode latex"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="co">% Made with papertable. Don't edit this file: change the R code, run it again.</span></span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a><span class="co">% The paper needs these lines before \begin{document}:</span></span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a><span class="co">%   \usepackage{tabularray}</span></span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a><span class="co">%   \UseTblrLibrary{siunitx}</span></span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a><span class="kw">\begin</span>{<span class="ex">talltblr</span>}[         <span class="co">%% tabularray outer open</span></span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a>entry=none,label=none,</span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a>note{}={<span class="fu">\emph</span>{Source:} Motor Trend, 1974.},</span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a>note{{}}={<span class="fu">\emph</span>{Note:} OLS.},</span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a>note{{}{}}={* <span class="fu">\emph</span>{p} <span class="fu">\textless</span>{} .05; ** <span class="fu">\emph</span>{p} <span class="fu">\textless</span>{} .01; *** <span class="fu">\emph</span>{p} <span class="fu">\textless</span>{} .001 (two-tailed)},</span>
+<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a>]                     <span class="co">%% tabularray outer close</span></span>
+<span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a>{                     <span class="co">%% tabularray inner open</span></span>
+<span id="cb8-12"><a href="#cb8-12" tabindex="-1"></a>colspec={Q[]Q[]Q[]},</span>
+<span id="cb8-13"><a href="#cb8-13" tabindex="-1"></a>hline{2}={1-3}{solid, black, 0.05em},</span>
+<span id="cb8-14"><a href="#cb8-14" tabindex="-1"></a>hline{6}={1-3}{solid, black, 0.05em},</span>
+<span id="cb8-15"><a href="#cb8-15" tabindex="-1"></a>hline{1}={1-3}{solid, black, 0.08em},</span>
+<span id="cb8-16"><a href="#cb8-16" tabindex="-1"></a>hline{8}={1-3}{solid, black, 0.08em},</span>
+<span id="cb8-17"><a href="#cb8-17" tabindex="-1"></a>column{2-3}={}{halign=c},</span>
+<span id="cb8-18"><a href="#cb8-18" tabindex="-1"></a>column{1}={}{halign=l},</span>
+<span id="cb8-19"><a href="#cb8-19" tabindex="-1"></a>row{2,4}={belowsep=0pt},</span>
+<span id="cb8-20"><a href="#cb8-20" tabindex="-1"></a>row{3,5}={abovesep=0pt},</span>
+<span id="cb8-21"><a href="#cb8-21" tabindex="-1"></a>}                     <span class="co">%% tabularray inner close</span></span>
+<span id="cb8-22"><a href="#cb8-22" tabindex="-1"></a>&amp; (1) &amp; (2) <span class="fu">\\</span></span>
+<span id="cb8-23"><a href="#cb8-23" tabindex="-1"></a>Weight (1,000 lbs) &amp; <span class="ss">$-$</span>5.344*** &amp; <span class="ss">$-$</span>3.878*** <span class="fu">\\</span></span>
+<span id="cb8-24"><a href="#cb8-24" tabindex="-1"></a>&amp; (0.559) &amp; (0.633) <span class="fu">\\</span></span>
+<span id="cb8-25"><a href="#cb8-25" tabindex="-1"></a>Horsepower &amp;  &amp; <span class="ss">$-$</span>0.032** <span class="fu">\\</span></span>
+<span id="cb8-26"><a href="#cb8-26" tabindex="-1"></a>&amp;  &amp; (0.009) <span class="fu">\\</span></span>
+<span id="cb8-27"><a href="#cb8-27" tabindex="-1"></a><span class="fu">\emph</span>{N} &amp; 32 &amp; 32 <span class="fu">\\</span></span>
+<span id="cb8-28"><a href="#cb8-28" tabindex="-1"></a>R² &amp; 0.75 &amp; 0.83 <span class="fu">\\</span></span>
+<span id="cb8-29"><a href="#cb8-29" tabindex="-1"></a><span class="kw">\end</span>{<span class="ex">talltblr</span>}</span></code></pre></div>
 </details>
 </div>
 <div class="section level3">
 <h3 id="quarto">Quarto<a class="anchor" aria-label="anchor" href="#quarto"></a>
 </h3>
 <p>In a <a href="https://quarto.org" class="external-link">Quarto</a> document, print the table in a chunk. It works for HTML and PDF, without a saved file.</p>
-<div class="sourceCode" id="cb8"><pre class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a><span class="in">#| label: tbl-cars</span></span>
-<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a><span class="in">#| tbl-cap: "Weight and Fuel Efficiency"</span></span>
-<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a><span class="in">table</span></span>
-<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a></span>
-<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a>As @tbl-cars shows, ...</span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a><span class="in">#| label: tbl-cars</span></span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a><span class="in">#| tbl-cap: "Weight and Fuel Efficiency"</span></span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a><span class="in">table</span></span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a></span>
+<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a>As @tbl-cars shows, ...</span></code></pre></div>
 </div>
 </div>
 <div class="section level2">
 <h2 id="change-it">Change it<a class="anchor" aria-label="anchor" href="#change-it"></a>
 </h2>
 <p>The defaults are a choice, and you can change every one of them:</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/reg_table.html">reg_table</a></span><span class="op">(</span><span class="va">models</span>, <span class="va">labels</span>, digits <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/reg_table.html">reg_table</a></span><span class="op">(</span><span class="va">models</span>, <span class="va">labels</span>, stars <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span></span>
@@ -288,7 +299,7 @@ The file R writes: <code>tables/cars.tex</code>
 <span><span class="va">fe</span> <span class="op">&lt;-</span> <span class="fu">fixest</span><span class="fu">::</span><span class="fu"><a href="https://lrberge.github.io/fixest/reference/feols.html" class="external-link">feols</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">Euros</span><span class="op">)</span> <span class="op">~</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">dist_km</span><span class="op">)</span> <span class="op">|</span> <span class="va">country</span> <span class="op">+</span> <span class="va">year</span>, data <span class="op">=</span> <span class="va">trade</span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/reg_table.html">reg_table</a></span><span class="op">(</span><span class="va">fe</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"log(dist_km)"</span> <span class="op">=</span> <span class="st">"Distance in km (log)"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p>Every argument of <a href="https://modelsummary.com/man/modelsummary.html" class="external-link"><code>modelsummary::modelsummary()</code></a> except <code>output</code> works here and replaces the default. For colors or lines, go on with <a href="https://vincentarelbundock.github.io/tinytable/" class="external-link">{tinytable}</a>:</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">table</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">tinytable</span><span class="fu">::</span><span class="fu"><a href="https://vincentarelbundock.github.io/tinytable/man/style_tt.html" class="external-link">style_tt</a></span><span class="op">(</span>i <span class="op">=</span> <span class="fl">1</span>, bold <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 </div>
@@ -296,7 +307,8 @@ The file R writes: <code>tables/cars.tex</code>
 <h2 id="working-with-an-agent">Working with an agent<a class="anchor" aria-label="anchor" href="#working-with-an-agent"></a>
 </h2>
 <p>Copy these lines into the <code>AGENTS.md</code> or <code>CLAUDE.md</code> of your paper:</p>
-<pre class="text"><code>- Regression tables come from papertable::reg_table(). Before using it, read the
+<pre class="text"><code>- Regression tables come from papertable::reg_table(), and descriptive tables
+  from papertable::desc_table(). Before using it, read the
   file system.file("skills/papertable/SKILL.md", package = "papertable").
 - Never edit files in tables/. Change the R code and run it again.
 - After a change, compile the paper and look at the table.</code></pre>

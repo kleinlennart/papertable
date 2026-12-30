@@ -48,6 +48,24 @@ can read, such as those from [`lm()`](https://rdrr.io/r/stats/lm.html),
 [`glm()`](https://rdrr.io/r/stats/glm.html), and
 [`fixest::feols()`](https://lrberge.github.io/fixest/reference/feols.html).
 
+## Describe the sample
+
+[`desc_table()`](https://kleinlennart.github.io/papertable/reference/desc_table.md)
+describes the people behind the results, with the same labels. A model
+leaves out everyone with a missing value, so the sample and the people
+in the models can differ. You can show both:
+
+``` r
+
+desc_table(data, labels) # everyone in the data
+desc_table(models, labels) # everyone in the models
+desc_table(data, labels, models = models) # side by side
+desc_table(data, labels, by = "gender") # groups
+```
+
+Numbers get their mean, standard deviation, minimum, and maximum.
+Categorical variables get the number and percentage of each level.
+
 ## It helps while you work
 
 {papertable} is a nudge: it points you to good practice, and never
@@ -268,7 +286,8 @@ table |>
 Copy these lines into the `AGENTS.md` or `CLAUDE.md` of your paper:
 
 ``` text
-- Regression tables come from papertable::reg_table(). Before using it, read the
+- Regression tables come from papertable::reg_table(), and descriptive tables
+  from papertable::desc_table(). Before using it, read the
   file system.file("skills/papertable/SKILL.md", package = "papertable").
 - Never edit files in tables/. Change the R code and run it again.
 - After a change, compile the paper and look at the table.

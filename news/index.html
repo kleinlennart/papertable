@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">papertable</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -39,9 +39,16 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/kleinlennart/papertable/blob/v0.2.0/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/kleinlennart/papertable/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="papertable-development-version">papertable (development version)<a class="anchor" aria-label="anchor" href="#papertable-development-version"></a></h2>
+<ul><li>
+<code><a href="../reference/desc_table.html">desc_table()</a></code> is new. It describes the sample for a paper: mean, standard deviation, minimum, and maximum of numbers, and the number and percentage of each level of a categorical variable. It takes a data frame or models, and the same labels as <code><a href="../reference/reg_table.html">reg_table()</a></code>. With both, it shows the sample next to the observations that are in the models, and a hint names large differences. With <code>by</code>, each group gets its own columns, and <code>weights</code> takes survey weights.</li>
+<li>
+<code><a href="../reference/reg_table.html">reg_table()</a></code> accepts a label for the outcome without a message, so that <code><a href="../reference/desc_table.html">desc_table()</a></code> can use the same labels.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.0" id="papertable-020">papertable 0.2.0<a class="anchor" aria-label="anchor" href="#papertable-020"></a></h2>
 <ul><li>
