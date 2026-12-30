@@ -8,7 +8,7 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/kleinlennart/papertable/blob/main/DESCRIPTION)
+[`DESCRIPTION`](https://github.com/kleinlennart/papertable/blob/v0.1.0/DESCRIPTION)
 
 Klein L (2026). *papertable: Regression Tables for Papers*. R package
 version 0.1.0, <https://kleinlennart.github.io/papertable/>.
