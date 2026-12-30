@@ -85,10 +85,14 @@ save_tex <- function(table, path, overwrite = TRUE) {
   )
   writeLines(c(paste("%", header), lines), path, useBytes = TRUE)
 
-  input <- input_command(path)
+  # Also for a full path, such as from here::here(): the message can end up in a
+  # document, and shouldn't show the folders of this computer
+  inside <- path_in_project(path)
+  file <- inside %||% path
+  input <- sub("[.]tex$", "", inside)
   cli::cli_inform(c(
-    v = "Saved {.file {path}}.",
-    i = if (!is.null(input)) "In the paper: {.code {input}}"
+    v = "Saved {.file {file}}.",
+    i = if (!is.null(inside)) "In the paper: {.code \\input{{{input}}}}"
   ))
   cli::cli_inform(
     c(
@@ -127,11 +131,10 @@ latex_preamble <- function(lines) {
 
 # LaTeX looks for the file from the folder of the paper, usually the project.
 # For a file outside of it, the right path is unknown
-input_command <- function(path) {
+path_in_project <- function(path) {
   folder <- paste0(normalizePath(getwd(), "/"), "/")
   path <- normalizePath(path, "/")
   if (startsWith(path, folder)) {
-    name <- sub("[.]tex$", "", substring(path, nchar(folder) + 1))
-    paste0("\\input{", name, "}")
+    substring(path, nchar(folder) + 1)
   }
 }

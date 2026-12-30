@@ -25,6 +25,14 @@ test_that("\\input{} is only suggested for a file in the project", {
   expect_no_match(message, "In the paper")
 })
 
+test_that("the message leaves out the folders outside of the project", {
+  withr::local_dir(withr::local_tempdir())
+  full <- file.path(getwd(), "tables", "cars.tex")
+  message <- capture_messages(save_tex(cars_table(), full))
+  expect_match(message[1], "Saved 'tables/cars.tex'", fixed = TRUE)
+  expect_no_match(message[1], getwd(), fixed = TRUE)
+})
+
 test_that("a file is replaced, unless overwrite is FALSE", {
   withr::local_dir(withr::local_tempdir())
   writeLines("old", "cars.tex")
