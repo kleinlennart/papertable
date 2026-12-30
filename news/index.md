@@ -13,6 +13,10 @@
   that a long table fits on one page
   ([\#2](https://github.com/kleinlennart/papertable/issues/2)).
 - [`reg_table()`](https://kleinlennart.github.io/papertable/reference/reg_table.md)
+  gains `controls`, which sums up variables in one row: “Controls: Yes”
+  for each model that has all of them. A hint names models that have
+  only a part.
+- [`reg_table()`](https://kleinlennart.github.io/papertable/reference/reg_table.md)
   gains `include_reference`. With `FALSE`, the heading names the
   reference category instead of a row.
 - [`reg_table()`](https://kleinlennart.github.io/papertable/reference/reg_table.md)

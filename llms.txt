@@ -231,6 +231,9 @@ reg_table(models, labels, vcov = ~cyl)
 # Confidence intervals instead of standard errors
 reg_table(models, labels, statistic = "conf.int")
 
+# One row for the controls: "Controls: Yes"
+reg_table(models, labels["wt"], controls = "hp")
+
 # Less space between the rows, for a long table
 reg_table(models, labels, compact = TRUE)
 

@@ -17,6 +17,7 @@ reg_table(
   digits = 3,
   stars = c(`*` = 0.05, `**` = 0.01, `***` = 0.001),
   include_reference = TRUE,
+  controls = NULL,
   compact = FALSE,
   ...
 )
@@ -68,6 +69,13 @@ reg_table(
 
   Show a row for the reference category? With `FALSE`, the heading names
   it instead: "Region (reference: North)".
+
+- controls:
+
+  Variables to sum up in one row, such as `c("age", "income")`. The row
+  "Controls" says Yes for each model that has all of them. For several
+  rows with their own names, use a list:
+  `list("Demographic controls" = c("age", "gender"), "Region controls" = "region")`.
 
 - compact:
 
@@ -143,9 +151,14 @@ less space between the rows, and nothing else changes.
 [`save_tex()`](https://kleinlennart.github.io/papertable/reference/save_tex.md)
 tells you when a table is probably too tall.
 
-If that is not enough, put the standard errors next to the coefficients,
-in the same row. The columns get wider, so this suits tables with few
-models:
+For a short table in the text, show the controls as one row instead of
+one row for each. Leave them out of `labels`, and name them in
+`controls`:
+
+    reg_table(models, labels, controls = c("age", "income"))
+
+You can also put the standard errors next to the coefficients, in the
+same row. The columns get wider, so this suits tables with few models:
 
     reg_table(
       models,
@@ -193,23 +206,23 @@ reg_table(
     
       // The table is complete without scripts. Only adapt rules to live theme changes.
       if (window.TinyTableRules) {
-        window.TinyTableRules.tables.add("tinytable_6n46enju83kwgk5g1pkc");
+        window.TinyTableRules.tables.add("tinytable_aj0842v4sxzqnxsyl01x");
         window.addEventListener("load", window.TinyTableRules.watch, { once: true });
       }
     
 
-    #tinytable_6n46enju83kwgk5g1pkc td.tinytable_css_1, #tinytable_6n46enju83kwgk5g1pkc th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
-    #tinytable_6n46enju83kwgk5g1pkc td.tt-s2, #tinytable_6n46enju83kwgk5g1pkc th.tt-s2 { position: relative; text-align: center }
-    #tinytable_6n46enju83kwgk5g1pkc td.tinytable_css_3, #tinytable_6n46enju83kwgk5g1pkc th.tinytable_css_3 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center; padding-top: 0 }
-    #tinytable_6n46enju83kwgk5g1pkc td.tt-s4, #tinytable_6n46enju83kwgk5g1pkc th.tt-s4 { position: relative; text-align: center; padding-top: 0 }
-    #tinytable_6n46enju83kwgk5g1pkc td.tt-s5, #tinytable_6n46enju83kwgk5g1pkc th.tt-s5 { position: relative; text-align: center; padding-bottom: 0 }
-    #tinytable_6n46enju83kwgk5g1pkc td.tinytable_css_6, #tinytable_6n46enju83kwgk5g1pkc th.tinytable_css_6 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
-    #tinytable_6n46enju83kwgk5g1pkc td.tinytable_css_7, #tinytable_6n46enju83kwgk5g1pkc th.tinytable_css_7 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
-    #tinytable_6n46enju83kwgk5g1pkc td.tt-s8, #tinytable_6n46enju83kwgk5g1pkc th.tt-s8 { position: relative; text-align: left }
-    #tinytable_6n46enju83kwgk5g1pkc td.tinytable_css_9, #tinytable_6n46enju83kwgk5g1pkc th.tinytable_css_9 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left; padding-top: 0 }
-    #tinytable_6n46enju83kwgk5g1pkc td.tt-s10, #tinytable_6n46enju83kwgk5g1pkc th.tt-s10 { position: relative; text-align: left; padding-top: 0 }
-    #tinytable_6n46enju83kwgk5g1pkc td.tt-s11, #tinytable_6n46enju83kwgk5g1pkc th.tt-s11 { position: relative; text-align: left; padding-bottom: 0 }
-    #tinytable_6n46enju83kwgk5g1pkc td.tinytable_css_12, #tinytable_6n46enju83kwgk5g1pkc th.tinytable_css_12 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
+    #tinytable_aj0842v4sxzqnxsyl01x td.tinytable_css_1, #tinytable_aj0842v4sxzqnxsyl01x th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
+    #tinytable_aj0842v4sxzqnxsyl01x td.tt-s2, #tinytable_aj0842v4sxzqnxsyl01x th.tt-s2 { position: relative; text-align: center }
+    #tinytable_aj0842v4sxzqnxsyl01x td.tinytable_css_3, #tinytable_aj0842v4sxzqnxsyl01x th.tinytable_css_3 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center; padding-top: 0 }
+    #tinytable_aj0842v4sxzqnxsyl01x td.tt-s4, #tinytable_aj0842v4sxzqnxsyl01x th.tt-s4 { position: relative; text-align: center; padding-top: 0 }
+    #tinytable_aj0842v4sxzqnxsyl01x td.tt-s5, #tinytable_aj0842v4sxzqnxsyl01x th.tt-s5 { position: relative; text-align: center; padding-bottom: 0 }
+    #tinytable_aj0842v4sxzqnxsyl01x td.tinytable_css_6, #tinytable_aj0842v4sxzqnxsyl01x th.tinytable_css_6 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
+    #tinytable_aj0842v4sxzqnxsyl01x td.tinytable_css_7, #tinytable_aj0842v4sxzqnxsyl01x th.tinytable_css_7 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
+    #tinytable_aj0842v4sxzqnxsyl01x td.tt-s8, #tinytable_aj0842v4sxzqnxsyl01x th.tt-s8 { position: relative; text-align: left }
+    #tinytable_aj0842v4sxzqnxsyl01x td.tinytable_css_9, #tinytable_aj0842v4sxzqnxsyl01x th.tinytable_css_9 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left; padding-top: 0 }
+    #tinytable_aj0842v4sxzqnxsyl01x td.tt-s10, #tinytable_aj0842v4sxzqnxsyl01x th.tt-s10 { position: relative; text-align: left; padding-top: 0 }
+    #tinytable_aj0842v4sxzqnxsyl01x td.tt-s11, #tinytable_aj0842v4sxzqnxsyl01x th.tt-s11 { position: relative; text-align: left; padding-bottom: 0 }
+    #tinytable_aj0842v4sxzqnxsyl01x td.tinytable_css_12, #tinytable_aj0842v4sxzqnxsyl01x th.tinytable_css_12 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
     
 
       
