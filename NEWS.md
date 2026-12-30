@@ -1,4 +1,4 @@
-# papertable (development version)
+# papertable 0.1.0
 
 * First version, with LaTeX and HTML tables in the style of the American Political Science Association (APSA).
 * `reg_table()` turns one or more regression models into a table that is ready for a paper.
