@@ -19,6 +19,7 @@ Keep it small. Before adding an argument, check whether modelsummary or tinytabl
   - No rule for coefficients that round to zero. `< 0.001` is a choice of this package.
 - For LaTeX packages (tabularray, siunitx, caption), use the `latex-manuals` skill if it is available.
 - Something that could confuse readers is a `hint()`, not an error: the table is made anyway. Hints show the code that fixes the problem, and appear in the log while a document renders.
+- Research behind the package is in `research/`, with sources. Write new findings there, not into `docs/`: that is the built website, and git ignores it.
 - Snapshots don't show whether LaTeX compiles. After a change to the output, compile a small paper with LuaLaTeX and pdfLaTeX, render a small Quarto file to HTML and PDF, and look at the pages.
 - Examples and tests use data that comes with R.
 - Every chunk in an article has a short label in lowercase with hyphens, such as `suggested-labels`. Only tables and figures start with `tbl-` or `fig-`.

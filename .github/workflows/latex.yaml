@@ -16,6 +16,7 @@ on:
       - "pkgdown/**"
       - "_pkgdown.yml"
       - "scripts/**"
+      - "research/**"
       - "inst/WORDLIST"
       - ".claude/**"
       - ".vscode/**"
