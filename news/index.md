@@ -24,6 +24,11 @@
   gains `include_reference`. With `FALSE`, the heading names the
   reference category instead of a row.
 - [`reg_table()`](https://kleinlennart.github.io/papertable/reference/reg_table.md)
+  gives a hint if the models don’t use the same observations because of
+  missing values. It names the variables, and shows how to fit all
+  models to the same data. Models for different groups, such as women
+  and men, have no hint.
+- [`reg_table()`](https://kleinlennart.github.io/papertable/reference/reg_table.md)
   puts each standard error close to its coefficient, with more space
   before the next one
   ([\#2](https://github.com/kleinlennart/papertable/issues/2)).

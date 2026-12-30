@@ -126,6 +126,7 @@
 <div class="section level2">
 <h2 id="it-helps-while-you-work">It helps while you work<a class="anchor" aria-label="anchor" href="#it-helps-while-you-work"></a>
 </h2>
+<p>{papertable} is a nudge: it points you to good practice, and never stands in your way.</p>
 <p>You don’t need to know what the rows are called in the model. Leave out the labels, and <code><a href="reference/reg_table.html">reg_table()</a></code> suggests some to copy:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">births</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">parity</span> <span class="op">~</span> <span class="va">education</span> <span class="op">+</span> <span class="va">age</span>, data <span class="op">=</span> <span class="va">infert</span><span class="op">)</span></span>
@@ -150,7 +151,7 @@
 <span><span class="co">#&gt; ℹ The largest others: "6-11yrs" (48.4%) and "12+ yrs" (46.8%).</span></span>
 <span><span class="co">#&gt; ℹ Set the reference before the model:</span></span>
 <span><span class="co">#&gt;   mutate(education = fct_relevel(education, &lt;reference&gt;))</span></span></code></pre></div>
-<p>The table is made anyway. Other hints are about levels that look like codes, numbers that are too small, or a label that is in none of the models. They are for you, not for your readers: in Quarto, they appear in the terminal, never in the document. See <a href="https://kleinlennart.github.io/papertable/articles/categorical-variables.html">more examples</a>.</p>
+<p>The table is made anyway. Other hints are about models that don’t use the same observations, levels that look like codes, numbers that are too small, or a label that is in none of the models. They are for you, not for your readers: in Quarto, they appear in the terminal, never in the document. See <a href="https://kleinlennart.github.io/papertable/articles/categorical-variables.html">more examples</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="install">Install<a class="anchor" aria-label="anchor" href="#install"></a>
