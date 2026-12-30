@@ -63,6 +63,9 @@ can read, such as those from [`lm()`](https://rdrr.io/r/stats/lm.html),
 
 ## It helps while you work
 
+{papertable} is a nudge: it points you to good practice, and never
+stands in your way.
+
 You don’t need to know what the rows are called in the model. Leave out
 the labels, and `reg_table()` suggests some to copy:
 
@@ -95,10 +98,11 @@ births_table <- reg_table(
 #>   mutate(education = fct_relevel(education, <reference>))
 ```
 
-The table is made anyway. Other hints are about levels that look like
-codes, numbers that are too small, or a label that is in none of the
-models. They are for you, not for your readers: in Quarto, they appear
-in the terminal, never in the document. See [more
+The table is made anyway. Other hints are about models that don’t use
+the same observations, levels that look like codes, numbers that are too
+small, or a label that is in none of the models. They are for you, not
+for your readers: in Quarto, they appear in the terminal, never in the
+document. See [more
 examples](https://kleinlennart.github.io/papertable/articles/categorical-variables.html).
 
 ## Install

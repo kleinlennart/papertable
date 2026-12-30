@@ -295,6 +295,43 @@ hint_controls <- function(name, controls, has, titles) {
   )
 }
 
+# Different samples can be the right choice, so the hint doesn't say which one is
+hint_samples <- function(sizes, titles, missing, variables, data) {
+  groups <- split(titles, factor(sizes, unique(sizes)))
+  groups <- vapply(groups, \(x) cli::format_inline("{.val {x}}"), "")
+  sizes <- scales::comma(unique(unname(sizes)))
+  sizes <- if (length(sizes) == 1) {
+    paste(sizes, "in each, but not the same ones")
+  } else {
+    paste(sizes, "in", groups, collapse = "; ")
+  }
+  counts <- utils::head(missing$counts, 5)
+  counts <- sprintf("%s (%s)", names(counts), scales::comma(unname(counts)))
+  # Taking the logarithm of a negative number also drops rows
+  known <- is.null(missing) || missing$explained
+  hint(
+    c(
+      "!" = "The models don't use the same observations: {sizes}.",
+      i = if (length(counts) > 0) "Values are missing in: {counts}.",
+      i = "So a coefficient can also change because of the sample, not only because of the other variables. If different samples are what you want, say why in the text.",
+      i = if (known) "To compare the models, fit all of them to the same data:"
+    ),
+    code = if (known) drop_na_code(data, variables),
+    class = "papertable_samples"
+  )
+}
+
+drop_na_code <- function(data, variables) {
+  name <- if (is.symbol(data) && !startsWith(as.character(data), "..")) {
+    quote_name(as.character(data))
+  } else {
+    "<data>"
+  }
+  code <- paste(c(name, quote_name(variables)), collapse = ", ")
+  code <- sprintf("model_data <- drop_na(%s)", code)
+  strwrap(code, width = 70, exdent = 2)
+}
+
 # About the height in points with 11 pt text and \small: 12 for each line, and 4
 # between the rows. An A4 page with margins of 2.5 cm has 703, with the title
 hint_tall <- function(table, lines) {

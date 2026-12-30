@@ -5,6 +5,7 @@
 * `reg_table()` gains `compact`. With `TRUE`, there is less space between the rows, so that a long table fits on one page (#2).
 * `reg_table()` gains `controls`, which sums up variables in one row: "Controls: Yes" for each model that has all of them. A hint names models that have only a part.
 * `reg_table()` gains `include_reference`. With `FALSE`, the heading names the reference category instead of a row.
+* `reg_table()` gives a hint if the models don't use the same observations because of missing values. It names the variables, and shows how to fit all models to the same data. Models for different groups, such as women and men, have no hint.
 * `reg_table()` puts each standard error close to its coefficient, with more space before the next one (#2).
 * `reg_table()` gives hints, with the code that fixes the problem: for a small or unclear reference category, levels that look like codes, and labels that are not yet names for readers. While Quarto or R Markdown renders, all messages of `reg_table()` appear in the log, not in the document.
 * `reg_table()` suggests labels to copy if you leave them out.

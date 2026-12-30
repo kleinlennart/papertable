@@ -51,6 +51,13 @@
 #' fixes it. These hints never stop the table. While Quarto or R Markdown
 #' renders, they appear in the log, not in the document.
 #'
+#' One hint is about the models themselves. With missing values, each model uses
+#' only the observations that have a value for all of its variables. So a model
+#' with more variables may use fewer people, and its coefficients can differ for
+#' that reason alone. The hint names the variables, and shows how to fit all
+#' models to the same data. Models for different groups, such as women and men,
+#' have no hint.
+#'
 #' # Long tables
 #'
 #' A table with many rows may not fit on one page. `compact = TRUE` puts less
@@ -266,6 +273,7 @@ reg_table <- function(
     }
   )
 
+  check_samples(models)
   hint_label_style(labels)
   hint_unused(c(new$single, rows), table)
   if (!"gof_map" %in% names(dots)) {
