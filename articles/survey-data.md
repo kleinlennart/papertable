@@ -158,7 +158,8 @@ years,
 says:
 
     ℹ Too small for the number of decimals: "Age squared".
-      Use a larger unit, such as 1,000 dollars instead of dollars.
+      Use a larger unit before the model, such as income in 1,000 dollars, age in
+      decades, or population in millions.
 
 The table shows such a number as \> −0.001, never as 0.000. In decades,
 the same coefficient is −0.035, which readers can use.
