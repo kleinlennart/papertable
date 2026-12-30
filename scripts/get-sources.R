@@ -27,7 +27,9 @@ research <- c(
   "tableone",
   "vtable",
   "skimr",
-  "spicy"
+  "spicy",
+  "visdat",
+  "naniar"
 )
 versions <- vapply(packages, \(p) packageDescription(p)$Version, "")
 # The newest release, because they don't have to be installed

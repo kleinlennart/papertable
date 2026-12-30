@@ -2,17 +2,20 @@
     "version": "2.0.0",
     "tasks": [
         {
-            "label": "Preview articles",
-            "detail": "survey-data on localhost:4848, categorical-variables on localhost:4849",
+            "label": "Preview article",
+            "detail": "Choose an article. It opens in the browser and reloads after each save",
             "type": "shell",
-            "command": "bash scripts/preview.sh",
+            "command": "bash scripts/preview.sh ${input:article}",
             "options": {
                 "cwd": "${workspaceFolder}"
             },
             "isBackground": true,
             "problemMatcher": [],
+            "runOptions": {
+                "instanceLimit": 5
+            },
             "presentation": {
-                "panel": "dedicated",
+                "panel": "new",
                 "reveal": "always"
             }
         },
@@ -29,6 +32,18 @@
                 "panel": "shared",
                 "reveal": "always"
             }
+        }
+    ],
+    "inputs": [
+        {
+            "id": "article",
+            "description": "Which article?",
+            "type": "pickString",
+            "options": [
+                "know-your-sample",
+                "categorical-variables",
+                "survey-data"
+            ]
         }
     ]
 }

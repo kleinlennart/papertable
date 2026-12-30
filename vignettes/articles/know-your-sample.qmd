@@ -1,0 +1,334 @@
+---
+title: "Know your sample"
+description: "Who is in a regression model, and who is missing? How to look at missing values, describe the sample in a table, and compare models on the same people."
+format:
+  html:
+    toc: true
+    code-link: true
+# Only HTML here: pkgdown renders every format, and its CI job has no LaTeX.
+# For a PDF: quarto render know-your-sample.qmd --to pdf
+---
+
+A regression model uses only people who have a value for every variable in it. R drops all others, and it is easy to miss.[^dropped] So the people behind your results may not be the people in your survey, and two models in one table may describe different people.
+
+This example follows one survey from its missing values to two finished tables, and shows who gets lost on the way.
+
+[^dropped]: For a model from `lm()`, only `summary()` says how many: "observations deleted due to missingness". The regression table in a paper just shows a smaller *N*.
+
+## Who wanted eight more years?
+
+In October 1988, Chile voted on eight more years under Augusto Pinochet. A survey from April and May of that year asked 2,700 people how they would vote. Which of them said yes?
+
+The data come with [{carData}](https://cran.r-project.org/package=carData), so you can run everything here yourself.[^data]
+
+[^data]: To see what each variable means, type `?carData::Chile` in the R console. This opens the help page of the data.
+
+```{r}
+#| label: data
+#| message: false
+library(papertable)
+library(tidyverse)
+
+chile <- carData::Chile |>
+  select(vote, age, income, sex, education) |>
+  mutate(
+    vote = fct_recode(
+      vote,
+      Yes = "Y",
+      No = "N",
+      Undecided = "U",
+      Abstain = "A"
+    ),
+    income = income / 1000,
+    sex = fct_recode(sex, Female = "F", Male = "M"),
+    education = education |>
+      fct_recode(
+        Primary = "P",
+        Secondary = "S",
+        Postsecondary = "PS"
+      ) |>
+      fct_relevel("Primary", "Secondary", "Postsecondary")
+  )
+```
+
+## Look at the missing values first
+
+`visdat::vis_miss()` draws the whole data set: one column for each variable, one thin line for each person, and black where a value is missing. With `cluster = TRUE`, people who lack the same answers are next to each other.
+
+```{r}
+#| label: fig-missing
+#| fig-cap: "Missing Values in the Survey"
+#| fig-alt: "A heat map of five variables and 2,700 people. Most of it is gray, for values that are there. Black lines show missing values: 6 percent for the vote, 4 percent for income, and almost none for age, gender, and education."
+#| fig-width: 7
+#| fig-height: 4
+visdat::vis_miss(chile, cluster = TRUE)
+```
+
+```{r}
+#| label: check-missing
+#| include: false
+missing <- map_int(chile, \(x) sum(is.na(x)))
+both <- sum(is.na(chile$vote) & is.na(chile$income))
+stopifnot(
+  "The text no longer fits" = names(sort(missing, decreasing = TRUE))[1:2] ==
+    c("vote", "income"),
+  "The number of people who lack both no longer fits" = both < 20,
+  "The alt text no longer fits" = round(100 * missing[["vote"]] / 2700) == 6 &&
+    round(100 * missing[["income"]] / 2700) == 4 &&
+    all(missing[c("age", "sex", "education")] < 15)
+)
+```
+
+Two questions have gaps: `r missing[["vote"]]` people gave no answer about their vote, and `r missing[["income"]]` none about their income. Only `r both` people lack both, so a model with both variables loses almost the sum of the two.
+
+But missing values are only half of the story. Look at the answers too:
+
+```{r}
+#| label: votes
+chile |>
+  count(vote)
+```
+
+The undecided and the people who would abstain gave an answer, but it is neither yes nor no. A model of yes against no leaves them out as well:
+
+```{r}
+#| label: outcome
+chile <- chile |>
+  mutate(
+    yes = case_when(
+      vote == "Yes" ~ TRUE,
+      vote == "No" ~ FALSE
+    )
+  )
+```
+
+```{r}
+#| label: check-outcome
+#| include: false
+neither <- sum(is.na(chile$yes))
+```
+
+This choice costs far more people than the missing answers. Together, `r neither` of `r format(nrow(chile), big.mark = ",")` people have no value for `yes`.
+
+## Describe the sample
+
+`desc_table()` makes the table that describes them. Every variable needs a name that readers understand. Without labels, it stops and suggests some:
+
+```{r}
+#| label: suggested-labels
+#| error: true
+desc_table(chile)
+```
+
+Copy them, and change the names. The same labels work for the regression table later.
+
+```{r}
+#| label: tbl-sample
+#| tbl-cap: "The People in the Survey"
+labels <- c(
+  yes = "Would vote yes",
+  age = "Age",
+  income = "Income (1,000 pesos)",
+  sex = "Gender",
+  education = "Education"
+)
+
+source <- "*Source:* FLACSO/Chile, April and May 1988."
+
+desc_table(
+  chile,
+  labels,
+  note = c(source, "*Note:* Yes as a share of yes and no.")
+)
+```
+
+The column *n* appears because some values are missing. It says how many people gave an answer. The percentages also count only answers, so the note says what the share of yes votes refers to.
+
+## Who is missing?
+
+If the people without a yes or no were like everyone else, leaving them out would only make the sample smaller. With `by`, you can compare the two groups:
+
+```{r}
+#| label: tbl-answer
+#| tbl-cap: "People With and Without a Yes or No"
+chile |>
+  mutate(answer = if_else(is.na(yes), "Neither", "Yes or no")) |>
+  desc_table(
+    labels[c("age", "income", "sex", "education")],
+    by = "answer",
+    total = FALSE,
+    note = c(
+      source,
+      "*Note:* Neither: undecided, would abstain, or no answer."
+    )
+  )
+```
+
+```{r}
+#| label: check-answer
+#| include: false
+groups <- chile |>
+  mutate(neither = is.na(yes)) |>
+  summarize(
+    .by = neither,
+    female = 100 * mean(sex == "Female"),
+    post = 100 * mean(education == "Postsecondary", na.rm = TRUE),
+    income = mean(income, na.rm = TRUE)
+  ) |>
+  arrange(neither)
+stopifnot(
+  "The text no longer fits" = diff(groups$female) > 5 &&
+    diff(groups$post) < -5 &&
+    diff(groups$income) < -5
+)
+```
+
+They are not like everyone else. `r round(groups$female[2])`% of them are women, compared with `r round(groups$female[1])`% of those who said yes or no. They also have lower incomes, and a smaller share has a postsecondary education (@tbl-answer).
+
+So a model of yes against no says something about people who had decided between the two, and less about everyone in the survey.
+
+## The sample and the models
+
+Now the models. The second one adds income:
+
+```{r}
+#| label: models
+models <- list(
+  "(1)" = glm(
+    yes ~ age + sex + education,
+    data = chile,
+    family = binomial
+  ),
+  "(2)" = glm(
+    yes ~ age + sex + education + income,
+    data = chile,
+    family = binomial
+  )
+)
+```
+
+Give `desc_table()` the data and the model, and it shows both groups of people side by side:
+
+```{r}
+#| label: tbl-models
+#| tbl-cap: "The Survey and the People in Model 2"
+desc_table(
+  chile,
+  labels,
+  models = models["(2)"],
+  note = c(source, "*Note:* Yes as a share of yes and no.")
+)
+```
+
+```{r}
+#| label: check-models
+#| include: false
+sizes <- map_int(models, nobs)
+stopifnot(
+  "The text no longer fits" = sizes[["(2)"]] / nrow(chile) < 0.65 &&
+    sizes[["(2)"]] / nrow(chile) > 0.6
+)
+# The text says that there is no hint about differences
+withCallingHandlers(
+  {
+    old <- options(knitr.in.progress = NULL)
+    desc_table(chile, labels, models = models["(2)"])
+    options(old)
+  },
+  papertable_differences = \(cnd) stop("The text no longer fits")
+)
+```
+
+The model uses `r format(sizes[["(2)"]], big.mark = ",")` people, less than two thirds of the survey. This table belongs in the paper or its appendix: readers see at once who the results are about.
+
+If the two groups differ by more than 5 percentage points or 0.1 standard deviations, `desc_table()` also gives a hint. Here, the differences stay below that. The limits are a choice of {papertable}, not a rule, so look at the table too.
+
+## The same people in every model
+
+The two models don't use the same people, because income has missing values. `reg_table()` makes the table anyway, but tells you:
+
+```{r}
+#| label: show-hints
+#| include: false
+# Hints go to the log while a document renders. This puts them on the page.
+show_hints <- function(table) {
+  withr::local_options(knitr.in.progress = NULL)
+  invisible(table)
+}
+```
+
+```{r}
+#| label: hint-samples
+#| echo: false
+#| comment: ""
+show_hints(reg_table(models, labels))
+```
+
+```{r}
+#| label: first-coefficients
+#| include: false
+minus <- \(x) sub("-", "−", sprintf("%.3f", x))
+first <- map_dbl(models, \(model) coef(model)[["educationPostsecondary"]])
+```
+
+Why does that matter? The coefficient of postsecondary education is `r minus(first[[1]])` in model 1, but `r minus(first[[2]])` in model 2. This could have two reasons: the new variable, or the different people. To find out, fit the first model again, to the people of the second:
+
+```{r}
+#| label: same-people
+model_data <- drop_na(chile, yes, age, sex, education, income)
+
+models <- list(
+  "(1)" = models[["(1)"]],
+  "(2)" = glm(
+    yes ~ age + sex + education,
+    data = model_data,
+    family = binomial
+  ),
+  "(3)" = glm(
+    yes ~ age + sex + education + income,
+    data = model_data,
+    family = binomial
+  )
+)
+```
+
+```{r}
+#| label: tbl-yes
+#| tbl-cap: "Education, Income, and the Vote for Pinochet"
+reg_table(
+  models,
+  labels,
+  note = c(
+    source,
+    "*Note:* Logit, unweighted. Model 1: all who said yes or no.",
+    "Models 2 and 3: only those who also gave their income."
+  )
+)
+```
+
+```{r}
+#| label: check-coefficients
+#| include: false
+post <- map_dbl(models, \(model) coef(model)[["educationPostsecondary"]])
+stopifnot(
+  "The text no longer fits" = abs(post[[2]] - post[[1]]) < 0.1 &&
+    post[[3]] - post[[2]] < -0.2
+)
+```
+
+With the same variables, the smaller sample changes the coefficient only from `r minus(post[[1]])` to `r minus(post[[2]])`. Income moves it to `r minus(post[[3]])` (@tbl-yes). So the difference comes from adding income, not from the people who are missing.[^logit]
+
+This time, the sample made little difference. You only know that after you have looked.
+
+[^logit]: That doesn't mean that income explains the effect of education. In a logit model, coefficients can also change because the added variable explains part of the outcome ([Mood 2010](https://doi.org/10.1093/esr/jcp006)).
+
+## What to do about missing values
+
+There is no single right answer, and the hint doesn't choose for you:
+
+- **Fit all models to the same people.** This makes the models comparable, but costs people in the models that don't need the variable.
+- **Leave a variable out.** If many people didn't answer one question, ask whether the model needs it.
+- **Keep different samples.** Sometimes this is the only way, for example if a question was asked in only some of the years. Say so in the note, and show that the main result holds for the same people, as above.
+- **Fill in the missing values.** Multiple imputation, for example with [{mice}](https://cran.r-project.org/package=mice), keeps everyone in the model. It rests on assumptions about why the values are missing, so it needs more care than a line of code.
+
+Whatever you choose, tell your readers how many people are missing, and who they are.

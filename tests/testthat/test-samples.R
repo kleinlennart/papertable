@@ -35,8 +35,8 @@ test_that("samples that are different on purpose have no hint", {
   data <- survey(wt = replace(wt, 1:3, NA))
   groups <- lapply(split(data, data$gender), \(x) lm(mpg ~ wt, x))
   subsets <- list(
-    lm(mpg ~ hp, data, subset = gender == "Man"),
-    lm(mpg ~ wt, data, subset = gender == "Woman")
+    lm(mpg ~ hp, data, subset = gender == "Male"),
+    lm(mpg ~ wt, data, subset = gender == "Female")
   )
   expect_no_message(check_samples(groups))
   expect_no_message(check_samples(subsets))
@@ -58,7 +58,7 @@ test_that("the samples of fixest models are compared too", {
   expect_message(check_samples(fit(mpg ~ sw(hp, wt))), class = samples)
   expect_no_message(check_samples(fit(mpg ~ wt, split = ~gender)))
   expect_no_message(check_samples(list(
-    fit(mpg ~ hp, subset = ~ gender == "Man"),
-    fit(mpg ~ wt, subset = ~ gender == "Woman")
+    fit(mpg ~ hp, subset = ~ gender == "Male"),
+    fit(mpg ~ wt, subset = ~ gender == "Female")
   )))
 })

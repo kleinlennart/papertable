@@ -1,14 +1,31 @@
 #!/usr/bin/env bash
-# Shows the articles in the browser and reloads them after each save:
-#   survey-data              http://localhost:4848
-#   categorical-variables    http://localhost:4849
+# Shows an article in the browser and reloads it after each save:
 #
-#   bash scripts/preview.sh    Ctrl+C stops it
+#   bash scripts/preview.sh know-your-sample    Ctrl+C stops it
 #
-# The articles use the package as it is now, not the installed version. After a
+# The article uses the package as it is now, not the installed version. After a
 # change in R/, start the script again.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+
+folder=vignettes/articles
+article=${1:-}
+if [ ! -f "$folder/$article.qmd" ]; then
+  echo "Which article? Write one of these after the name of the script:" >&2
+  for file in "$folder"/*.qmd; do echo "  $(basename "$file" .qmd)" >&2; done
+  exit 1
+fi
+
+Rscript -e '
+  needs <- read.dcf("DESCRIPTION", "Config/Needs/website")
+  needs <- trimws(strsplit(needs, ",")[[1]])
+  missing <- needs[!needs %in% rownames(installed.packages())]
+  if (length(missing) > 0) {
+    code <- paste(deparse(missing), collapse = "")
+    message("The articles need more packages. In R:\n  install.packages(", code, ")")
+    quit(status = 1)
+  }
+'
 
 library=$(mktemp -d)
 stop() {
@@ -28,13 +45,9 @@ R CMD INSTALL --no-docs --no-test-load --library="$library" . >"$library/log.txt
   { cat "$library/log.txt"; exit 1; }
 export R_LIBS="$library${R_LIBS:+:$R_LIBS}"
 
+# The first free port, so that two articles can be open at the same time
 port=4848
-for article in survey-data categorical-variables; do
-  if lsof -nP -iTCP:"$port" -sTCP:LISTEN >/dev/null; then
-    echo "Port $port is in use. Is the preview already running?" >&2
-    exit 1
-  fi
-  quarto preview "vignettes/articles/$article.qmd" --port "$port" --no-browser &
-  port=$((port + 1))
-done
+while lsof -nP -iTCP:"$port" -sTCP:LISTEN >/dev/null; do port=$((port + 1)); done
+
+quarto preview "$folder/$article.qmd" --port "$port" &
 wait

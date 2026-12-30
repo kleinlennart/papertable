@@ -69,7 +69,7 @@ chile <- chile |>
         Postsecondary = "PS"
       ) |>
       fct_relevel("Primary", "Secondary", "Postsecondary"),
-    sex = fct_recode(sex, woman = "F", man = "M"),
+    sex = fct_recode(sex, Female = "F", Male = "M"),
     age = age / 10
   )
 ```
@@ -221,10 +221,10 @@ Copy them into `labels`, and write what readers should see:
 labels <- c(
   region = "Region",
   sex = "Gender",
-  "regionMetropolitan area:sexman" = "Metropolitan area × man",
-  "regionNorth:sexman" = "North × man",
-  "regionCentral:sexman" = "Central × man",
-  "regionSouth:sexman" = "South × man"
+  "regionMetropolitan area:sexMale" = "Metropolitan area × male",
+  "regionNorth:sexMale" = "North × male",
+  "regionCentral:sexMale" = "Central × male",
+  "regionSouth:sexMale" = "South × male"
 )
 ```
 

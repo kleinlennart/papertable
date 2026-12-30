@@ -299,6 +299,9 @@ hint_controls <- function(name, controls, has, titles) {
   )
 }
 
+# Explains what missing values do to a table, and what to do about them
+sample_article <- "https://kleinlennart.github.io/papertable/articles/know-your-sample.html"
+
 # Different samples can be the right choice, so the hint doesn't say which one is
 hint_samples <- function(sizes, titles, missing, variables, data, describe) {
   groups <- split(titles, factor(sizes, unique(sizes)))
@@ -331,7 +334,10 @@ hint_samples <- function(sizes, titles, missing, variables, data, describe) {
       i = "So a coefficient can also change because of the sample, not only because of the other variables. If different samples are what you want, say why in the text.",
       i = if (known) "To compare the models, fit all of them to the same data:"
     ),
-    code = if (known) drop_na_code(data, variables),
+    code = c(
+      if (known) drop_na_code(data, variables),
+      paste("More:", sample_article)
+    ),
     class = "papertable_samples"
   )
 }
@@ -669,6 +675,7 @@ hint_differences <- function(samples, variables) {
         rlang::set_names(paste0(found, " in the models."), " "),
         i = "So the results may not hold for the whole sample. Say in the text who is missing, and why."
       ),
+      code = paste("More:", sample_article),
       class = "papertable_differences"
     )
   }

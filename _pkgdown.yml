@@ -15,4 +15,5 @@ articles:
     navbar: ~
     contents:
       - articles/survey-data
+      - articles/know-your-sample
       - articles/categorical-variables

@@ -60,15 +60,15 @@ test_that("groups have their own columns", {
   })
   out <- cells(survey(), gaps_labels[1], by = "gender", total = FALSE)
   expect_equal(ncol(out), 5)
-  expect_equal(out[2, c(2, 4)], c("13", "19"))
+  expect_equal(out[2, c(2, 4)], c("19", "13"))
 })
 
 test_that("weights count for everything but n, also with a weight of 0", {
   data <- survey(w = rep(0:3, 8))
   out <- cells(data, gaps_labels[c(1, 5)], weights = "w")
   expect_equal(out[1, 2], sprintf("%.2f", weighted.mean(data$mpg, data$w)))
-  man <- 100 * sum(data$w[data$gender == "Man"]) / sum(data$w)
-  expect_equal(out[4, 2:3], c("13", sprintf("%.1f", man)))
+  male <- 100 * sum(data$w[data$gender == "Male"]) / sum(data$w)
+  expect_equal(out[5, 2:3], c("13", sprintf("%.1f", male)))
   table <- desc_table(data, gaps_labels[1], weights = "w", note = "Cars.")
   expect_match(text(table) |> capture.output(), "are weighted", all = FALSE)
 })

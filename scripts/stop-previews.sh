@@ -5,8 +5,8 @@
 #   bash scripts/stop-previews.sh
 set -uo pipefail
 
-# The ports of scripts/preview.sh
-pattern='preview vignettes/articles/.*\.qmd --port (4848|4849)'
+# The ports of scripts/preview.sh, from 4848 on
+pattern='preview vignettes/articles/.*\.qmd --port 48[4-9][0-9]'
 running() { pgrep -f "$pattern" >/dev/null; }
 
 if ! running; then

@@ -33,8 +33,8 @@
 #' For a variable such as region or education, one label is enough:
 #' `region = "Region"`. The table shows a heading with the levels below it. The
 #' reference category, which all others are compared with, gets a row of its own
-#' with a dash. A variable with two levels takes one row: "Gender: male (ref.
-#' female)".
+#' with a dash. A variable with two levels takes one row: "Gender: Male (ref.
+#' Female)".
 #'
 #' The levels show as they are in the data, and the first one is the reference.
 #' Change both before the model, for example with `fct_recode()` and

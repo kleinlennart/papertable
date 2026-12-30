@@ -3,7 +3,7 @@ survey <- function(...) {
   data <- transform(
     mtcars,
     region = factor(cyl, labels = c("North", "East", "South")),
-    gender = ifelse(am == 1, "Man", "Woman"),
+    gender = ifelse(am == 1, "Male", "Female"),
     member = vs == 1
   )
   transform(data, ...)

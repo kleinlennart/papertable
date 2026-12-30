@@ -8,6 +8,7 @@
       i So a coefficient can also change because of the sample, not only because of the other variables. If different samples are what you want, say why in the text.
       i To compare the models, fit all of them to the same data:
         model_data <- drop_na(data, mpg, qsec, wt)
+        More: https://kleinlennart.github.io/papertable/articles/know-your-sample.html
     Code
       . <- reg_table(c(models, list(lm(mpg ~ qsec + hp + wt, data))), labels)
     Message
@@ -16,6 +17,7 @@
       i So a coefficient can also change because of the sample, not only because of the other variables. If different samples are what you want, say why in the text.
       i To compare the models, fit all of them to the same data:
         model_data <- drop_na(data, mpg, qsec, wt, hp)
+        More: https://kleinlennart.github.io/papertable/articles/know-your-sample.html
 
 # models with the same N can have different observations
 
@@ -27,6 +29,7 @@
       i So a coefficient can also change because of the sample, not only because of the other variables. If different samples are what you want, say why in the text.
       i To compare the models, fit all of them to the same data:
         model_data <- drop_na(data, mpg, wt, hp)
+        More: https://kleinlennart.github.io/papertable/articles/know-your-sample.html
 
 # the hint knows only what the models say
 
@@ -37,11 +40,13 @@
       i So a coefficient can also change because of the sample, not only because of the other variables. If different samples are what you want, say why in the text.
       i To compare the models, fit all of them to the same data:
         model_data <- drop_na(<data>, mpg, hp, wt)
+        More: https://kleinlennart.github.io/papertable/articles/know-your-sample.html
     Code
       check_samples(negative)
     Message
       ! The models don't use the same observations: 32 in "(1)"; 28 in "(2)".
       i So a coefficient can also change because of the sample, not only because of the other variables. If different samples are what you want, say why in the text.
+        More: https://kleinlennart.github.io/papertable/articles/know-your-sample.html
 
 # the samples of fixest models are compared too
 
@@ -53,4 +58,5 @@
       i So a coefficient can also change because of the sample, not only because of the other variables. If different samples are what you want, say why in the text.
       i To compare the models, fit all of them to the same data:
         model_data <- drop_na(data, mpg, hp, region, wt)
+        More: https://kleinlennart.github.io/papertable/articles/know-your-sample.html
 

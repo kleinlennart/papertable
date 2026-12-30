@@ -69,7 +69,7 @@ test_that("a descriptive table compiles with both engines", {
     expect_equal(latex_errors(folder), character())
     text <- pdf_text(file.path(folder, "paper.pdf"))
     expect_match(text, "Miles per gallon \u2212", fixed = TRUE)
-    expect_match(text, "N 13 19 32", fixed = TRUE)
+    expect_match(text, "N 19 13 32", fixed = TRUE)
     expect_match(text, "32 cars & 100% of them.", fixed = TRUE)
   }
 })
