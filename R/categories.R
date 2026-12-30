@@ -4,15 +4,27 @@
 # results of a model, which modelsummary reads like the model itself
 
 model_data <- function(model) {
-  # The rows the model used. fixest models have no model frame
+  if (inherits(model, "fixest")) {
+    return(tryCatch(fixest_model_data(model), error = \(cnd) list()))
+  }
+  # The rows the model used
   data <- tryCatch(stats::model.frame(model), error = \(cnd) NULL)
-  if (length(names(data)) == 0) {
+  if (!is.data.frame(data) || length(data) == 0) {
     data <- tryCatch(
       suppressWarnings(insight::get_data(model, verbose = FALSE)),
       error = \(cnd) NULL
     )
   }
   as.list(data)
+}
+
+# fixest models have no model frame, and insight::get_data() returns rows that
+# weights or a subset left out. Then the reference could be the wrong level
+fixest_model_data <- function(model) {
+  data <- as.list(fixest::fixest_data(model))
+  data <- data[intersect(all.vars(stats::formula(model)), names(data))]
+  rows <- fixest::obs(model)
+  lapply(data, \(x) structure(x[rows], label = attr(x, "label", exact = TRUE)))
 }
 
 read_categories <- function(model) {

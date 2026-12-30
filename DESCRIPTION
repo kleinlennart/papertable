@@ -23,7 +23,7 @@ Imports:
     scales,
     tinytable (>= 0.20.0)
 Suggests: 
-    fixest,
+    fixest (>= 0.12.0),
     knitr,
     rmarkdown,
     sandwich,

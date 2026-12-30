@@ -59,6 +59,47 @@ test_that("factor() in the formula and fixest::i() work", {
   expect_equal(rows(table)[c(2, 4, 5)], c("North", "East (reference)", "South"))
 })
 
+test_that("fixest models with weights, an offset, or a subset work", {
+  skip_if_not_installed("fixest")
+  data <- survey(w = 1)
+  labels <- survey_labels[c("region", "wt")]
+  models <- list(
+    fixest::feols(mpg ~ region + wt, data),
+    fixest::feols(mpg ~ region + wt, data, weights = ~w),
+    fixest::feols(mpg ~ region + wt | gear, data, weights = ~w),
+    fixest::feols(mpg ~ region + wt, data, offset = ~w)
+  )
+  for (model in models) {
+    expect_equal(
+      rows(reg_table(model, labels))[1:5],
+      c("Region", "North (reference)", "East", "", "South")
+    )
+  }
+
+  model <- fixest::feols(
+    mpg ~ region + wt,
+    data,
+    subset = ~ region != "North",
+    notes = FALSE
+  )
+  table <- reg_table(model, labels)
+  expect_equal(rows(table)[[1]], "Region: East (ref. South)")
+})
+
+test_that("fixest models keep the labels of the variables", {
+  skip_if_not_installed("fixest")
+  data <- survey(w = 1)
+  attr(data$wt, "label") <- "Weight in tons"
+  model <- fixest::feols(mpg ~ region + wt, data, weights = ~w)
+  expect_named(model_data(model), c("mpg", "region", "wt"))
+  expect_match(
+    suggest_labels(list(model)),
+    "Weight in tons",
+    fixed = TRUE,
+    all = FALSE
+  )
+})
+
 test_that("models with different references each show their own", {
   models <- list(
     lm(mpg ~ region, survey()),
