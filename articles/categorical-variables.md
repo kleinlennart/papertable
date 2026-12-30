@@ -85,7 +85,7 @@ chile <- chile |>
         Postsecondary = "PS"
       ) |>
       fct_relevel("Primary", "Secondary", "Postsecondary"),
-    sex = fct_recode(sex, woman = "F", man = "M"),
+    sex = fct_recode(sex, Female = "F", Male = "M"),
     age = age / 10
   )
 ```
@@ -158,7 +158,7 @@ reg_table(models)
       region = "Region",        # 5 levels, reference: Santiago
       education = "Education",  # 3 levels, reference: Primary
       age = "Age",
-      sex = "Sex"               # 2 levels, reference: woman
+      sex = "Sex"               # 2 levels, reference: Female
     )
 
 Copy them, and change the names. A variable needs only one label,
@@ -204,7 +204,7 @@ reg_table(models, labels, note = note, vcov = "HC2")
 |  |  | (0.056) | (0.058) |
 | Age (decades) |  |  | 0.065\*\*\* |
 |  |  |  | (0.014) |
-| Gender: man (ref. woman) |  |  | −0.125\*\*\* |
+| Gender: Male (ref. Female) |  |  | −0.125\*\*\* |
 |  |  |  | (0.038) |
 | *N* | 2,672 | 2,672 | 2,672 |
 | R² | 0.02 | 0.04 | 0.05 |
@@ -261,7 +261,7 @@ reg_table(
 |  |  | (0.056) | (0.058) |
 | Age (decades) |  |  | 0.065\*\*\* |
 |  |  |  | (0.014) |
-| Gender: man (ref. woman) |  |  | −0.125\*\*\* |
+| Gender: Male (ref. Female) |  |  | −0.125\*\*\* |
 |  |  |  | (0.038) |
 | *N* | 2,672 | 2,672 | 2,672 |
 | R² | 0.02 | 0.04 | 0.05 |
@@ -305,10 +305,10 @@ rows that need one:
     ! The models have an interaction that is not in the table.
     ℹ Without it, the rows of its variables are easy to misread. Add a label for
       each part:
-      "regionMetropolitan area:sexman" = <label>,
-      "regionNorth:sexman" = <label>,
-      "regionCentral:sexman" = <label>,
-      "regionSouth:sexman" = <label>,
+      "regionMetropolitan area:sexMale" = <label>,
+      "regionNorth:sexMale" = <label>,
+      "regionCentral:sexMale" = <label>,
+      "regionSouth:sexMale" = <label>,
 
 Copy them into `labels`, and write what readers should see:
 
@@ -317,10 +317,10 @@ Copy them into `labels`, and write what readers should see:
 labels <- c(
   region = "Region",
   sex = "Gender",
-  "regionMetropolitan area:sexman" = "Metropolitan area × man",
-  "regionNorth:sexman" = "North × man",
-  "regionCentral:sexman" = "Central × man",
-  "regionSouth:sexman" = "South × man"
+  "regionMetropolitan area:sexMale" = "Metropolitan area × male",
+  "regionNorth:sexMale" = "North × male",
+  "regionCentral:sexMale" = "Central × male",
+  "regionSouth:sexMale" = "South × male"
 )
 ```
 

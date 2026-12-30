@@ -28,7 +28,7 @@
 
     <a class="navbar-brand me-2" href="index.html">papertable</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -42,6 +42,7 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="articles/survey-data.html">An example with survey data</a></li>
+    <li><a class="dropdown-item" href="articles/know-your-sample.html">Know your sample</a></li>
     <li><a class="dropdown-item" href="articles/categorical-variables.html">Regions, education, and other categories</a></li>
   </ul>
 </li>
@@ -75,12 +76,19 @@
 </div>
 <!-- badges: start -->
 
-<p><strong>{papertable}</strong> turns regression models into tables that are ready for a paper. You name the rows, and it takes care of the rest: standard errors, stars, notes, and a clean layout that follows the <a href="https://connect.apsanet.org/stylemanual/wp-content/uploads/sites/43/2023/12/Style-Manual-for-Political-Science-December-2023-Revision.pdf" class="external-link">Style Manual</a> of the American Political Science Association (APSA). No number is copied by hand, to ensure reproducibility.</p>
+<p><strong>{papertable}</strong> turns regression models, and the data behind them, into tables that are ready for a paper. You name the rows, and it takes care of the rest: standard errors, stars, notes, and a clean layout that follows the <a href="https://connect.apsanet.org/stylemanual/wp-content/uploads/sites/43/2023/12/Style-Manual-for-Political-Science-December-2023-Revision.pdf" class="external-link">Style Manual</a> of the American Political Science Association (APSA). No number is copied by hand, to ensure reproducibility.</p>
+<div class="section level2">
+<h2 id="install">Install<a class="anchor" aria-label="anchor" href="#install"></a>
+</h2>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># install.packages("pak")</span></span>
+<span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"kleinlennart/papertable"</span><span class="op">)</span></span></code></pre></div>
+</div>
 <div class="section level2">
 <h2 id="one-table-for-latex-and-quarto">One table for LaTeX and Quarto<a class="anchor" aria-label="anchor" href="#one-table-for-latex-and-quarto"></a>
 </h2>
 <p>You write the table once. These lines use data that come with R:</p>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://kleinlennart.github.io/papertable/">papertable</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">models</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
@@ -126,20 +134,53 @@
 <div class="section level2">
 <h2 id="describe-the-sample">Describe the sample<a class="anchor" aria-label="anchor" href="#describe-the-sample"></a>
 </h2>
-<p><code><a href="reference/desc_table.html">desc_table()</a></code> describes the people behind the results, with the same labels. A model leaves out everyone with a missing value, so the sample and the people in the models can differ. You can show both:</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="reference/desc_table.html">desc_table</a></span><span class="op">(</span><span class="va">data</span>, <span class="va">labels</span><span class="op">)</span> <span class="co"># everyone in the data</span></span>
-<span><span class="fu"><a href="reference/desc_table.html">desc_table</a></span><span class="op">(</span><span class="va">models</span>, <span class="va">labels</span><span class="op">)</span> <span class="co"># everyone in the models</span></span>
-<span><span class="fu"><a href="reference/desc_table.html">desc_table</a></span><span class="op">(</span><span class="va">data</span>, <span class="va">labels</span>, models <span class="op">=</span> <span class="va">models</span><span class="op">)</span> <span class="co"># side by side</span></span>
-<span><span class="fu"><a href="reference/desc_table.html">desc_table</a></span><span class="op">(</span><span class="va">data</span>, <span class="va">labels</span>, by <span class="op">=</span> <span class="st">"gender"</span><span class="op">)</span> <span class="co"># groups</span></span></code></pre></div>
-<p>Numbers get their mean, standard deviation, minimum, and maximum. Categorical variables get the number and percentage of each level.</p>
+<p><code><a href="reference/desc_table.html">desc_table()</a></code> makes the table that comes before the results: who is in the data? It takes labels in the same way, and shows numbers and categories in two parts.</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">women</span> <span class="op">&lt;-</span> <span class="va">infert</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/transform.html" class="external-link">transform</a></span><span class="op">(</span></span>
+<span>    education <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span></span>
+<span>      <span class="va">education</span>,</span>
+<span>      labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"0–5 years"</span>, <span class="st">"6–11 years"</span>, <span class="st">"12 or more years"</span><span class="op">)</span></span>
+<span>    <span class="op">)</span>,</span>
+<span>    group <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">case</span> <span class="op">==</span> <span class="fl">1</span>, <span class="st">"Infertile"</span>, <span class="st">"Controls"</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span></span>
+<span><span class="va">about</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>  age <span class="op">=</span> <span class="st">"Age"</span>,</span>
+<span>  parity <span class="op">=</span> <span class="st">"Number of births"</span>,</span>
+<span>  education <span class="op">=</span> <span class="st">"Education"</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">sample</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/desc_table.html">desc_table</a></span><span class="op">(</span><span class="va">women</span>, <span class="va">about</span><span class="op">)</span></span>
+<span><span class="va">groups</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/desc_table.html">desc_table</a></span><span class="op">(</span><span class="va">women</span>, <span class="va">about</span>, by <span class="op">=</span> <span class="st">"group"</span>, total <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr>
+<th align="center">Everyone</th>
+<th align="center">By group</th>
+</tr></thead>
+<tbody>
+<tr>
+<td align="center"><code>desc_table(women, about)</code></td>
+<td align="center"><code>desc_table(women, about, by = "group", …)</code></td>
+</tr>
+<tr>
+<td align="center"><img src="reference/figures/sample.png" width="380" alt="A descriptive table with the mean, standard deviation, minimum, and maximum of age and number of births, and the number and percentage of women for each level of education"></td>
+<td align="center"><img src="reference/figures/groups.png" width="380" alt="The same table with columns for women who are infertile and for the controls"></td>
+</tr>
+</tbody>
+</table>
+<p>A model leaves out everyone with a missing value, so the people behind the results can differ from the sample. <code>desc_table(data, labels, models = models)</code> shows both side by side. The article <a href="https://kleinlennart.github.io/papertable/articles/know-your-sample.html">Know your sample</a> explains how to find out who is missing.</p>
 </div>
 <div class="section level2">
 <h2 id="it-helps-while-you-work">It helps while you work<a class="anchor" aria-label="anchor" href="#it-helps-while-you-work"></a>
 </h2>
 <p>{papertable} is a nudge: it points you to good practice, and never stands in your way.</p>
 <p>You don’t need to know what the rows are called in the model. Leave out the labels, and <code><a href="reference/reg_table.html">reg_table()</a></code> suggests some to copy:</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">births</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">parity</span> <span class="op">~</span> <span class="va">education</span> <span class="op">+</span> <span class="va">age</span>, data <span class="op">=</span> <span class="va">infert</span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/reg_table.html">reg_table</a></span><span class="op">(</span><span class="va">births</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Error in `reg_table()`:</span></span>
@@ -151,7 +192,7 @@
 <span><span class="co">#&gt;   age = "Age"</span></span>
 <span><span class="co">#&gt; )</span></span></code></pre></div>
 <p>It also tells you when something could confuse your readers, and shows the code that fixes it:</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">births_table</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/reg_table.html">reg_table</a></span><span class="op">(</span></span>
 <span>  <span class="va">births</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>education <span class="op">=</span> <span class="st">"Education"</span>, age <span class="op">=</span> <span class="st">"Age (years)"</span><span class="op">)</span></span>
@@ -163,13 +204,6 @@
 <span><span class="co">#&gt; ℹ Set the reference before the model:</span></span>
 <span><span class="co">#&gt;   mutate(education = fct_relevel(education, &lt;reference&gt;))</span></span></code></pre></div>
 <p>The table is made anyway. Other hints are about models that don’t use the same observations, levels that look like codes, numbers that are too small, or a label that is in none of the models. They are for you, not for your readers: in Quarto, they appear in the terminal, never in the document. See <a href="https://kleinlennart.github.io/papertable/articles/categorical-variables.html">more examples</a>.</p>
-</div>
-<div class="section level2">
-<h2 id="install">Install<a class="anchor" aria-label="anchor" href="#install"></a>
-</h2>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># install.packages("pak")</span></span>
-<span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"kleinlennart/papertable"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="details-it-gets-right">Details it gets right<a class="anchor" aria-label="anchor" href="#details-it-gets-right"></a>
@@ -302,6 +336,7 @@ The file R writes: <code>tables/cars.tex</code>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">table</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">tinytable</span><span class="fu">::</span><span class="fu"><a href="https://vincentarelbundock.github.io/tinytable/man/style_tt.html" class="external-link">style_tt</a></span><span class="op">(</span>i <span class="op">=</span> <span class="fl">1</span>, bold <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<p><img src="reference/figures/table-bold.png" width="410" alt="The regression table with the row for weight in bold"></p>
 </div>
 <div class="section level2">
 <h2 id="working-with-an-agent">Working with an agent<a class="anchor" aria-label="anchor" href="#working-with-an-agent"></a>

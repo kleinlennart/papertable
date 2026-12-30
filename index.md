@@ -1,11 +1,20 @@
 # {papertable}
 
-**{papertable}** turns regression models into tables that are ready for
-a paper. You name the rows, and it takes care of the rest: standard
-errors, stars, notes, and a clean layout that follows the [Style
+**{papertable}** turns regression models, and the data behind them, into
+tables that are ready for a paper. You name the rows, and it takes care
+of the rest: standard errors, stars, notes, and a clean layout that
+follows the [Style
 Manual](https://connect.apsanet.org/stylemanual/wp-content/uploads/sites/43/2023/12/Style-Manual-for-Political-Science-December-2023-Revision.pdf)
 of the American Political Science Association (APSA). No number is
 copied by hand, to ensure reproducibility.
+
+## Install
+
+``` r
+
+# install.packages("pak")
+pak::pak("kleinlennart/papertable")
+```
 
 ## One table for LaTeX and Quarto
 
@@ -51,20 +60,42 @@ can read, such as those from [`lm()`](https://rdrr.io/r/stats/lm.html),
 ## Describe the sample
 
 [`desc_table()`](https://kleinlennart.github.io/papertable/reference/desc_table.md)
-describes the people behind the results, with the same labels. A model
-leaves out everyone with a missing value, so the sample and the people
-in the models can differ. You can show both:
+makes the table that comes before the results: who is in the data? It
+takes labels in the same way, and shows numbers and categories in two
+parts.
 
 ``` r
 
-desc_table(data, labels) # everyone in the data
-desc_table(models, labels) # everyone in the models
-desc_table(data, labels, models = models) # side by side
-desc_table(data, labels, by = "gender") # groups
+women <- infert |>
+  transform(
+    education = factor(
+      education,
+      labels = c("0–5 years", "6–11 years", "12 or more years")
+    ),
+    group = ifelse(case == 1, "Infertile", "Controls")
+  )
+
+about <- c(
+  age = "Age",
+  parity = "Number of births",
+  education = "Education"
+)
+
+sample <- desc_table(women, about)
+groups <- desc_table(women, about, by = "group", total = FALSE)
 ```
 
-Numbers get their mean, standard deviation, minimum, and maximum.
-Categorical variables get the number and percentage of each level.
+| Everyone | By group |
+|:--:|:--:|
+| `desc_table(women, about)` | `desc_table(women, about, by = "group", …)` |
+| ![A descriptive table with the mean, standard deviation, minimum, and maximum of age and number of births, and the number and percentage of women for each level of education](reference/figures/sample.png) | ![The same table with columns for women who are infertile and for the controls](reference/figures/groups.png) |
+
+A model leaves out everyone with a missing value, so the people behind
+the results can differ from the sample.
+`desc_table(data, labels, models = models)` shows both side by side. The
+article [Know your
+sample](https://kleinlennart.github.io/papertable/articles/know-your-sample.html)
+explains how to find out who is missing.
 
 ## It helps while you work
 
@@ -113,14 +144,6 @@ small, or a label that is in none of the models. They are for you, not
 for your readers: in Quarto, they appear in the terminal, never in the
 document. See [more
 examples](https://kleinlennart.github.io/papertable/articles/categorical-variables.html).
-
-## Install
-
-``` r
-
-# install.packages("pak")
-pak::pak("kleinlennart/papertable")
-```
 
 ## Details it gets right
 
@@ -280,6 +303,9 @@ lines, go on with
 table |>
   tinytable::style_tt(i = 1, bold = TRUE)
 ```
+
+![The regression table with the row for weight in
+bold](reference/figures/table-bold.png)
 
 ## Working with an agent
 

@@ -1,6 +1,6 @@
 # Changelog
 
-## papertable (development version)
+## papertable 0.3.0
 
 - [`desc_table()`](https://kleinlennart.github.io/papertable/reference/desc_table.md)
   is new. It describes the sample for a paper: mean, standard deviation,
@@ -15,6 +15,10 @@
   accepts a label for the outcome without a message, so that
   [`desc_table()`](https://kleinlennart.github.io/papertable/reference/desc_table.md)
   can use the same labels.
+- [`reg_table()`](https://kleinlennart.github.io/papertable/reference/reg_table.md)
+  hints about models with different observations now link to a new
+  article, [Know your
+  sample](https://kleinlennart.github.io/papertable/articles/know-your-sample.html).
 
 ## papertable 0.2.0
 
