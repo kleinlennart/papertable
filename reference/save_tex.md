@@ -57,6 +57,9 @@ space below:
     \usepackage[labelfont=bf,labelsep=period,
       singlelinecheck=off,position=top]{caption}
 
+If the table is probably too tall for one page, a message says so and
+shows how to make it shorter.
+
 It works with both common ways to compile a paper, LuaLaTeX and
 pdfLaTeX.
 
@@ -67,7 +70,7 @@ table <- reg_table(lm(mpg ~ wt, data = mtcars), c(wt = "Weight"))
 
 path <- file.path(tempdir(), "tables", "cars.tex")
 save_tex(table, path)
-#> ✔ Saved /tmp/RtmpGPGxpv/tables/cars.tex.
+#> ✔ Saved /tmp/RtmpJsE1q8/tables/cars.tex.
 #> ℹ The paper needs these lines before `\begin{document}`:
 #>   \usepackage{tabularray}
 #>   \UseTblrLibrary{siunitx}

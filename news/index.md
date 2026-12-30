@@ -9,8 +9,16 @@
   one row. Labels for single levels, such as `regionNorth = "North"`,
   work as before.
 - [`reg_table()`](https://kleinlennart.github.io/papertable/reference/reg_table.md)
+  gains `compact`. With `TRUE`, there is less space between the rows, so
+  that a long table fits on one page
+  ([\#2](https://github.com/kleinlennart/papertable/issues/2)).
+- [`reg_table()`](https://kleinlennart.github.io/papertable/reference/reg_table.md)
   gains `include_reference`. With `FALSE`, the heading names the
   reference category instead of a row.
+- [`reg_table()`](https://kleinlennart.github.io/papertable/reference/reg_table.md)
+  puts each standard error close to its coefficient, with more space
+  before the next one
+  ([\#2](https://github.com/kleinlennart/papertable/issues/2)).
 - [`reg_table()`](https://kleinlennart.github.io/papertable/reference/reg_table.md)
   gives hints, with the code that fixes the problem: for a small or
   unclear reference category, levels that look like codes, and labels
@@ -20,6 +28,9 @@
   appear in the log, not in the document.
 - [`reg_table()`](https://kleinlennart.github.io/papertable/reference/reg_table.md)
   suggests labels to copy if you leave them out.
+- [`save_tex()`](https://kleinlennart.github.io/papertable/reference/save_tex.md)
+  gives a hint if the table is probably too tall for one page
+  ([\#2](https://github.com/kleinlennart/papertable/issues/2)).
 
 ## papertable 0.1.0
 

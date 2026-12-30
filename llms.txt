@@ -187,6 +187,8 @@ hline{1}={1-3}{solid, black, 0.08em},
 hline{8}={1-3}{solid, black, 0.08em},
 column{2-3}={}{halign=c},
 column{1}={}{halign=l},
+row{2,4}={belowsep=0pt},
+row{3,5}={abovesep=0pt},
 }                     %% tabularray inner close
 & (1) & (2) \\
 Weight (1,000 lbs) & $-$5.344*** & $-$3.878*** \\
@@ -228,6 +230,9 @@ reg_table(models, labels, vcov = ~cyl)
 
 # Confidence intervals instead of standard errors
 reg_table(models, labels, statistic = "conf.int")
+
+# Less space between the rows, for a long table
+reg_table(models, labels, compact = TRUE)
 
 # Another measure of fit
 reg_table(models, labels, rows = c(aic = "AIC"))

@@ -231,15 +231,17 @@ The file R writes: <code>tables/cars.tex</code>
 <span id="cb7-16"><a href="#cb7-16" tabindex="-1"></a>hline{8}={1-3}{solid, black, 0.08em},</span>
 <span id="cb7-17"><a href="#cb7-17" tabindex="-1"></a>column{2-3}={}{halign=c},</span>
 <span id="cb7-18"><a href="#cb7-18" tabindex="-1"></a>column{1}={}{halign=l},</span>
-<span id="cb7-19"><a href="#cb7-19" tabindex="-1"></a>}                     <span class="co">%% tabularray inner close</span></span>
-<span id="cb7-20"><a href="#cb7-20" tabindex="-1"></a>&amp; (1) &amp; (2) <span class="fu">\\</span></span>
-<span id="cb7-21"><a href="#cb7-21" tabindex="-1"></a>Weight (1,000 lbs) &amp; <span class="ss">$-$</span>5.344*** &amp; <span class="ss">$-$</span>3.878*** <span class="fu">\\</span></span>
-<span id="cb7-22"><a href="#cb7-22" tabindex="-1"></a>&amp; (0.559) &amp; (0.633) <span class="fu">\\</span></span>
-<span id="cb7-23"><a href="#cb7-23" tabindex="-1"></a>Horsepower &amp;  &amp; <span class="ss">$-$</span>0.032** <span class="fu">\\</span></span>
-<span id="cb7-24"><a href="#cb7-24" tabindex="-1"></a>&amp;  &amp; (0.009) <span class="fu">\\</span></span>
-<span id="cb7-25"><a href="#cb7-25" tabindex="-1"></a><span class="fu">\emph</span>{N} &amp; 32 &amp; 32 <span class="fu">\\</span></span>
-<span id="cb7-26"><a href="#cb7-26" tabindex="-1"></a>R² &amp; 0.75 &amp; 0.83 <span class="fu">\\</span></span>
-<span id="cb7-27"><a href="#cb7-27" tabindex="-1"></a><span class="kw">\end</span>{<span class="ex">talltblr</span>}</span></code></pre></div>
+<span id="cb7-19"><a href="#cb7-19" tabindex="-1"></a>row{2,4}={belowsep=0pt},</span>
+<span id="cb7-20"><a href="#cb7-20" tabindex="-1"></a>row{3,5}={abovesep=0pt},</span>
+<span id="cb7-21"><a href="#cb7-21" tabindex="-1"></a>}                     <span class="co">%% tabularray inner close</span></span>
+<span id="cb7-22"><a href="#cb7-22" tabindex="-1"></a>&amp; (1) &amp; (2) <span class="fu">\\</span></span>
+<span id="cb7-23"><a href="#cb7-23" tabindex="-1"></a>Weight (1,000 lbs) &amp; <span class="ss">$-$</span>5.344*** &amp; <span class="ss">$-$</span>3.878*** <span class="fu">\\</span></span>
+<span id="cb7-24"><a href="#cb7-24" tabindex="-1"></a>&amp; (0.559) &amp; (0.633) <span class="fu">\\</span></span>
+<span id="cb7-25"><a href="#cb7-25" tabindex="-1"></a>Horsepower &amp;  &amp; <span class="ss">$-$</span>0.032** <span class="fu">\\</span></span>
+<span id="cb7-26"><a href="#cb7-26" tabindex="-1"></a>&amp;  &amp; (0.009) <span class="fu">\\</span></span>
+<span id="cb7-27"><a href="#cb7-27" tabindex="-1"></a><span class="fu">\emph</span>{N} &amp; 32 &amp; 32 <span class="fu">\\</span></span>
+<span id="cb7-28"><a href="#cb7-28" tabindex="-1"></a>R² &amp; 0.75 &amp; 0.83 <span class="fu">\\</span></span>
+<span id="cb7-29"><a href="#cb7-29" tabindex="-1"></a><span class="kw">\end</span>{<span class="ex">talltblr</span>}</span></code></pre></div>
 </details>
 </div>
 <div class="section level3">
@@ -269,6 +271,9 @@ The file R writes: <code>tables/cars.tex</code>
 <span></span>
 <span><span class="co"># Confidence intervals instead of standard errors</span></span>
 <span><span class="fu"><a href="reference/reg_table.html">reg_table</a></span><span class="op">(</span><span class="va">models</span>, <span class="va">labels</span>, statistic <span class="op">=</span> <span class="st">"conf.int"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Less space between the rows, for a long table</span></span>
+<span><span class="fu"><a href="reference/reg_table.html">reg_table</a></span><span class="op">(</span><span class="va">models</span>, <span class="va">labels</span>, compact <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Another measure of fit</span></span>
 <span><span class="fu"><a href="reference/reg_table.html">reg_table</a></span><span class="op">(</span><span class="va">models</span>, <span class="va">labels</span>, rows <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>aic <span class="op">=</span> <span class="st">"AIC"</span><span class="op">)</span><span class="op">)</span></span>
