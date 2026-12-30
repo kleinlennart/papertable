@@ -2,7 +2,7 @@
 
 <!-- README.md is made from README.qmd. Edit that file, then run devtools::build_readme() -->
 
-# {papertable}
+# {papertable} <a href="https://kleinlennart.github.io/papertable/"><img src="man/figures/logo.png" align="right" height="138" alt="papertable website" /></a>
 
 <!-- badges: start -->
 
