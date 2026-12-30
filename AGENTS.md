@@ -18,6 +18,7 @@ Keep it small. Before adding an argument, check whether modelsummary or tinytabl
   - No rule for reference categories. A dash is one of the signs allowed in an empty cell (p. 59), and the row for the reference is a choice of this package.
   - No rule for coefficients that round to zero. `< 0.001` is a choice of this package.
 - For LaTeX packages (tabularray, siunitx, caption), use the `latex-manuals` skill if it is available.
+- The package is a nudge: it helps people and agents toward good practice while they work, and never blocks them. It stays a tool for any clean table. Measure every new feature against this.
 - Something that could confuse readers is a `hint()`, not an error: the table is made anyway. Hints show the code that fixes the problem, and appear in the log while a document renders.
 - Research behind the package is in `research/`, with sources. Write new findings there, not into `docs/`: that is the built website, and git ignores it.
 - Snapshots don't show whether LaTeX compiles. After a change to the output, compile a small paper with LuaLaTeX and pdfLaTeX, render a small Quarto file to HTML and PDF, and look at the pages.
