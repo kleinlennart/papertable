@@ -84,6 +84,44 @@ test_that("arguments in ... replace the defaults", {
   expect_no_match(html(estimate = "{estimate}"), "two-tailed")
 })
 
+test_that("compact puts less space between the rows", {
+  table <- cars_table(compact = TRUE)
+  expect_match(tinytable::save_tt(table, "latex"), "rowsep=1pt")
+  expect_match(tinytable::save_tt(table, "html"), "padding-top: 0.1em")
+  expect_equal(rows(table), rows(cars_table()))
+})
+
+test_that("standard errors sit close to their coefficient", {
+  # Rows of the LaTeX table without space below, counted with the header
+  close <- \(table) {
+    tex <- tinytable::save_tt(table, "latex")
+    regmatches(
+      tex,
+      regexpr("row\\{[0-9,]+\\}(?==\\{belowsep)", tex, perl = TRUE)
+    )
+  }
+  table <- cars_table()
+  expect_equal(close(table), "row{2,4}")
+  expect_equal(close(tinytable::group_tt(table, j = list(A = 2:3))), "row{3,5}")
+  expect_match(tinytable::save_tt(table, "html"), "padding-top: 0 ")
+
+  panels <- list(A = list(lm(mpg ~ wt, mtcars)), B = list(lm(mpg ~ hp, mtcars)))
+  table <- reg_table(panels, cars_labels, shape = "rbind")
+  expect_equal(close(table), "row{3,8}")
+  expect_equal(close(cars_table(statistic = NULL)), character())
+})
+
+test_that("standard errors can share a row with the coefficient", {
+  model <- lm(mpg ~ region + wt, survey())
+  table <- reg_table(
+    model,
+    survey_labels[c("region", "wt")],
+    estimate = "{estimate}{stars} ({std.error})",
+    statistic = NULL
+  )
+  expect_snapshot(text(table))
+})
+
 test_that("standard errors can be robust or clustered", {
   skip_if_not_installed("sandwich")
   expect_snapshot(latex(cars_table(vcov = "HC2")))
@@ -140,8 +178,9 @@ test_that("wrong arguments say how to fix them", {
     reg_table(model, c(wt = "Weight"), rows = "Log likelihood")
     reg_table(model, c(wt = "Weight"), digits = 1.5)
     reg_table(model, c(wt = "Weight"), stars = TRUE)
+    reg_table(model, c(wt = "Weight"), compact = "yes")
     reg_table(model, c(wt = "Weight"), output = "table.tex")
-    reg_table(model, c(wt = "Weight"), NULL, NULL, 3, FALSE, TRUE, "HC2")
+    reg_table(model, c(wt = "Weight"), NULL, NULL, 3, FALSE, TRUE, FALSE, "HC2")
     reg_table(model, c(wt = "Weight"), vcov = "nonsense")
   })
 })

@@ -12,6 +12,7 @@ reg_table(
   digits = 3,
   stars = c(`*` = 0.05, `**` = 0.01, `***` = 0.001),
   include_reference = TRUE,
+  compact = FALSE,
   ...
 )
 }
@@ -43,6 +44,9 @@ them follows by itself. \code{FALSE} turns both off.}
 
 \item{include_reference}{Show a row for the reference category? With \code{FALSE},
 the heading names it instead: "Region (reference: North)".}
+
+\item{compact}{Less space between the rows? This helps a long table fit on
+one page.}
 
 \item{...}{More arguments for \code{\link[modelsummary:modelsummary]{modelsummary::modelsummary()}}, all except
 \code{output}.}
@@ -98,6 +102,31 @@ label them.
 reference category or levels that look like codes, and shows the code that
 fixes it. These hints never stop the table. While Quarto or R Markdown
 renders, they appear in the log, not in the document.
+}
+
+\section{Long tables}{
+A table with many rows may not fit on one page. \code{compact = TRUE} puts less
+space between the rows, and nothing else changes. \code{\link[=save_tex]{save_tex()}} tells you when
+a table is probably too tall.
+
+If that is not enough, put the standard errors next to the coefficients, in
+the same row. The columns get wider, so this suits tables with few models:
+
+\if{html}{\out{<div class="sourceCode r">}}\preformatted{reg_table(
+  models,
+  labels,
+  estimate = "\{estimate\}\{stars\} (\{std.error\})",
+  statistic = NULL
+)
+}\if{html}{\out{</div>}}
+
+To change the space between the rows in all tables of a LaTeX paper, add this
+line before
+\verb{\\begin\{document\}}. It needs the name \code{talltblr}, the kind of table that
+\code{reg_table()} makes:
+
+\if{html}{\out{<div class="sourceCode latex">}}\preformatted{\\SetTblrInner[talltblr]\{rowsep=1pt\}
+}\if{html}{\out{</div>}}
 }
 
 \section{More rows below the coefficients}{

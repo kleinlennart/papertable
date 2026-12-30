@@ -59,6 +59,8 @@
       column{2-3}={}{halign=c},
       cell{1-2,8-15}{1}={}{halign=l},
       cell{3-7}{1}={}{halign=l, preto={\hspace{1em}}},
+      row{4,6,8,10,12}={belowsep=0pt},
+      row{5,7,9,11,13}={abovesep=0pt},
       }                     %% tabularray inner close
       & (1) & (2) \\
       Region &  &  \\
@@ -153,6 +155,8 @@
       column{2}={}{halign=c},
       cell{1-2,8,14-15}{1}={}{halign=l},
       cell{3-7,9-13}{1}={}{halign=l, preto={\hspace{1em}}},
+      row{4,6,10,12}={belowsep=0pt},
+      row{5,7,11,13}={abovesep=0pt},
       }                     %% tabularray inner close
       & (1) \\
       Region &  \\

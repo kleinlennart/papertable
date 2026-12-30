@@ -207,6 +207,41 @@ hint_panels <- function(names) {
   }
 }
 
+# About the height in points with 11 pt text and \small: 12 for each line, and 4
+# between the rows. An A4 page with margins of 2.5 cm has 703, with the title
+hint_tall <- function(table, lines) {
+  if (any(grepl("{longtblr}", lines, fixed = TRUE))) {
+    return(invisible())
+  }
+  compact <- "rowsep=1pt," %in% lines
+  rows <- nrow(table)
+  height <- 12 *
+    (rows + table@nhead + length(table@notes)) +
+    (if (compact) 2 else 4) * (rows - length(rows_below(table)))
+  if (height <= 660) {
+    return(invisible())
+  }
+  hint(
+    c(
+      "!" = "The table has {rows} rows and may be too tall for one page.",
+      i = if (compact) {
+        "It gets shorter with the standard errors next to the coefficients:"
+      } else {
+        "It gets shorter with less space between the rows:"
+      }
+    ),
+    code = if (compact) {
+      c(
+        "reg_table(<your arguments>,",
+        "  estimate = \"{estimate}{stars} ({std.error})\", statistic = NULL)"
+      )
+    } else {
+      "reg_table(<your arguments>, compact = TRUE)"
+    },
+    class = "papertable_tall"
+  )
+}
+
 label_code <- function(terms) {
   sprintf("%s = <label>,", quote_name(terms))
 }

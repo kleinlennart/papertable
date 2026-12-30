@@ -47,6 +47,25 @@
       ! 'cars.tex' is already there.
       i Use `overwrite = TRUE` to replace it.
 
+# a hint names tables that are too tall for a page
+
+    Code
+      save(22)
+    Output
+      ! The table has 46 rows and may be too tall for one page.
+      i It gets shorter with less space between the rows:
+        reg_table(<your arguments>, compact = TRUE)
+
+---
+
+    Code
+      save(26, compact = TRUE)
+    Output
+      ! The table has 54 rows and may be too tall for one page.
+      i It gets shorter with the standard errors next to the coefficients:
+        reg_table(<your arguments>,
+          estimate = "{estimate}{stars} ({std.error})", statistic = NULL)
+
 # wrong arguments say how to fix them
 
     Code

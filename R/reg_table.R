@@ -48,6 +48,33 @@
 #' fixes it. These hints never stop the table. While Quarto or R Markdown
 #' renders, they appear in the log, not in the document.
 #'
+#' # Long tables
+#'
+#' A table with many rows may not fit on one page. `compact = TRUE` puts less
+#' space between the rows, and nothing else changes. [save_tex()] tells you when
+#' a table is probably too tall.
+#'
+#' If that is not enough, put the standard errors next to the coefficients, in
+#' the same row. The columns get wider, so this suits tables with few models:
+#'
+#' ```r
+#' reg_table(
+#'   models,
+#'   labels,
+#'   estimate = "{estimate}{stars} ({std.error})",
+#'   statistic = NULL
+#' )
+#' ```
+#'
+#' To change the space between the rows in all tables of a LaTeX paper, add this
+#' line before
+#' `\begin{document}`. It needs the name `talltblr`, the kind of table that
+#' `reg_table()` makes:
+#'
+#' ```latex
+#' \SetTblrInner[talltblr]{rowsep=1pt}
+#' ```
+#'
 #' # More rows below the coefficients
 #'
 #' *N* and R² appear by themselves, R² only for models that have one. With
@@ -80,6 +107,8 @@
 #'   them follows by itself. `FALSE` turns both off.
 #' @param include_reference Show a row for the reference category? With `FALSE`,
 #'   the heading names it instead: "Region (reference: North)".
+#' @param compact Less space between the rows? This helps a long table fit on
+#'   one page.
 #' @param ... More arguments for [modelsummary::modelsummary()], all except
 #'   `output`.
 #'
@@ -122,6 +151,7 @@ reg_table <- function(
   digits = 3,
   stars = c("*" = 0.05, "**" = 0.01, "***" = 0.001),
   include_reference = TRUE,
+  compact = FALSE,
   ...
 ) {
   rlang::check_required(models)
@@ -139,6 +169,9 @@ reg_table <- function(
     cli::cli_abort(
       "{.arg include_reference} must be {.code TRUE} or {.code FALSE}."
     )
+  }
+  if (!rlang::is_bool(compact)) {
+    cli::cli_abort("{.arg compact} must be {.code TRUE} or {.code FALSE}.")
   }
   dots <- list(...)
   check_dots(dots)
@@ -207,6 +240,7 @@ reg_table <- function(
     table <- show_categories(table, new)
   }
   table |>
+    space_rows(compact) |>
     tinytable::format_tt(markdown = TRUE) |> # also escapes %, _, < and so on
     tinytable::style_tt(finalize = latex_minus)
 }
@@ -305,6 +339,52 @@ stars_note <- function(stars) {
     paste0(signs, " *p* < ", trimws(levels), collapse = "; "),
     " (two-tailed)"
   )
+}
+
+# A standard error sits close to its coefficient, with more space before the next
+# one. tinytable has no space for single rows in LaTeX, only for all of them
+space_rows <- function(table, compact) {
+  if (compact) {
+    # tinytable::tt() has a height for this, but modelsummary doesn't pass it on
+    table <- table |>
+      tinytable::theme_latex(inner = "rowsep=1pt") |>
+      tinytable::style_tt(
+        html_css = "padding-top: 0.1em; padding-bottom: 0.1em"
+      )
+  }
+  below <- rows_below(table)
+  if (length(below) == 0) {
+    return(table)
+  }
+  rows <- setdiff(seq_len(nrow(table)), table@group_index_i)
+  table |>
+    tinytable::style_tt(i = rows[below - 1], html_css = "padding-bottom: 0") |>
+    tinytable::style_tt(i = rows[below], html_css = "padding-top: 0") |>
+    tinytable::style_tt(finalize = latex_pairs)
+}
+
+# The rows without a name belong to the coefficient above
+rows_below <- function(table) {
+  setdiff(which(table@data[[1]] == ""), 1)
+}
+
+latex_pairs <- function(table) {
+  if (identical(table@output, "latex")) {
+    below <- rows_below(table)
+    row <- \(i) paste(table@index_body[i] + table@nhead, collapse = ",")
+    space <- c(
+      sprintf("row{%s}={belowsep=0pt},", row(below - 1)),
+      sprintf("row{%s}={abovesep=0pt},", row(below))
+    )
+    end <- "}                     %% tabularray inner close"
+    table@table_string <- sub(
+      end,
+      paste(c(space, end), collapse = "\n"),
+      table@table_string,
+      fixed = TRUE
+    )
+  }
+  table
 }
 
 # pdfLaTeX stops at the Unicode minus. Every LaTeX engine reads $-$

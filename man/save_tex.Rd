@@ -49,6 +49,9 @@ below:
   singlelinecheck=off,position=top]\{caption\}
 }\if{html}{\out{</div>}}
 
+If the table is probably too tall for one page, a message says so and shows how
+to make it shorter.
+
 It works with both common ways to compile a paper, LuaLaTeX and pdfLaTeX.
 }
 \examples{

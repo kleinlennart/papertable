@@ -33,6 +33,9 @@
 #'   singlelinecheck=off,position=top]{caption}
 #' ```
 #'
+#' If the table is probably too tall for one page, a message says so and shows how
+#' to make it shorter.
+#'
 #' It works with both common ways to compile a paper, LuaLaTeX and pdfLaTeX.
 #'
 #' @param table A table from [reg_table()], or any other tinytable.
@@ -84,6 +87,8 @@ save_tex <- function(table, path, overwrite = TRUE) {
     paste0("  ", preamble)
   )
   writeLines(c(paste("%", header), lines), path, useBytes = TRUE)
+
+  hint_tall(table, lines)
 
   # Also for a full path, such as from here::here(): the message can end up in a
   # document, and shouldn't show the folders of this computer

@@ -48,6 +48,8 @@
       hline{8}={1-3}{solid, black, 0.08em},
       column{2-3}={}{halign=c},
       column{1}={}{halign=l},
+      row{2,4}={belowsep=0pt},
+      row{3,5}={abovesep=0pt},
       }                     %% tabularray inner close
       & (1) & (2) \\
       Weight (1,000 lbs) & $-$5.344*** & $-$3.878*** \\
@@ -81,6 +83,8 @@
       hline{8}={1-3}{solid, black, 0.08em},
       column{2-3}={}{halign=c},
       column{1}={}{halign=l},
+      row{2,4}={belowsep=0pt},
+      row{3,5}={abovesep=0pt},
       }                     %% tabularray inner close
       & (1) & (2) \\
       Weight (1,000 lbs) & $-$5.3* & $-$3.9* \\
@@ -109,6 +113,8 @@
       hline{8}={1-3}{solid, black, 0.08em},
       column{2-3}={}{halign=c},
       column{1}={}{halign=l},
+      row{2,4}={belowsep=0pt},
+      row{3,5}={abovesep=0pt},
       }                     %% tabularray inner close
       & (1) & (2) \\
       Weight (1,000 lbs) & $-$5.344 & $-$3.878 \\
@@ -170,6 +176,8 @@
       hline{10}={1-2}{solid, black, 0.08em},
       column{2}={}{halign=c},
       column{1}={}{halign=l},
+      row{2,3,5,6}={belowsep=0pt},
+      row{3,4,6,7}={abovesep=0pt},
       }                     %% tabularray inner close
       & (1) \\
       Displacement (mm³) & \textgreater{} $-$0.001 \\
@@ -182,6 +190,33 @@
       R² & 0.78 \\
       \end{talltblr}
       \end{table}
+
+# standard errors can share a row with the coefficient
+
+    Code
+      text(table)
+    Output
+      
+      +--------------------+-------------------+
+      |                    | (1)               |
+      +====================+===================+
+      | Region             |                   |
+      +--------------------+-------------------+
+      |  North (reference) | —                 |
+      +--------------------+-------------------+
+      |  East              | −4.256** (1.386)  |
+      +--------------------+-------------------+
+      |  South             | −6.071*** (1.652) |
+      +--------------------+-------------------+
+      | Weight             | −3.206*** (0.754) |
+      +--------------------+-------------------+
+      | *N*                | 32                |
+      +--------------------+-------------------+
+      | R²                 | 0.84              |
+      +====================+===================+
+      | \* *p* < .05; \*\* *p* < .01; \*\*\*   |
+      | *p* < .001 (two-tailed)                |
+      +====================+===================+ 
 
 # standard errors can be robust or clustered
 
@@ -202,6 +237,8 @@
       hline{8}={1-3}{solid, black, 0.08em},
       column{2-3}={}{halign=c},
       column{1}={}{halign=l},
+      row{2,4}={belowsep=0pt},
+      row{3,5}={abovesep=0pt},
       }                     %% tabularray inner close
       & (1) & (2) \\
       Weight (1,000 lbs) & $-$5.344*** & $-$3.878*** \\
@@ -232,6 +269,8 @@
       hline{8}={1-3}{solid, black, 0.08em},
       column{2-3}={}{halign=c},
       column{1}={}{halign=l},
+      row{2}={belowsep=0pt},
+      row{3}={abovesep=0pt},
       }                     %% tabularray inner close
       & (1) & (2) \\
       X & $-$5.344*** & $-$3.206*** \\
@@ -327,13 +366,18 @@
       ! `stars` must be significance levels with names, or `FALSE`.
       i Write `stars = c("*" = 0.05, "**" = 0.01)`.
     Code
+      reg_table(model, c(wt = "Weight"), compact = "yes")
+    Condition
+      Error in `reg_table()`:
+      ! `compact` must be `TRUE` or `FALSE`.
+    Code
       reg_table(model, c(wt = "Weight"), output = "table.tex")
     Condition
       Error in `reg_table()`:
       ! `reg_table()` has no argument `output`.
       i Save the table with `save_tex()` or `tinytable::save_tt()`.
     Code
-      reg_table(model, c(wt = "Weight"), NULL, NULL, 3, FALSE, TRUE, "HC2")
+      reg_table(model, c(wt = "Weight"), NULL, NULL, 3, FALSE, TRUE, FALSE, "HC2")
     Condition
       Error in `reg_table()`:
       ! Arguments for `modelsummary::modelsummary()` need a name.

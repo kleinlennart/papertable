@@ -44,6 +44,23 @@ test_that("a file is replaced, unless overwrite is FALSE", {
   expect_match(readLines("cars.tex"), "Weight", all = FALSE)
 })
 
+test_that("a hint names tables that are too tall for a page", {
+  withr::local_dir(withr::local_tempdir())
+  data <- as.data.frame(matrix(stats::rnorm(100 * 27), 100))
+  labels <- rlang::set_names(paste("Control", 1:26), names(data)[-1])
+  save <- function(n, ...) {
+    model <- lm(stats::reformulate(names(labels)[1:n], "V1"), data)
+    messages <- capture_messages(
+      save_tex(reg_table(model, labels[1:n], digits = 9, ...), "long.tex")
+    )
+    cat(grep("too tall", messages, value = TRUE))
+  }
+  expect_silent(save(20))
+  expect_snapshot(save(22))
+  expect_silent(save(22, compact = TRUE))
+  expect_snapshot(save(26, compact = TRUE))
+})
+
 test_that("wrong arguments say how to fix them", {
   expect_snapshot(error = TRUE, {
     save_tex(mtcars, "cars.tex")
