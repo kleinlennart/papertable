@@ -1,6 +1,6 @@
 # Changelog
 
-## papertable (development version)
+## papertable 0.2.0
 
 - [`reg_table()`](https://kleinlennart.github.io/papertable/reference/reg_table.md)
   needs only one label for a categorical variable, such as
