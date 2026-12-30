@@ -11,12 +11,12 @@ Source:
 [`DESCRIPTION`](https://github.com/kleinlennart/papertable/blob/main/DESCRIPTION)
 
 Klein L (2026). *papertable: Regression Tables for Papers*. R package
-version 0.0.0.9000, <https://kleinlennart.github.io/papertable/>.
+version 0.1.0, <https://kleinlennart.github.io/papertable/>.
 
     @Manual{,
       title = {papertable: Regression Tables for Papers},
       author = {Lennart Klein},
       year = {2026},
-      note = {R package version 0.0.0.9000},
+      note = {R package version 0.1.0},
       url = {https://kleinlennart.github.io/papertable/},
     }

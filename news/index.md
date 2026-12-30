@@ -1,6 +1,6 @@
 # Changelog
 
-## papertable (development version)
+## papertable 0.1.0
 
 - First version, with LaTeX and HTML tables in the style of the American
   Political Science Association (APSA).
