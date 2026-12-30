@@ -90,19 +90,23 @@ The same table works in a LaTeX paper (see
 and in a Quarto document, as HTML or PDF. In a script or the terminal,
 it prints as text.
 
+In Quarto, print the table in a chunk. Give the chunk a label that
+starts with `tbl-`, and write the title as `tbl-cap`.
+
 ## Change the table
 
 Everything you add in `...` goes to
 [`modelsummary::modelsummary()`](https://modelsummary.com/man/modelsummary.html)
 and replaces the default of `reg_table()`. Some common changes:
 
-|                               |                          |
-|-------------------------------|--------------------------|
-| To get                        | Add                      |
-| robust standard errors        | `vcov = "HC2"`           |
-| clustered standard errors     | `vcov = ~country`        |
-| confidence intervals          | `statistic = "conf.int"` |
-| odds ratios for a logit model | `exponentiate = TRUE`    |
+|  |  |
+|----|----|
+| To get | Add |
+| robust standard errors | `vcov = "HC2"` |
+| clustered standard errors | `vcov = ~country` |
+| confidence intervals | `statistic = "conf.int"` |
+| odds ratios for a logit model | `exponentiate = TRUE` |
+| fixed effects of a fixest model | `rows = c("FE: country" = "Country fixed effects")` |
 
 Robust and clustered standard errors need the sandwich package.
 
@@ -189,23 +193,23 @@ reg_table(
     
       // The table is complete without scripts. Only adapt rules to live theme changes.
       if (window.TinyTableRules) {
-        window.TinyTableRules.tables.add("tinytable_dqlw7j31u77uzwo05un5");
+        window.TinyTableRules.tables.add("tinytable_6n46enju83kwgk5g1pkc");
         window.addEventListener("load", window.TinyTableRules.watch, { once: true });
       }
     
 
-    #tinytable_dqlw7j31u77uzwo05un5 td.tinytable_css_1, #tinytable_dqlw7j31u77uzwo05un5 th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
-    #tinytable_dqlw7j31u77uzwo05un5 td.tt-s2, #tinytable_dqlw7j31u77uzwo05un5 th.tt-s2 { position: relative; text-align: center }
-    #tinytable_dqlw7j31u77uzwo05un5 td.tinytable_css_3, #tinytable_dqlw7j31u77uzwo05un5 th.tinytable_css_3 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center; padding-top: 0 }
-    #tinytable_dqlw7j31u77uzwo05un5 td.tt-s4, #tinytable_dqlw7j31u77uzwo05un5 th.tt-s4 { position: relative; text-align: center; padding-top: 0 }
-    #tinytable_dqlw7j31u77uzwo05un5 td.tt-s5, #tinytable_dqlw7j31u77uzwo05un5 th.tt-s5 { position: relative; text-align: center; padding-bottom: 0 }
-    #tinytable_dqlw7j31u77uzwo05un5 td.tinytable_css_6, #tinytable_dqlw7j31u77uzwo05un5 th.tinytable_css_6 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
-    #tinytable_dqlw7j31u77uzwo05un5 td.tinytable_css_7, #tinytable_dqlw7j31u77uzwo05un5 th.tinytable_css_7 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
-    #tinytable_dqlw7j31u77uzwo05un5 td.tt-s8, #tinytable_dqlw7j31u77uzwo05un5 th.tt-s8 { position: relative; text-align: left }
-    #tinytable_dqlw7j31u77uzwo05un5 td.tinytable_css_9, #tinytable_dqlw7j31u77uzwo05un5 th.tinytable_css_9 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left; padding-top: 0 }
-    #tinytable_dqlw7j31u77uzwo05un5 td.tt-s10, #tinytable_dqlw7j31u77uzwo05un5 th.tt-s10 { position: relative; text-align: left; padding-top: 0 }
-    #tinytable_dqlw7j31u77uzwo05un5 td.tt-s11, #tinytable_dqlw7j31u77uzwo05un5 th.tt-s11 { position: relative; text-align: left; padding-bottom: 0 }
-    #tinytable_dqlw7j31u77uzwo05un5 td.tinytable_css_12, #tinytable_dqlw7j31u77uzwo05un5 th.tinytable_css_12 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
+    #tinytable_6n46enju83kwgk5g1pkc td.tinytable_css_1, #tinytable_6n46enju83kwgk5g1pkc th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
+    #tinytable_6n46enju83kwgk5g1pkc td.tt-s2, #tinytable_6n46enju83kwgk5g1pkc th.tt-s2 { position: relative; text-align: center }
+    #tinytable_6n46enju83kwgk5g1pkc td.tinytable_css_3, #tinytable_6n46enju83kwgk5g1pkc th.tinytable_css_3 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center; padding-top: 0 }
+    #tinytable_6n46enju83kwgk5g1pkc td.tt-s4, #tinytable_6n46enju83kwgk5g1pkc th.tt-s4 { position: relative; text-align: center; padding-top: 0 }
+    #tinytable_6n46enju83kwgk5g1pkc td.tt-s5, #tinytable_6n46enju83kwgk5g1pkc th.tt-s5 { position: relative; text-align: center; padding-bottom: 0 }
+    #tinytable_6n46enju83kwgk5g1pkc td.tinytable_css_6, #tinytable_6n46enju83kwgk5g1pkc th.tinytable_css_6 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
+    #tinytable_6n46enju83kwgk5g1pkc td.tinytable_css_7, #tinytable_6n46enju83kwgk5g1pkc th.tinytable_css_7 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
+    #tinytable_6n46enju83kwgk5g1pkc td.tt-s8, #tinytable_6n46enju83kwgk5g1pkc th.tt-s8 { position: relative; text-align: left }
+    #tinytable_6n46enju83kwgk5g1pkc td.tinytable_css_9, #tinytable_6n46enju83kwgk5g1pkc th.tinytable_css_9 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left; padding-top: 0 }
+    #tinytable_6n46enju83kwgk5g1pkc td.tt-s10, #tinytable_6n46enju83kwgk5g1pkc th.tt-s10 { position: relative; text-align: left; padding-top: 0 }
+    #tinytable_6n46enju83kwgk5g1pkc td.tt-s11, #tinytable_6n46enju83kwgk5g1pkc th.tt-s11 { position: relative; text-align: left; padding-bottom: 0 }
+    #tinytable_6n46enju83kwgk5g1pkc td.tinytable_css_12, #tinytable_6n46enju83kwgk5g1pkc th.tinytable_css_12 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
     
 
       
