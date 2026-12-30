@@ -243,39 +243,6 @@
       \end{talltblr}
       \end{table}
 
-# the reference category gets a row with a dash
-
-    Code
-      latex(table)
-    Output
-      \begin{table}
-      \centering
-      \begin{talltblr}[         %% tabularray outer open
-      entry=none,label=none,
-      note{}={* \emph{p} \textless{} .05; ** \emph{p} \textless{} .01; *** \emph{p} \textless{} .001 (two-tailed)},
-      ]                     %% tabularray outer close
-      {                     %% tabularray inner open
-      colspec={Q[]Q[]Q[]},
-      hline{2}={1-3}{solid, black, 0.05em},
-      hline{9}={1-3}{solid, black, 0.05em},
-      hline{1}={1-3}{solid, black, 0.08em},
-      hline{11}={1-3}{solid, black, 0.08em},
-      column{2-3}={}{halign=c},
-      column{1}={}{halign=l},
-      }                     %% tabularray inner close
-      & (1) & (2) \\
-      Four & --- & --- \\
-      Six & $-$6.921*** & $-$4.256** \\
-      & (1.558) & (1.386) \\
-      Eight & $-$11.564*** & $-$6.071*** \\
-      & (1.299) & (1.652) \\
-      Weight &  & $-$3.206*** \\
-      &  & (0.754) \\
-      \emph{N} & 32 & 32 \\
-      R² & 0.73 & 0.84 \\
-      \end{talltblr}
-      \end{table}
-
 # models without R² show N only
 
     Code
@@ -330,7 +297,12 @@
       reg_table(model)
     Condition
       Error in `reg_table()`:
-      ! `labels` is absent but must be supplied.
+      ! `labels` is missing: the names of the rows.
+      i Start with these, and change the names:
+      
+      labels <- c(
+        wt = "Wt"
+      )
     Code
       reg_table(model, "Weight")
     Condition
@@ -353,7 +325,7 @@
     Condition
       Error in `reg_table()`:
       ! `stars` must be significance levels with names, or `FALSE`.
-      i Write `stars = c("*" = .05, "**" = .01)`.
+      i Write `stars = c("*" = 0.05, "**" = 0.01)`.
     Code
       reg_table(model, c(wt = "Weight"), output = "table.tex")
     Condition
@@ -361,7 +333,7 @@
       ! `reg_table()` has no argument `output`.
       i Save the table with `save_tex()` or `tinytable::save_tt()`.
     Code
-      reg_table(model, c(wt = "Weight"), NULL, NULL, 3, FALSE, "HC2")
+      reg_table(model, c(wt = "Weight"), NULL, NULL, 3, FALSE, TRUE, "HC2")
     Condition
       Error in `reg_table()`:
       ! Arguments for `modelsummary::modelsummary()` need a name.

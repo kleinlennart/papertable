@@ -26,7 +26,11 @@ knitr::knit_hooks$set(document = \(x) {
     link_with("`[\\w.:]+\\(\\)`", downlit::autolink_url) |>
     link_with("\\{(?!papertable)[A-Za-z][\\w.]+\\}", \(package) {
       url <- downlit::href_package(package)
-      if (is.na(url)) paste0("https://cran.r-project.org/package=", package) else url
+      if (is.na(url)) {
+        paste0("https://cran.r-project.org/package=", package)
+      } else {
+        url
+      }
     })
   paste(lines, collapse = "\n")
 })
@@ -105,10 +109,12 @@ pak::pak("kleinlennart/papertable")
 - **No 0.000:** a coefficient that is too small for three decimals shows as < 0.001, and a message suggests a larger unit. A small *p*-value is < .001.
 - **Consistent numbers:** three decimals for coefficients (0.040, not 0.04), two for R², and a comma in large numbers (27,360).
 - **Only the rows you need:** coefficients you have named, *N*, and R². No AIC, BIC, F, or RMSE unless you ask.
+- **Categories with their reference:** one label, `region = "Region"`, makes a heading, a row for each region, and a dash for the one that all others are compared with. See [an example](https://kleinlennart.github.io/papertable/articles/categorical-variables.html).
 - **Readable fixed effects:** "Year fixed effects: Yes", not `FE: year` and an X.
 - **Special characters are safe:** a `%`, `&`, or `_` in a label or note doesn't break the LaTeX document.
 - **No guessing about the preamble:** `save_tex()` lists the LaTeX lines that the paper needs, at the top of the file.
-- **Typos don't go unnoticed:** a message names every label that is in none of the models.
+- **Labels to start with:** without `labels`, `reg_table()` suggests some to copy.
+- **Hints for you, not for your readers:** messages name labels that are in none of the models, a small reference category, or levels that look like codes, and show the code that fixes it. In Quarto, they appear in the terminal, never in the document.
 
 ## Put it in the paper
 
@@ -191,7 +197,7 @@ fe <- fixest::feols(mpg ~ wt + hp | cyl, data = mtcars)
 reg_table(fe, labels, rows = c("FE: cyl" = "Cylinder fixed effects"))
 ```
 
-Every argument of `modelsummary::modelsummary()` except `output` works here and replaces the default. For colors, lines, or groups of rows, go on with {tinytable}:
+Every argument of `modelsummary::modelsummary()` except `output` works here and replaces the default. For colors or lines, go on with {tinytable}:
 
 ```{r}
 #| eval: false

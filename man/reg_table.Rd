@@ -11,6 +11,7 @@ reg_table(
   rows = NULL,
   digits = 3,
   stars = c(`*` = 0.05, `**` = 0.01, `***` = 0.001),
+  include_reference = TRUE,
   ...
 )
 }
@@ -20,9 +21,11 @@ column titles. Without names, the columns are (1), (2), and so on. Any
 model that modelsummary can read works, such as those from \code{\link[=lm]{lm()}}, \code{\link[=glm]{glm()}},
 or \code{fixest::feols()}.}
 
-\item{labels}{The rows of the table, in order: \code{c(name_in_model = "Name in the table")}. Coefficients without a label are not shown. If a label is in
-none of the models, a message tells you, so you can use the same labels for
-all tables and still notice a typo.}
+\item{labels}{The rows of the table, in order: \code{c(name_in_model = "Name in the table")}. For a categorical variable, use the name of the variable.
+Coefficients without a label are not shown. If a label is in none of the
+models, a message tells you, so you can use the same labels for all tables
+and still notice a typo. Without \code{labels}, \code{reg_table()} stops and suggests
+some to copy.}
 
 \item{note}{One or more lines below the table, in Markdown: \verb{*Source:*}
 prints in italics.}
@@ -37,6 +40,9 @@ dollars.}
 
 \item{stars}{The stars and their significance levels. The line that explains
 them follows by itself. \code{FALSE} turns both off.}
+
+\item{include_reference}{Show a row for the reference category? With \code{FALSE},
+the heading names it instead: "Region (reference: North)".}
 
 \item{...}{More arguments for \code{\link[modelsummary:modelsummary]{modelsummary::modelsummary()}}, all except
 \code{output}.}
@@ -62,14 +68,36 @@ replaces the default of \code{reg_table()}. Some common changes:\tabular{ll}{
    clustered standard errors \tab \code{vcov = ~country} \cr
    confidence intervals \tab \code{statistic = "conf.int"} \cr
    odds ratios for a logit model \tab \code{exponentiate = TRUE} \cr
-   a row for the reference category \tab \code{include_reference = TRUE}, and a label for it \cr
 }
 
 
 Robust and clustered standard errors need the sandwich package.
 
 The result is a tinytable, so you can go on with functions such as
-\code{\link[tinytable:style_tt]{tinytable::style_tt()}} and \code{\link[tinytable:group_tt]{tinytable::group_tt()}}.
+\code{\link[tinytable:style_tt]{tinytable::style_tt()}}.
+}
+
+\section{Categorical variables}{
+For a variable such as region or education, one label is enough:
+\code{region = "Region"}. The table shows a heading with the levels below it. The
+reference category, which all others are compared with, gets a row of its own
+with a dash. A variable with two levels takes one row: "Gender: male (ref.
+female)".
+
+The levels show as they are in the data, and the first one is the reference.
+Change both before the model, for example with \code{fct_recode()} and
+\code{fct_relevel()} from the forcats package.
+
+Ordered factors, other contrasts, and interactions have no single reference.
+Their rows show with the names from the model, and a message tells you how to
+label them.
+}
+
+\section{Hints}{
+\code{reg_table()} tells you when something could confuse readers, such as a small
+reference category or levels that look like codes, and shows the code that
+fixes it. These hints never stop the table. While Quarto or R Markdown
+renders, they appear in the log, not in the document.
 }
 
 \section{More rows below the coefficients}{
@@ -94,6 +122,10 @@ reg_table(
   labels,
   note = c("*Source:* Motor Trend, 1974.", "*Note:* OLS.")
 )
+
+# A categorical variable needs one label
+flowers <- lm(Sepal.Length ~ Species + Petal.Width, data = iris)
+reg_table(flowers, c(Species = "Species", Petal.Width = "Petal width (cm)"))
 
 # Confidence intervals instead of standard errors and stars
 reg_table(models, labels, stars = FALSE, statistic = "conf.int")

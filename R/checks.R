@@ -35,7 +35,7 @@ check_stars <- function(stars, call = rlang::caller_env()) {
     cli::cli_abort(
       c(
         "{.arg stars} must be significance levels with names, or {.code FALSE}.",
-        i = "Write {.code stars = c(\"*\" = .05, \"**\" = .01)}."
+        i = "Write {.code stars = c(\"*\" = 0.05, \"**\" = 0.01)}."
       ),
       call = call
     )
@@ -64,7 +64,7 @@ check_dots <- function(dots, call = rlang::caller_env()) {
 }
 
 # modelsummary stops if a model has none of the labels, but doesn't say which
-check_labels_match <- function(models, labels, call) {
+check_labels_match <- function(models, coef_map, labels, call) {
   if (!rlang::is_bare_list(models)) {
     models <- list(models)
   }
@@ -74,7 +74,7 @@ check_labels_match <- function(models, labels, call) {
       unique(modelsummary::get_estimates(models[[i]])$term),
       error = \(cnd) NULL
     )
-    if (!is.null(names) && !any(names(labels) %in% names)) {
+    if (!is.null(names) && !any(names(coef_map) %in% names)) {
       cli::cli_abort(
         c(
           "None of the {.arg labels} is in model {.val {titles[[i]]}}.",
@@ -87,33 +87,8 @@ check_labels_match <- function(models, labels, call) {
   }
 }
 
-# Compares the finished rows, so that no model is read twice
-inform_unused <- function(labels, table) {
-  unused <- names(labels)[!labels %in% unlist(table@data)]
-  if (length(unused) > 0) {
-    cli::cli_inform(
-      c(i = "Not in any model: {.val {unused}}."),
-      class = "papertable_unused_labels"
-    )
-  }
-}
-
-inform_too_small <- function(labels, table) {
-  cells <- as.matrix(table@data)
-  small <- rowSums(array(grepl("^(<|\\\\>) ", cells), dim(cells))) > 0
-  labels <- intersect(labels, cells[small, ])
-  if (length(labels) > 0) {
-    cli::cli_inform(
-      c(
-        i = "Too small for the number of decimals: {.val {labels}}.",
-        " " = "Use a larger unit, such as 1,000 dollars instead of dollars."
-      ),
-      class = "papertable_too_small"
-    )
-  }
-}
-
 # format_tt(markdown = TRUE) needs litedown, but tinytable only suggests it
+# jarl-ignore unused_function: R CMD check looks for a use of the import
 ignore_unused_imports <- function() {
   litedown::mark
 }

@@ -19,12 +19,34 @@
 #' | clustered standard errors | `vcov = ~country` |
 #' | confidence intervals | `statistic = "conf.int"` |
 #' | odds ratios for a logit model | `exponentiate = TRUE` |
-#' | a row for the reference category | `include_reference = TRUE`, and a label for it |
 #'
 #' Robust and clustered standard errors need the sandwich package.
 #'
 #' The result is a tinytable, so you can go on with functions such as
-#' [tinytable::style_tt()] and [tinytable::group_tt()].
+#' [tinytable::style_tt()].
+#'
+#' # Categorical variables
+#'
+#' For a variable such as region or education, one label is enough:
+#' `region = "Region"`. The table shows a heading with the levels below it. The
+#' reference category, which all others are compared with, gets a row of its own
+#' with a dash. A variable with two levels takes one row: "Gender: male (ref.
+#' female)".
+#'
+#' The levels show as they are in the data, and the first one is the reference.
+#' Change both before the model, for example with `fct_recode()` and
+#' `fct_relevel()` from the forcats package.
+#'
+#' Ordered factors, other contrasts, and interactions have no single reference.
+#' Their rows show with the names from the model, and a message tells you how to
+#' label them.
+#'
+#' # Hints
+#'
+#' `reg_table()` tells you when something could confuse readers, such as a small
+#' reference category or levels that look like codes, and shows the code that
+#' fixes it. These hints never stop the table. While Quarto or R Markdown
+#' renders, they appear in the log, not in the document.
 #'
 #' # More rows below the coefficients
 #'
@@ -41,9 +63,11 @@
 #'   model that modelsummary can read works, such as those from [lm()], [glm()],
 #'   or `fixest::feols()`.
 #' @param labels The rows of the table, in order: `c(name_in_model = "Name in
-#'   the table")`. Coefficients without a label are not shown. If a label is in
-#'   none of the models, a message tells you, so you can use the same labels for
-#'   all tables and still notice a typo.
+#'   the table")`. For a categorical variable, use the name of the variable.
+#'   Coefficients without a label are not shown. If a label is in none of the
+#'   models, a message tells you, so you can use the same labels for all tables
+#'   and still notice a typo. Without `labels`, `reg_table()` stops and suggests
+#'   some to copy.
 #' @param note One or more lines below the table, in Markdown: `*Source:*`
 #'   prints in italics.
 #' @param rows More rows below the coefficients, written like `labels`:
@@ -54,6 +78,8 @@
 #'   dollars.
 #' @param stars The stars and their significance levels. The line that explains
 #'   them follows by itself. `FALSE` turns both off.
+#' @param include_reference Show a row for the reference category? With `FALSE`,
+#'   the heading names it instead: "Region (reference: North)".
 #' @param ... More arguments for [modelsummary::modelsummary()], all except
 #'   `output`.
 #'
@@ -73,6 +99,10 @@
 #'   note = c("*Source:* Motor Trend, 1974.", "*Note:* OLS.")
 #' )
 #'
+#' # A categorical variable needs one label
+#' flowers <- lm(Sepal.Length ~ Species + Petal.Width, data = iris)
+#' reg_table(flowers, c(Species = "Species", Petal.Width = "Petal width (cm)"))
+#'
 #' # Confidence intervals instead of standard errors and stars
 #' reg_table(models, labels, stars = FALSE, statistic = "conf.int")
 #'
@@ -90,17 +120,26 @@ reg_table <- function(
   note = NULL,
   rows = NULL,
   digits = 3,
-  stars = c("*" = .05, "**" = .01, "***" = .001),
+  stars = c("*" = 0.05, "**" = 0.01, "***" = 0.001),
+  include_reference = TRUE,
   ...
 ) {
   rlang::check_required(models)
   call <- rlang::current_env()
+  if (missing(labels)) {
+    stop_with_labels(models, call)
+  }
   check_names(labels, 'labels = c(name_in_model = "Name in the table")')
   if (!is.null(rows)) {
     check_names(rows, 'rows = c("FE: country" = "Country fixed effects")')
   }
   check_digits(digits)
   check_stars(stars)
+  if (!rlang::is_bool(include_reference)) {
+    cli::cli_abort(
+      "{.arg include_reference} must be {.code TRUE} or {.code FALSE}."
+    )
+  }
   dots <- list(...)
   check_dots(dots)
 
@@ -127,10 +166,31 @@ reg_table <- function(
   # print that as text
   old <- options(modelsummary_format_numeric_latex = "plain")
   on.exit(options(old))
+  categories <- if (!"coef_map" %in% names(dots)) {
+    find_categories(models, labels)
+  }
+  new <- list(single = labels)
   table <- tryCatch(
-    do.call(modelsummary::modelsummary, args),
+    {
+      if (!is.null(categories)) {
+        results <- extract_results(args)
+        added <- add_categories(
+          results,
+          models,
+          categories,
+          labels,
+          include_reference
+        )
+        new <- added$rows
+        args$models <- added$results
+        args$coef_map <- new$coef_map
+        args$include_reference <- TRUE # turns the added rows into a dash
+        args[c("vcov", "gof_function")] <- NULL # already in the results
+      }
+      do.call(modelsummary::modelsummary, args)
+    },
     error = function(cnd) {
-      check_labels_match(models, args$coef_map, call)
+      check_labels_match(args$models, args$coef_map, labels, call)
       cli::cli_abort(
         "{.fn modelsummary::modelsummary} could not make the table.",
         parent = cnd,
@@ -139,13 +199,27 @@ reg_table <- function(
     }
   )
 
-  inform_unused(c(labels, rows), table)
-  inform_too_small(labels, table)
+  hint_label_style(labels)
+  hint_unused(c(new$single, rows), table)
+  hint_too_small(c(labels, names(new$text)), table)
+  table <- name_fixed_effects(table, rows)
+  if (!is.null(categories)) {
+    table <- show_categories(table, new)
+  }
   table |>
-    name_fixed_effects(rows) |>
-    mark_reference() |>
     tinytable::format_tt(markdown = TRUE) |> # also escapes %, _, < and so on
     tinytable::style_tt(finalize = latex_minus)
+}
+
+# Reads each model once: the numbers, standard errors, and measures of fit
+extract_results <- function(args) {
+  args$output <- "modelsummary_list"
+  results <- do.call(modelsummary::modelsummary, args)
+  if (inherits(results, "modelsummary_list")) {
+    results <- list(results)
+    names(results) <- if (rlang::is_bare_list(args$models)) names(args$models)
+  }
+  results
 }
 
 format_number <- function(digits) {
@@ -220,16 +294,6 @@ name_fixed_effects <- function(table, rows) {
     i = i,
     j = seq_len(ncol(table))[-1],
     replace = list("Yes" = "X") # new = old
-  )
-}
-
-# With include_reference = TRUE, modelsummary writes a hyphen, which Markdown
-# reads as a list. The APSA manual (p. 59) has an em dash for empty cells
-mark_reference <- function(table) {
-  tinytable::format_tt(
-    table,
-    j = seq_len(ncol(table))[-1],
-    replace = list("\u2014" = "-") # new = old
   )
 }
 

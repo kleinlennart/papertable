@@ -12,6 +12,7 @@ This example goes from a survey to two finished tables. Render it as a web page 
 The data are from the US General Social Survey (GSS). They come with the package {carData}, so you can run everything here yourself.
 
 ```{r}
+#| label: data
 #| message: false
 library(papertable)
 library(tidyverse)
@@ -25,6 +26,7 @@ gss <- carData::GSSvocab |>
 `r format(nrow(gss), big.mark = ",")` of `r format(nrow(carData::GSSvocab), big.mark = ",")` people remain. `report_sample()` from {report} describes them:
 
 ```{r}
+#| label: sample
 gss |>
   select(
     "Right answers" = vocab,
@@ -43,6 +45,7 @@ Do people with more education know more words? The GSS asks for the meaning of t
 The first model has only education. The second compares people within the same survey year. The third adds age, gender, and place of birth.
 
 ```{r}
+#| label: models
 models <- list(
   "(1)" = lm(vocab ~ educ, data = gss),
   "(2)" = fixest::feols(vocab ~ educ | year, data = gss),
@@ -56,18 +59,21 @@ models <- list(
 To name the rows, you need the names in the model:
 
 ```{r}
+#| label: coefficient-names
 names(coef(models[["(3)"]]))
 ```
 
 `model_parameters()` from {parameters} shows them together with the results:
 
 ```{r}
+#| label: coefficients
 parameters::model_parameters(models[["(3)"]], pretty_names = FALSE)
 ```
 
 Now the table:
 
 ```{r}
+#| label: vocabulary
 labels <- c(
   educ = "Education (years)",
   age = "Age (decades)",
@@ -94,6 +100,7 @@ vocabulary
 ```
 
 ```{r}
+#| label: check-education
 #| include: false
 educ <- map_dbl(models, \(model) coef(model)[["educ"]])
 stopifnot("The text no longer fits" = all(educ > 0) && diff(range(educ)) < 0.05)
@@ -104,6 +111,7 @@ Each additional year of education goes with `r sprintf("%.3f", educ[[1]])` more 
 For a LaTeX paper, save the same table:
 
 ```{r}
+#| label: save-table
 save_tex(vocabulary, "tables/vocabulary.tex")
 ```
 
@@ -145,6 +153,7 @@ reg_table(
 ```
 
 ```{r}
+#| label: check-odds
 #| include: false
 odds <- exp(coef(logit))[["Europe"]]
 stopifnot("The text no longer fits" = odds > 1)

@@ -18,4 +18,12 @@ reg_table(
 )
 ```
 
+```{r}
+#| label: tbl-region
+#| tbl-cap: "Region"
+#| echo: false
+data <- transform(mtcars, region = factor(cyl, labels = c("N", "E", "S")))
+reg_table(lm(mpg ~ region, data), c(region = "Region"))
+```
+
 See @tbl-cars.

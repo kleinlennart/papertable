@@ -91,14 +91,22 @@ packages too, but here it is the default:
   0.04), two for R², and a comma in large numbers (27,360).
 - **Only the rows you need:** coefficients you have named, *N*, and R².
   No AIC, BIC, F, or RMSE unless you ask.
+- **Categories with their reference:** one label, `region = "Region"`,
+  makes a heading, a row for each region, and a dash for the one that
+  all others are compared with. See [an
+  example](https://kleinlennart.github.io/papertable/articles/categorical-variables.html).
 - **Readable fixed effects:** “Year fixed effects: Yes”, not `FE: year`
   and an X.
 - **Special characters are safe:** a `%`, `&`, or `_` in a label or note
   doesn’t break the LaTeX document.
 - **No guessing about the preamble:** `save_tex()` lists the LaTeX lines
   that the paper needs, at the top of the file.
-- **Typos don’t go unnoticed:** a message names every label that is in
-  none of the models.
+- **Labels to start with:** without `labels`, `reg_table()` suggests
+  some to copy.
+- **Hints for you, not for your readers:** messages name labels that are
+  in none of the models, a small reference category, or levels that look
+  like codes, and show the code that fixes it. In Quarto, they appear in
+  the terminal, never in the document.
 
 ## Put it in the paper
 
@@ -204,8 +212,8 @@ reg_table(fe, labels, rows = c("FE: cyl" = "Cylinder fixed effects"))
 
 Every argument of
 [`modelsummary::modelsummary()`](https://modelsummary.com/man/modelsummary.html)
-except `output` works here and replaces the default. For colors, lines,
-or groups of rows, go on with
+except `output` works here and replaces the default. For colors or
+lines, go on with
 [{tinytable}](https://vincentarelbundock.github.io/tinytable/):
 
 ``` r

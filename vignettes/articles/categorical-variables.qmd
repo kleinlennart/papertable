@@ -10,7 +10,7 @@ format:
 
 A region has no number, so a regression model can't use it directly. R compares the regions instead: one of them is the reference category, and every other region gets a coefficient for its difference from it. A reader can only understand these numbers if the table names the reference.
 
-This example shows how to choose the reference and how to put it in the table.
+`reg_table()` does that by itself. This example shows how to prepare the data for it.
 
 ## Who supported Pinochet?
 
@@ -19,11 +19,16 @@ In October 1988, Chile voted on eight more years under Augusto Pinochet. A surve
 The data come with {carData}, so you can run everything here yourself.
 
 ```{r}
+#| label: data
 #| message: false
 library(papertable)
 library(tidyverse)
 
-carData::Chile |>
+chile <- carData::Chile |>
+  # Keep people who answered all the questions used here
+  drop_na(statusquo, region, education, age, sex)
+
+chile |>
   count(region)
 ```
 
@@ -31,24 +36,29 @@ The regions are short codes in alphabetical order. R takes the first level as th
 
 ## Choose the reference
 
-Pick a category that readers know, that has many people in it, and that fits your question. Here it is Santiago, because the question is about the capital. For education, it is primary school, the lowest level.
+Pick the reference before you make the model. A good one is:
 
-`fct_recode()` gives the levels readable names, and `fct_relevel()` puts them in order. The first one is the reference.
+- **the group your question is about.** To ask how the rest of the country differs from the capital, the capital is the reference.
+- **a clear group.** "Other" or "don't know" mixes different people, and nobody knows what a difference from it means.
+- **not too small.** Every coefficient is a comparison with it, so a small reference makes all of them uncertain.
+
+The last two are advice from Hardy's *Regression with Dummy Variables* ([1993](https://doi.org/10.4135/9781412985628)). Another reference changes the coefficients, but not the model: its predictions and its fit stay the same.
+
+`fct_recode()` gives the levels names that readers understand, and `fct_relevel()` puts them in order. The first one is the reference.
 
 ```{r}
-chile <- carData::Chile |>
-  # Keep people who answered all the questions used here
-  drop_na(statusquo, region, education, age, sex) |>
+#| label: prepare-models
+chile <- chile |>
   mutate(
     region = region |>
       fct_recode(
         Santiago = "SA",
-        Metropolitan = "M",
+        "Metropolitan area" = "M",
         North = "N",
         Central = "C",
         South = "S"
       ) |>
-      fct_relevel("Santiago", "Metropolitan", "North", "Central", "South"),
+      fct_relevel("Santiago", "Metropolitan area", "North", "Central", "South"),
     education = education |>
       fct_recode(
         Primary = "P",
@@ -56,6 +66,7 @@ chile <- carData::Chile |>
         Postsecondary = "PS"
       ) |>
       fct_relevel("Primary", "Secondary", "Postsecondary"),
+    sex = fct_recode(sex, woman = "F", man = "M"),
     age = age / 10
   )
 
@@ -66,53 +77,26 @@ models <- list(
 )
 ```
 
-## Name the levels
+## Name the rows
 
-In the model, each level has its own name: the variable, followed by the level.
+Without labels, `reg_table()` stops and suggests some:
 
 ```{r}
-names(coef(models[["(2)"]]))
+#| label: suggested-labels
+#| error: true
+reg_table(models)
 ```
 
-`model_parameters()` from {parameters} shows the names together with the results:
+Copy them, and change the names. A variable needs only one label, however many levels it has.
 
 ```{r}
-parameters::model_parameters(models[["(2)"]], pretty_names = FALSE)
-```
-
-Santiago and primary school are missing, because they have no coefficient. They still get a label:
-
-```{r}
+#| label: labels
 labels <- c(
-  regionSantiago = "Santiago (reference)",
-  regionMetropolitan = "Metropolitan area",
-  regionNorth = "North",
-  regionCentral = "Central",
-  regionSouth = "South",
-  educationPrimary = "Primary (reference)",
-  educationSecondary = "Secondary",
-  educationPostsecondary = "Postsecondary",
+  region = "Region",
+  education = "Education",
   age = "Age (decades)",
-  sexM = "Man"
+  sex = "Gender"
 )
-```
-
-## Make the table
-
-Two arguments go through `reg_table()` to {modelsummary}:
-
-- `include_reference = TRUE` gives each reference category a row, with a dash in place of the number.
-- `add_rows` adds the headings "Region" and "Education". They are rows without numbers, and `position` says where they go.
-
-To find the positions, count the rows of the finished table. A heading and a reference take one row each. Every other coefficient takes two: the number and its standard error. So region fills rows 1 to 10, and the heading for education is row 11.
-
-```{r}
-headings <- tribble(
-  ~term,       ~"(1)", ~"(2)", ~"(3)",
-  "Region",    "",     "",     "",
-  "Education", "",     "",     ""
-)
-attr(headings, "position") <- c(1, 11)
 
 note <- c(
   "*Source:* FLACSO/Chile, April and May 1988.",
@@ -120,59 +104,82 @@ note <- c(
 )
 ```
 
-At the end, `style_tt()` from {tinytable} indents the levels below their headings.
-
 ```{r}
 #| label: tbl-status-quo
 #| tbl-cap: "Region, Education, and Support for the Status Quo"
+reg_table(models, labels, note = note, vcov = "HC2")
+```
+
+```{r}
+#| label: check-regions
+#| include: false
+coefs <- map(models, coef)
+regions <- map(coefs, \(x) x[str_starts(names(x), "region")])
+p_regions <- parameters::model_parameters(models[["(3)"]], vcov = "HC2") |>
+  filter(str_starts(Parameter, "region")) |>
+  pull(p)
+stopifnot(
+  "The text no longer fits" = all(unlist(regions) > 0) && all(p_regions < 0.05)
+)
+```
+
+Every number for a region is the difference from Santiago. In all three models, support for the status quo was higher everywhere outside the city. In the south, it was `r sprintf("%.2f", coefs[["(1)"]][["regionSouth"]])` points higher in model 1 and `r sprintf("%.2f", coefs[["(3)"]][["regionSouth"]])` points higher among people of the same education, age, and gender (@tbl-status-quo, model 3). The scale has a standard deviation of about `r round(sd(chile$statusquo))`.
+
+The stars belong to the same comparison. They say whether a region differs from Santiago, not whether the north differs from the south.
+
+A variable with two levels, such as gender, takes one row, which names both.
+
+## A shorter table
+
+With many variables, the rows for the reference take up space. With `include_reference = FALSE`, the heading names it instead:
+
+```{r}
+#| label: tbl-status-quo-short
+#| tbl-cap: "The Same Models, With the Reference in the Heading"
 reg_table(
   models,
   labels,
   note = note,
   vcov = "HC2",
-  include_reference = TRUE,
-  add_rows = headings
-) |>
-  tinytable::style_tt(i = c(2:10, 12:16), j = 1, indent = 1)
-```
-
-```{r}
-#| include: false
-b <- map(models, coef)
-regions <- map(b, \(x) x[str_starts(names(x), "region")])
-p <- parameters::model_parameters(models[["(3)"]], vcov = "HC2")
-p_region <- p$p[str_starts(p$Parameter, "region")]
-stopifnot(
-  "The text no longer fits" = all(unlist(regions) > 0) && all(p_region < .05)
+  include_reference = FALSE
 )
 ```
 
-Every number for a region is the difference from Santiago. In all three models, support for the status quo was higher everywhere outside the city. In the south, it was `r sprintf("%.2f", b[["(1)"]][["regionSouth"]])` points higher in model 1 and `r sprintf("%.2f", b[["(3)"]][["regionSouth"]])` points higher among people of the same education, age, and gender (@tbl-status-quo, model 3). The scale has a standard deviation of about `r round(sd(chile$statusquo))`.
+The Style Manual of the American Political Science Association (APSA) has no rule for reference categories. It asks for a table that makes sense without the text, and it allows a dash in an empty cell.
 
-The stars belong to the same comparison. They say whether a region differs from Santiago, not whether the north differs from the south.
+## Hints while you work
 
-## A shorter table
-
-With many variables, the rows for the reference take up space. You can name the reference in the heading instead. Leave out `include_reference` and the labels of the two reference categories:
+`reg_table()` tells you when something could confuse readers. With the codes from the original data, it says:
 
 ```{r}
-#| label: tbl-status-quo-short
-#| tbl-cap: "The Same Models, With the Reference in the Heading"
-headings <- tribble(
-  ~term,                            ~"(1)", ~"(2)", ~"(3)",
-  "Region (reference: Santiago)",   "",     "",     "",
-  "Education (reference: primary)", "",     "",     ""
+#| label: hint-codes
+#| echo: false
+#| comment: ""
+original <- lm(statusquo ~ region, data = carData::Chile)
+withr::with_options(
+  list(knitr.in.progress = NULL, cli.num_colors = 1),
+  withCallingHandlers(
+    invisible(reg_table(original, labels["region"])),
+    message = function(hint) {
+      cat(conditionMessage(hint))
+      invokeRestart("muffleMessage")
+    }
+  )
 )
-attr(headings, "position") <- c(1, 10)
-
-reg_table(
-  models,
-  labels[!str_detect(labels, "reference")],
-  note = note,
-  vcov = "HC2",
-  add_rows = headings
-) |>
-  tinytable::style_tt(i = c(2:9, 11:14), j = 1, indent = 1)
 ```
 
-Both forms appear in published articles. The Style Manual of the American Political Science Association (APSA) has no rule for reference categories. It asks for a table that makes sense without the text, and it allows a dash in an empty cell.
+The table is made anyway. When you render a Quarto document, the hints appear in the terminal, never in the document.
+
+## Without a reference
+
+Some variables have no single reference: ordered factors, variables with other contrasts, and interactions such as `region * sex`. Their rows appear with the names from the model, and a hint shows how to label them one by one:
+
+```{r}
+#| label: interaction-labels
+#| eval: false
+labels <- c(
+  region = "Region",
+  sex = "Gender",
+  "regionNorth:sexman" = "North × man"
+)
+```

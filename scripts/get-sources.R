@@ -9,7 +9,8 @@ packages <- c(
   "litedown",
   "parameters",
   "performance",
-  "insight"
+  "insight",
+  "cli"
 )
 versions <- vapply(packages, \(p) packageDescription(p)$Version, "")
 dirs <- file.path(".sources", packages)

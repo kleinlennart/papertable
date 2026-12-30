@@ -16,6 +16,7 @@ Depends:
     R (>= 4.1.0)
 Imports: 
     cli,
+    insight,
     litedown,
     modelsummary (>= 2.6.0),
     rlang,

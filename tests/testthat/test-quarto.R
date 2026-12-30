@@ -22,6 +22,13 @@ test_that("Quarto makes a web page and PDFs with both LaTeX engines", {
   expect_match(html, "\u22125.344***", fixed = TRUE)
   expect_match(html, "Table&nbsp;1", fixed = TRUE)
 
+  # Hints are for whoever renders, not for whoever reads
+  expect_match(html, "N (reference)", fixed = TRUE)
+  expect_no_match(html, "look like codes")
+  log <- readLines(file.path(folders[1], "log.txt"), warn = FALSE)
+  expect_match(log, "look like codes", all = FALSE)
+  expect_match(log, "In chunk \"tbl-region\":", fixed = TRUE, all = FALSE)
+
   for (folder in folders[-1]) {
     text <- pdf_text(file.path(folder, "paper.pdf"))
     expect_match(text, "lbs) \u22125.344***", fixed = TRUE)

@@ -15,10 +15,13 @@ Keep it small. Before adding an argument, check whether modelsummary or tinytabl
   - Stars for .05, .01, and .001, separated by semicolons. Instead of stars, p-values in a column of their own (p. 60).
   - Probability levels without the zero before the point (.05, p. 60), other numbers below one with it (0.25, p. 29).
   - Italic *N* for the total. Row names in sentence case, empty cells stay blank (pp. 59-60).
+  - No rule for reference categories. A dash is one of the signs allowed in an empty cell (p. 59), and the row for the reference is a choice of this package.
   - No rule for coefficients that round to zero. `< 0.001` is a choice of this package.
 - For LaTeX packages (tabularray, siunitx, caption), use the `latex-manuals` skill if it is available.
+- Something that could confuse readers is a `hint()`, not an error: the table is made anyway. Hints show the code that fixes the problem, and appear in the log while a document renders.
 - Snapshots don't show whether LaTeX compiles. After a change to the output, compile a small paper with LuaLaTeX and pdfLaTeX, render a small Quarto file to HTML and PDF, and look at the pages.
 - Examples and tests use data that comes with R.
+- Every chunk in an article has a short label in lowercase with hyphens, such as `suggested-labels`. Only tables and figures start with `tbl-` or `fig-`.
 - Commits and pull request titles follow [Conventional Commits](https://www.conventionalcommits.org).
 
 ## Package development
