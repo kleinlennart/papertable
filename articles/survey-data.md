@@ -9,13 +9,39 @@ package {carData}, so you can run everything here yourself.
 ``` r
 
 library(papertable)
+library(tidyverse)
 
-# Keep only people who answered every question
-gss <- na.omit(carData::GSSvocab)
-gss$age <- gss$age / 10
+gss <- carData::GSSvocab |>
+  # Keep people who answered all the questions used here
+  drop_na(vocab, educ, year, age, gender, nativeBorn) |>
+  mutate(age = age / 10)
 ```
 
-27,360 of 28,867 people remain.
+27,360 of 28,867 people remain. `report_sample()` from {report}
+describes them:
+
+``` r
+
+gss |>
+  select(
+    "Right answers" = vocab,
+    "Years of education" = educ,
+    "Age in decades" = age,
+    Gender = gender,
+    "Born in the US" = nativeBorn
+  ) |>
+  report::report_sample()
+```
+
+    # Descriptive Statistics
+
+    Variable                     |      Summary
+    -------------------------------------------
+    Mean Right answers (SD)      |  6.00 (2.10)
+    Mean Years of education (SD) | 13.16 (3.01)
+    Mean Age in decades (SD)     |  4.57 (1.74)
+    Gender [male], %             |         43.3
+    Born in the US [yes], %      |         91.4
 
 ## Three linear models
 
@@ -37,8 +63,7 @@ models <- list(
 )
 ```
 
-To name the rows, you need the names in the model. This is how to look
-them up:
+To name the rows, you need the names in the model:
 
 ``` r
 
@@ -46,6 +71,27 @@ names(coef(models[["(3)"]]))
 ```
 
     [1] "educ"          "age"           "gendermale"    "nativeBornyes"
+
+`model_parameters()` from {parameters} shows them together with the
+results:
+
+``` r
+
+parameters::model_parameters(models[["(3)"]], pretty_names = FALSE)
+```
+
+    # Fixed Effects
+
+    Parameter     | Coefficient |       SE |         95% CI | t(27336) |      p
+    ---------------------------------------------------------------------------
+    educ          |        0.35 | 3.74e-03 | [ 0.34,  0.36] |    93.96 | < .001
+    age           |        0.15 | 6.41e-03 | [ 0.13,  0.16] |    22.99 | < .001
+    gendermale    |       -0.14 |     0.02 | [-0.18, -0.09] |    -6.19 | < .001
+    nativeBornyes |        0.78 |     0.04 | [ 0.70,  0.86] |    19.85 | < .001
+
+
+    Uncertainty intervals (equal-tailed) and p-values (two-tailed) computed
+      using a Wald t-distribution approximation.
 
 Now the table:
 
@@ -122,8 +168,8 @@ stars. A logit model has no R², so `rows` adds the log likelihood.
 
 ``` r
 
-beps <- carData::BEPS
-beps$conservative <- beps$vote == "Conservative"
+beps <- carData::BEPS |>
+  mutate(conservative = vote == "Conservative")
 
 logit <- glm(
   conservative ~ Europe + economic.cond.national + age,
