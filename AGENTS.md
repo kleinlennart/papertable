@@ -22,6 +22,7 @@ Keep it small. Before adding an argument, check whether modelsummary or tinytabl
 - Research behind the package is in `research/`, with sources. Write new findings there, not into `docs/`: that is the built website, and git ignores it.
 - Snapshots don't show whether LaTeX compiles. After a change to the output, compile a small paper with LuaLaTeX and pdfLaTeX, render a small Quarto file to HTML and PDF, and look at the pages.
 - Examples and tests use data that comes with R.
+- After generating code, also run `jarl check .`, the linter, and fix what it finds. It reads Quarto files too. If a finding is wrong, add `# jarl-ignore <rule>: <reason>` above the line.
 - Every chunk in an article has a short label in lowercase with hyphens, such as `suggested-labels`. Only tables and figures start with `tbl-` or `fig-`.
 - Commits and pull request titles follow [Conventional Commits](https://www.conventionalcommits.org).
 

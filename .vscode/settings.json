@@ -2,5 +2,11 @@
     "[r]": {
         "editor.formatOnSave": true,
         "editor.defaultFormatter": "Posit.air-vscode"
-    }
+    },
+    "[quarto]": {
+        "editor.formatOnSave": true,
+        "editor.defaultFormatter": "Posit.air-vscode"
+    },
+    // The Air in the extension can't read Quarto files before version 0.14
+    "air.executableStrategy": "environment"
 }

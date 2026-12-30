@@ -8,6 +8,7 @@ workflows:
         - 'r-lib/actions@v2.14.1'
     '.github/workflows/format-check.yaml':
         - 'actions/checkout@v7.0.1'
+        - 'etiennebacher/setup-jarl@v0.1.1'
         - 'posit-dev/setup-air@v1.0.3'
     '.github/workflows/latex.yaml':
         - 'actions/checkout@v7.0.1'
@@ -34,6 +35,11 @@ dependencies:
         commit: 'sha1-043fb46d1a93c77aae656e7c1c64a875d1fc6a0a'
         owner_id: 44036562
         repo_id: 192625955
+    'etiennebacher/setup-jarl@v0.1.1':
+        ref: 'v0.1.1'
+        commit: 'sha1-eabf7e572f2991d165059007531b9bbe2987e39c'
+        owner_id: 52219252
+        repo_id: 1090135868
     'jamesives/github-pages-deploy-action@v4.8.0':
         ref: 'v4.8.0'
         commit: 'sha1-d92aa235d04922e8f08b40ce78cc5442fcfbfa2f'

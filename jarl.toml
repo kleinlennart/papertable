@@ -1,0 +1,4 @@
+# Lints the R code, also in Quarto files: jarl check .
+# All default rules, and the ones for tests
+[lint]
+extend-select = ["TESTTHAT"]

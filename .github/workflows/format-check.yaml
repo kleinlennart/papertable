@@ -1,13 +1,17 @@
-# Is the code formatted with Air? From https://github.com/posit-dev/setup-air
+# Is the code formatted with Air, and does Jarl find problems in it?
+# From https://github.com/posit-dev/setup-air and https://github.com/etiennebacher/setup-jarl
+# Air reads Quarto files from version 0.14 on, and this job installs the latest release
 # Actions are locked to commits in actions.lock: run `gh actions-lock` after changing a `uses:`.
-name: Format
+name: Format and lint
 
 on:
   push:
     branches: [main]
     paths: &code
       - "**.R"
+      - "**.qmd"
       - "air.toml"
+      - "jarl.toml"
       - ".github/workflows/format-check.yaml"
   pull_request:
     paths: *code
@@ -23,3 +27,12 @@ jobs:
       - uses: actions/checkout@v7.0.1
       - uses: posit-dev/setup-air@v1.0.3
       - run: air format . --check
+
+  jarl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: etiennebacher/setup-jarl@v0.1.1
+        with:
+          version: 0.7.1 # new versions add rules
