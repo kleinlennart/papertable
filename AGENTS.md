@@ -18,6 +18,7 @@ Keep it small. Before adding an argument, check whether modelsummary or tinytabl
   - Italic *N* for the total. Row names in sentence case, empty cells stay blank (pp. 59-60).
   - No rule for reference categories. A dash is one of the signs allowed in an empty cell (p. 59), and the row for the reference is a choice of this package.
   - No rule for coefficients that round to zero. `< 0.001` is a choice of this package.
+- Texts present the package for the social sciences and other fields. APSA is where the defaults come from, not the headline: name it only where it explains a default. They name regression and descriptive tables, never only one of them.
 - For LaTeX packages (tabularray, siunitx, caption), use the `latex-manuals` skill if it is available.
 - The package is a nudge: it helps people and agents toward good practice while they work, and never blocks them. It stays a tool for any clean table. Measure every new feature against this.
 - Something that could confuse readers is a `hint()`, not an error: the table is made anyway. Hints show the code that fixes the problem, and appear in the log while a document renders.

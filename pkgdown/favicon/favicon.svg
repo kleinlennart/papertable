@@ -1,16 +1,13 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="124.441pt" height="144pt" viewBox="0 0 124.441 144">
-<defs>
-<clipPath id="clip-0">
-<path clip-rule="nonzero" d="M 0 0.320312 L 123.882812 0.320312 L 123.882812 143.675781 L 0 143.675781 Z M 0 0.320312 "/>
-</clipPath>
-</defs>
-<g clip-path="url(#clip-0)">
-<path fill-rule="nonzero" fill="rgb(10.586548%, 16.471863%, 25.489807%)" fill-opacity="1" d="M 61.941406 0.324219 L 123.882812 36.160156 L 123.882812 107.839844 L 61.941406 143.679688 L 0 107.839844 L 0 36.160156 Z M 61.941406 0.324219 "/>
-</g>
-<path fill-rule="nonzero" fill="rgb(98.429871%, 96.470642%, 91.764832%)" fill-opacity="1" d="M 61.941406 10.359375 L 115.210938 41.179688 L 115.210938 102.820312 L 61.941406 133.644531 L 8.671875 102.820312 L 8.671875 41.179688 Z M 61.941406 10.359375 "/>
-<path fill="none" stroke-width="9.07085" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(10.586548%, 16.471863%, 25.489807%)" stroke-opacity="1" stroke-miterlimit="10" d="M 25.371273 -36.52447 L 99.071956 -36.52447 " transform="matrix(0.995528, 0, 0, -0.995528, 0.000000000000003386, 10.240429)"/>
-<path fill="none" stroke-width="9.07085" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(10.586548%, 16.471863%, 25.489807%)" stroke-opacity="1" stroke-miterlimit="10" d="M 25.371273 -87.54953 L 99.071956 -87.54953 " transform="matrix(0.995528, 0, 0, -0.995528, 0.000000000000003386, 10.240429)"/>
-<path fill="none" stroke-width="11.33858" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(70.588684%, 73.722839%, 78.039551%)" stroke-opacity="1" stroke-miterlimit="10" d="M 25.371273 -62.037 L 59.386671 -62.037 " transform="matrix(0.995528, 0, 0, -0.995528, 0.000000000000003386, 10.240429)"/>
-<path fill="none" stroke-width="11.33858" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(81.959534%, 28.625488%, 35.68573%)" stroke-opacity="1" stroke-miterlimit="10" d="M 73.559427 -62.037 L 99.071956 -62.037 " transform="matrix(0.995528, 0, 0, -0.995528, 0.000000000000003386, 10.240429)"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-21.95 -25.4 43.9 50.8" width="439" height="508">
+  <title>papertable</title>
+  <g stroke-linejoin="round">
+    <polygon points="0,-25.4 21.95,-12.7 21.95,12.7 0,25.4 -21.95,12.7 -21.95,-12.7" transform="scale(.886)" fill="#11254b" stroke="#11254b" stroke-width="5.64"/>
+    <polygon points="0,-25.4 21.95,-12.7 21.95,12.7 0,25.4 -21.95,12.7 -21.95,-12.7" transform="scale(.833)" fill="#fff" stroke="#fff" stroke-width="5.5"/>
+  </g>
+  <!-- The lines at the top and the bottom of a table -->
+  <path fill="#11254b" d="M-12.5-13.6h25v2.1h-25zM-12.5 11.5h25v2.1h-25z"/>
+  <!-- The letter p, Geist Bold -->
+  <path fill="#11254b" d="M-10.04 8.73V-8.42H-6.43L-6.35 -5.58L-6.67 -5.72Q-6.17 -7.18 -5.04 -7.95Q-3.92 -8.72 -2.41 -8.72Q-0.54 -8.72 0.72 -7.79Q1.97 -6.86 2.61 -5.28Q3.24 -3.69 3.24 -1.72Q3.24 0.24 2.6 1.83Q1.96 3.42 0.7 4.35Q-0.57 5.28 -2.44 5.28Q-3.42 5.28 -4.27 4.92Q-5.12 4.57 -5.73 3.91Q-6.34 3.26 -6.61 2.36L-6.3 2.16V8.73ZM-3.46 2.4Q-2.14 2.4 -1.38 1.3Q-0.62 0.2 -0.62 -1.72Q-0.62 -3.64 -1.38 -4.74Q-2.14 -5.84 -3.46 -5.84Q-4.34 -5.84 -4.98 -5.38Q-5.61 -4.92 -5.95 -4Q-6.3 -3.08 -6.3 -1.72Q-6.3 -0.36 -5.96 0.56Q-5.62 1.48 -4.98 1.94Q-4.34 2.4 -3.46 2.4Z"/>
+  <!-- The star -->
+  <path transform="translate(7.7 -5.3)" stroke="#fc4447" stroke-width="1.72" d="M-0.00 -3.30L0.00 3.30M-2.86 -1.65L2.86 1.65M-2.86 1.65L2.86 -1.65"/>
 </svg>

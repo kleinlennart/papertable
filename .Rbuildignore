@@ -18,3 +18,5 @@
 ^pkgdown$
 ^research$
 ^[.]?jarl[.]toml$
+^.*\.Rproj$
+^\.Rproj\.user$

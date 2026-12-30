@@ -1,5 +1,6 @@
 ---
-title: "An example with survey data"
+title: "Regression tables in R: an example with survey data"
+description: "From a survey to finished regression tables in R: linear models, fixed effects, clustered standard errors, and logit models, for LaTeX and Quarto."
 format:
   html:
     toc: true

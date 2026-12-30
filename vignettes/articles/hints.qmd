@@ -33,8 +33,8 @@ pre.hint {
   padding: 0.8rem 1rem;
   border: 0;
   border-radius: 6px;
-  background: #1b2a41;
-  color: #fbf6ea;
+  background: #11254b;
+  color: #fff;
 }
 pre.hint code {
   padding: 0;
@@ -149,7 +149,7 @@ The coefficient rounds to 0.000, so the table shows < 0.001. That says little ab
 
 ## Categories
 
-[Regions, education, and other categories](categorical-variables.qmd) explains them in detail.
+[Categorical variables in regression tables](categorical-variables.qmd) explains them in detail.
 
 ### `r heading("Levels that look like codes", "level-codes")`
 

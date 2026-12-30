@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Link preview, drawn by social-preview.R</title>
+<style>
+  @font-face { font-family: Geist; font-weight: 100 900; src: url(Geist.ttf); }
+  @font-face { font-family: Geist Mono; font-weight: 100 900; src: url(GeistMono.ttf); }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    position: relative; width: 1280px; height: 640px; overflow: hidden;
+    background: #11254b; color: #fff; font-family: Geist;
+  }
+  header { position: absolute; left: 62px; top: 42px; display: flex; align-items: center; gap: 20px; }
+  header img { height: 112px; }
+  .name { font-size: 38px; font-weight: 600; letter-spacing: -.02em; }
+  .kind { margin-top: 2px; font-size: 25px; font-weight: 500; color: #a9c0de; }
+  main { position: absolute; left: 64px; top: 192px; }
+  h1 { font-size: 55px; font-weight: 700; line-height: 1.08; letter-spacing: -.025em; }
+  p { margin-top: 24px; font-size: 30px; line-height: 1.32; letter-spacing: -.01em; }
+  pre {
+    width: 500px; margin-top: 34px; padding: 18px 22px; border-radius: 12px;
+    border: 1.5px solid #ffffff2e; background: #ffffff14; font: 22px/1.45 Geist Mono;
+  }
+  pre b { color: #fc4447; }
+  /* The pages go on below the edge of the picture */
+  .page { position: absolute; width: 500px; outline: 1.5px solid #11254b33; }
+  .sample { left: 600px; top: 36px; transform: rotate(-4deg); }
+  .models { left: 752px; top: 268px; transform: rotate(3deg); }
+</style>
+<body>
+  <header>
+    <img src="symbol.svg" alt="">
+    <div>
+      <div class="name">papertable</div>
+      <div class="kind">R package</div>
+    </div>
+  </header>
+  <main>
+    <h1>Publication-ready<br>tables in R</h1>
+    <p>With hints that help you and your<br>agent get them right</p>
+    <!-- The first line of a real hint, small-reference. See the article "All hints" -->
+<pre><b>!</b> The reference for `region` is a
+  small group: "Metropolitan area"
+  (3.1% of the data).</pre>
+  </main>
+  <img class="page sample" src="sample.png" alt="">
+  <img class="page models" src="models.png" alt="">
+</body>
+</html>

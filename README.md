@@ -2,7 +2,7 @@
 
 <!-- README.md is made from README.qmd. Edit that file, then run devtools::build_readme() -->
 
-# {papertable} <a href="https://kleinlennart.github.io/papertable/"><img src="man/figures/logo.png" align="right" height="138" alt="papertable website" /></a>
+# {papertable}
 
 <!-- badges: start -->
 
@@ -14,13 +14,15 @@ Quarto](https://github.com/kleinlennart/papertable/actions/workflows/latex.yaml/
 MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/kleinlennart/papertable/blob/main/LICENSE.md)
 <!-- badges: end -->
 
+<a href="https://kleinlennart.github.io/papertable/"><img src="man/figures/banner.png" width="100%" alt="papertable, an R package for publication-ready tables, with hints that help you and your agent get them right. Next to it, two pages of a paper with a descriptive and a regression table" /></a>
+
 **{papertable}** turns regression models, and the data behind them, into
-tables that are ready for a paper. You name the rows, and it takes care
-of the rest: standard errors, stars, notes, and a clean layout that
-follows the [Style
-Manual](https://connect.apsanet.org/stylemanual/wp-content/uploads/sites/43/2023/12/Style-Manual-for-Political-Science-December-2023-Revision.pdf)
-of the American Political Science Association (APSA). No number is
-copied by hand, to ensure reproducibility.
+publication-ready tables for LaTeX and Quarto. You name the rows, and it
+takes care of the rest: standard errors, stars, notes, and a clean
+layout. No number is copied by hand, to ensure reproducibility.
+
+The defaults work well for papers in the social sciences and many other
+fields, and you can change every one of them.
 
 ## Install
 
@@ -158,17 +160,21 @@ each with a small example.
 ## Details it gets right
 
 {papertable} is opinionated. You can set up much of this in other
-packages too, but here it is the default:
+packages too, but here it is the default. The style is based on the
+[Style
+Manual](https://connect.apsanet.org/stylemanual/wp-content/uploads/sites/43/2023/12/Style-Manual-for-Political-Science-December-2023-Revision.pdf)
+of the American Political Science Association (APSA), and it suits other
+fields too:
 
 - **Stars that mean what readers expect:** .05, .01, and .001, as in the
   APSA manual. In
   [{stargazer}](https://cran.r-project.org/package=stargazer) and
   [`fixest::etable()`](https://lrberge.github.io/fixest/reference/etable.html),
   one star means *p* \< .1 unless you change it.
-- **Notes as APSA asks:** *Source:* and *Note:* in italics, each on its
-  own line, and the stars last: \* *p* \< .05; \*\* *p* \< .01; \*\*\*
-  *p* \< .001 (two-tailed). There is no zero before the point, and the
-  line follows when you change `stars`.
+- **Notes in a clear order:** *Source:* and *Note:* in italics, each on
+  its own line, and the stars last: \* *p* \< .05; \*\* *p* \< .01;
+  \*\*\* *p* \< .001 (two-tailed). There is no zero before the point,
+  and the line follows when you change `stars`.
 - **A real minus sign:** −5.344, not -5.344 with a hyphen.
 - **No 0.000:** a coefficient that is too small for three decimals shows
   as \< 0.001, and a message suggests a larger unit. A small *p*-value

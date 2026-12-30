@@ -2,6 +2,16 @@ url: https://kleinlennart.github.io/papertable/
 template:
   bootstrap: 5
   light-switch: true
+  # The picture that chats and social media show for a link: scripts/social-preview.R
+  opengraph:
+    image:
+      src: social-preview.png
+      alt: "papertable, an R package for publication-ready tables, with hints that help you and your agent get them right. Next to it, two pages of a paper with a descriptive and a regression table"
+  includes:
+    in_header: <meta name="twitter:card" content="summary_large_image">
+
+home:
+  title: Publication-ready regression and descriptive tables in R
 
 navbar:
   structure:

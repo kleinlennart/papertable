@@ -8,7 +8,7 @@
 \description{
 \if{html}{\figure{logo.png}{options: style='float: right' alt='logo' width='120'}}
 
-Turns regression models, and the data behind them, into clean tables for 'LaTeX' papers and 'HTML' pages, also through 'Quarto'. The defaults follow the style of the American Political Science Association, and every one of them can be changed. Builds on 'modelsummary' and 'tinytable'.
+Turns regression models, and the data behind them, into clean tables for 'LaTeX' papers and 'HTML' pages, also through 'Quarto'. The defaults work well for papers in the social sciences and many other fields, and every one of them can be changed. Builds on 'modelsummary' and 'tinytable'.
 }
 \seealso{
 Useful links:

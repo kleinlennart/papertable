@@ -2,3 +2,11 @@
 .table.tinytable > :not(caption) > * > * {
   border-bottom-width: 0;
 }
+
+/* The picture at the top of the home page already has the logo */
+.template-home .logo {
+  display: none;
+}
+.template-home .page-header {
+  min-height: 0;
+}
