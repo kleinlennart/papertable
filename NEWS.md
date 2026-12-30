@@ -1,4 +1,4 @@
-# papertable (development version)
+# papertable 0.2.0
 
 * `reg_table()` needs only one label for a categorical variable, such as `region = "Region"`. The table shows a heading, the levels, and a row with a dash for the reference category. Variables with two levels take one row. Labels for single levels, such as `regionNorth = "North"`, work as before.
 * `reg_table()` shows the fixed effects of fixest models by itself, such as "Country fixed effects: Yes". If the name of the variable is not a common one, a hint shows how to change it with `rows`.
