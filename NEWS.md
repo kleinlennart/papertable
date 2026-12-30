@@ -1,4 +1,4 @@
-# papertable (development version)
+# papertable 0.3.0
 
 * `desc_table()` is new. It describes the sample for a paper: mean, standard deviation, minimum, and maximum of numbers, and the number and percentage of each level of a categorical variable. It takes a data frame or models, and the same labels as `reg_table()`. With both, it shows the sample next to the observations that are in the models, and a hint names large differences. With `by`, each group gets its own columns, and `weights` takes survey weights.
 * `reg_table()` accepts a label for the outcome without a message, so that `desc_table()` can use the same labels.
