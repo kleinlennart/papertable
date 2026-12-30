@@ -91,6 +91,40 @@ You can use the same `labels` for every table.
 
 It works with the models that {modelsummary} can read, such as those from `lm()`, `glm()`, and `fixest::feols()`.
 
+## It helps while you work
+
+You don't need to know what the rows are called in the model. Leave out the labels, and `reg_table()` suggests some to copy:
+
+```{r}
+#| include: false
+# Hints go to the log while a document renders. This puts them on the page
+in_progress <- options(knitr.in.progress = NULL)
+```
+
+```{r}
+#| label: suggested-labels
+#| error: true
+births <- lm(parity ~ education + age, data = infert)
+reg_table(births)
+```
+
+It also tells you when something could confuse your readers, and shows the code that fixes it:
+
+```{r}
+#| label: hint
+births_table <- reg_table(
+  births,
+  c(education = "Education", age = "Age (years)")
+)
+```
+
+```{r}
+#| include: false
+options(in_progress)
+```
+
+The table is made anyway. Other hints are about levels that look like codes, numbers that are too small, or a label that is in none of the models. They are for you, not for your readers: in Quarto, they appear in the terminal, never in the document. See [more examples](https://kleinlennart.github.io/papertable/articles/categorical-variables.html).
+
 ## Install
 
 ```r
@@ -113,8 +147,6 @@ pak::pak("kleinlennart/papertable")
 - **Readable fixed effects:** "Year fixed effects: Yes", not `FE: year` and an X.
 - **Special characters are safe:** a `%`, `&`, or `_` in a label or note doesn't break the LaTeX document.
 - **No guessing about the preamble:** `save_tex()` lists the LaTeX lines that the paper needs, at the top of the file.
-- **Labels to start with:** without `labels`, `reg_table()` suggests some to copy.
-- **Hints for you, not for your readers:** messages name labels that are in none of the models, a small reference category, or levels that look like codes, and show the code that fixes it. In Quarto, they appear in the terminal, never in the document.
 
 ## Put it in the paper
 

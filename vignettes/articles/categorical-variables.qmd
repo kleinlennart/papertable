@@ -4,6 +4,7 @@ description: "How to show a categorical variable in a regression table: choose t
 format:
   html:
     toc: true
+    code-link: true
 # Only HTML here: pkgdown renders every format, and its CI job has no LaTeX.
 # For a PDF: quarto render categorical-variables.qmd --to pdf
 ---
@@ -16,7 +17,9 @@ A region has no number, so a regression model can't use it directly. R compares 
 
 In October 1988, Chile voted on eight more years under Augusto Pinochet. A survey from April and May of that year asked people about their support for the status quo. Did the capital think differently from the rest of the country?
 
-The data come with {carData}, so you can run everything here yourself.
+The data come with [{carData}](https://cran.r-project.org/package=carData), so you can run everything here yourself.[^data]
+
+[^data]: To see what each variable means, type `?carData::Chile` in the R console. This opens the help page of the data.
 
 ```{r}
 #| label: data
@@ -47,7 +50,7 @@ The last two are advice from Hardy's *Regression with Dummy Variables* ([1993](h
 `fct_recode()` gives the levels names that readers understand, and `fct_relevel()` puts them in order. The first one is the reference.
 
 ```{r}
-#| label: prepare-models
+#| label: name-levels
 chile <- chile |>
   mutate(
     region = region |>
@@ -69,7 +72,44 @@ chile <- chile |>
     sex = fct_recode(sex, woman = "F", man = "M"),
     age = age / 10
   )
+```
 
+Before the models, look at how many people each level has. `report::report_sample()` shows the share and the number:
+
+```{r}
+#| label: describe-levels
+chile |>
+  select(Region = region, Education = education) |>
+  report::report_sample(n = TRUE)
+```
+
+Only `r sum(chile$region == "Metropolitan area")` people come from the metropolitan area. As the reference, it would make every comparison uncertain, and `reg_table()` would tell you so:
+
+```{r}
+#| label: show-hints
+#| include: false
+# Hints go to the log while a document renders. This puts them on the page.
+show_hints <- function(table) {
+  withr::local_options(knitr.in.progress = NULL)
+  invisible(table)
+}
+```
+
+```{r}
+#| label: hint-small-reference
+#| echo: false
+#| comment: ""
+small <- chile |>
+  mutate(region = fct_relevel(region, "Metropolitan area"))
+show_hints(
+  reg_table(lm(statusquo ~ region, data = small), c(region = "Region"))
+)
+```
+
+So Santiago stays the reference:
+
+```{r}
+#| label: models
 models <- list(
   "(1)" = lm(statusquo ~ region, data = chile),
   "(2)" = lm(statusquo ~ region + education, data = chile),
@@ -145,7 +185,7 @@ reg_table(
 )
 ```
 
-The Style Manual of the American Political Science Association (APSA) has no rule for reference categories. It asks for a table that makes sense without the text, and it allows a dash in an empty cell.
+The [Style Manual](https://connect.apsanet.org/stylemanual/) of the American Political Science Association (APSA) has no rule for reference categories. It asks for a table that makes sense without the text, and it allows a dash in an empty cell.
 
 ## Hints while you work
 
@@ -156,23 +196,24 @@ The Style Manual of the American Political Science Association (APSA) has no rul
 #| echo: false
 #| comment: ""
 original <- lm(statusquo ~ region, data = carData::Chile)
-withr::with_options(
-  list(knitr.in.progress = NULL, cli.num_colors = 1),
-  withCallingHandlers(
-    invisible(reg_table(original, labels["region"])),
-    message = function(hint) {
-      cat(conditionMessage(hint))
-      invokeRestart("muffleMessage")
-    }
-  )
-)
+show_hints(reg_table(original, labels["region"]))
 ```
 
 The table is made anyway. When you render a Quarto document, the hints appear in the terminal, never in the document.
 
 ## Without a reference
 
-Some variables have no single reference: ordered factors, variables with other contrasts, and interactions such as `region * sex`. Their rows appear with the names from the model, and a hint shows how to label them one by one:
+Some variables have no single reference. In an interaction, such as `region * sex`, the difference between men and women can change from region to region. One label is not enough for that, so a hint lists the rows that need one:
+
+```{r}
+#| label: hint-interaction
+#| echo: false
+#| comment: ""
+interaction <- lm(statusquo ~ region * sex, data = chile)
+show_hints(reg_table(interaction, labels[c("region", "sex")]))
+```
+
+Copy them into `labels`, and write what readers should see:
 
 ```{r}
 #| label: interaction-labels
@@ -180,6 +221,22 @@ Some variables have no single reference: ordered factors, variables with other c
 labels <- c(
   region = "Region",
   sex = "Gender",
-  "regionNorth:sexman" = "North × man"
+  "regionMetropolitan area:sexman" = "Metropolitan area × man",
+  "regionNorth:sexman" = "North × man",
+  "regionCentral:sexman" = "Central × man",
+  "regionSouth:sexman" = "South × man"
+)
+```
+
+An ordered factor has trends instead of a reference. If education were one, the hint would say how to change that:
+
+```{r}
+#| label: hint-ordered
+#| echo: false
+#| comment: ""
+ordered <- chile |>
+  mutate(education = factor(education, ordered = TRUE))
+show_hints(
+  reg_table(lm(statusquo ~ education, data = ordered), labels["education"])
 )
 ```

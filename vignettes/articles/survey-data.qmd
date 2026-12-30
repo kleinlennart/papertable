@@ -3,13 +3,16 @@ title: "An example with survey data"
 format:
   html:
     toc: true
+    code-link: true
 # Only HTML here: pkgdown renders every format, and its CI job has no LaTeX.
 # For a PDF: quarto render survey-data.qmd --to pdf
 ---
 
 This example goes from a survey to two finished tables. Render it as a web page or as a PDF: the code is the same for both.
 
-The data are from the US General Social Survey (GSS). They come with the package {carData}, so you can run everything here yourself.
+The data are from the US [General Social Survey](https://gss.norc.org) (GSS). They come with [{carData}](https://cran.r-project.org/package=carData), so you can run everything here yourself.[^data]
+
+[^data]: To see what each variable means, type `?carData::GSSvocab` in the R console. This opens the help page of the data.
 
 ```{r}
 #| label: data
@@ -23,7 +26,7 @@ gss <- carData::GSSvocab |>
   mutate(age = age / 10)
 ```
 
-`r format(nrow(gss), big.mark = ",")` of `r format(nrow(carData::GSSvocab), big.mark = ",")` people remain. `report_sample()` from {report} describes them:
+`r format(nrow(gss), big.mark = ",")` of `r format(nrow(carData::GSSvocab), big.mark = ",")` people remain. `report::report_sample()` describes them:
 
 ```{r}
 #| label: sample
@@ -56,29 +59,24 @@ models <- list(
 )
 ```
 
-To name the rows, you need the names in the model:
+Every row needs a name that readers understand. Without labels, `reg_table()` stops and suggests some:
 
 ```{r}
-#| label: coefficient-names
-names(coef(models[["(3)"]]))
+#| label: suggested-labels
+#| error: true
+reg_table(models)
 ```
 
-`model_parameters()` from {parameters} shows them together with the results:
+Copy them, and change the names:
 
-```{r}
-#| label: coefficients
-parameters::model_parameters(models[["(3)"]], pretty_names = FALSE)
-```
-
-Now the table:
 
 ```{r}
 #| label: vocabulary
 labels <- c(
   educ = "Education (years)",
   age = "Age (decades)",
-  gendermale = "Man",
-  nativeBornyes = "Born in the US"
+  gender = "Gender",
+  nativeBorn = "Born in the US"
 )
 
 vocabulary <- reg_table(
@@ -108,16 +106,57 @@ stopifnot("The text no longer fits" = all(educ > 0) && diff(range(educ)) < 0.05)
 
 Each additional year of education goes with `r sprintf("%.3f", educ[[1]])` more right answers (@tbl-vocabulary, model 1). The other two models change little.
 
-For a LaTeX paper, save the same table:
+For a LaTeX paper, save the same table with `save_tex()`:
 
 ```{r}
 #| label: save-table
 save_tex(vocabulary, "tables/vocabulary.tex")
 ```
 
+Age is in decades for a reason. Vocabulary may grow with age and shrink again later, so you might add age squared to the model. With age in years, `reg_table()` says:
+
+```{r}
+#| label: show-hints
+#| include: false
+# Hints go to the log while a document renders. This puts them on the page.
+show_hints <- function(table) {
+  withr::local_options(knitr.in.progress = NULL)
+  invisible(table)
+}
+```
+
+```{r}
+#| label: hint-small-number
+#| echo: false
+#| comment: ""
+squared <- vocab ~ educ + age + I(age^2)
+in_years <- lm(squared, data = mutate(gss, age = age * 10))
+in_decades <- lm(squared, data = gss)
+show_hints(reg_table(
+  in_years,
+  c(
+    educ = "Education (years)",
+    age = "Age (years)",
+    "I(age^2)" = "Age squared"
+  )
+))
+```
+
+```{r}
+#| label: check-age-squared
+#| include: false
+small <- coef(in_years)[["I(age^2)"]]
+large <- coef(in_decades)[["I(age^2)"]]
+stopifnot("The text no longer fits" = abs(small) < 0.0005 && abs(large) > 0.001)
+```
+
+The table shows such a number as > −0.001, never as 0.000. In decades, the same coefficient is `r sub("-", "−", sprintf("%.3f", large))`, which readers can use.
+
 ## A logit model, with other choices
 
-{papertable} also works with other kinds of models. This one uses the British Election Panel Study, also from {carData}: who votes for the Conservatives?
+{papertable} also works with other kinds of models. This one uses the [British Election Panel Study](https://www.britishelectionstudy.com/data-object/1997-2001-bes-panel-study/), also from [{carData}](https://cran.r-project.org/package=carData): who votes for the Conservatives?[^election]
+
+[^election]: The variables are explained in `?carData::BEPS`.
 
 Here, the table shows odds ratios with confidence intervals and no stars. A logit model has no R², so `rows` adds the log likelihood.
 

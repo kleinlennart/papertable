@@ -61,6 +61,46 @@ can read, such as those from [`lm()`](https://rdrr.io/r/stats/lm.html),
 [`glm()`](https://rdrr.io/r/stats/glm.html), and
 [`fixest::feols()`](https://lrberge.github.io/fixest/reference/feols.html).
 
+## It helps while you work
+
+You don’t need to know what the rows are called in the model. Leave out
+the labels, and `reg_table()` suggests some to copy:
+
+``` r
+births <- lm(parity ~ education + age, data = infert)
+reg_table(births)
+#> Error in `reg_table()`:
+#> ! `labels` is missing: the names of the rows.
+#> ℹ Start with these, and change the names:
+#> 
+#> labels <- c(
+#>   education = "Education",  # 3 levels, reference: 0-5yrs
+#>   age = "Age"
+#> )
+```
+
+It also tells you when something could confuse your readers, and shows
+the code that fixes it:
+
+``` r
+births_table <- reg_table(
+  births,
+  c(education = "Education", age = "Age (years)")
+)
+#> ! The reference for "education" is a small group: "0-5yrs" (4.8% of the data).
+#> ℹ Every coefficient is a comparison with it.
+#> ℹ Which group fits depends on the research question.
+#> ℹ The largest others: "6-11yrs" (48.4%) and "12+ yrs" (46.8%).
+#> ℹ Set the reference before the model:
+#>   mutate(education = fct_relevel(education, <reference>))
+```
+
+The table is made anyway. Other hints are about levels that look like
+codes, numbers that are too small, or a label that is in none of the
+models. They are for you, not for your readers: in Quarto, they appear
+in the terminal, never in the document. See [more
+examples](https://kleinlennart.github.io/papertable/articles/categorical-variables.html).
+
 ## Install
 
 ``` r
@@ -101,12 +141,6 @@ packages too, but here it is the default:
   doesn’t break the LaTeX document.
 - **No guessing about the preamble:** `save_tex()` lists the LaTeX lines
   that the paper needs, at the top of the file.
-- **Labels to start with:** without `labels`, `reg_table()` suggests
-  some to copy.
-- **Hints for you, not for your readers:** messages name labels that are
-  in none of the models, a small reference category, or levels that look
-  like codes, and show the code that fixes it. In Quarto, they appear in
-  the terminal, never in the document.
 
 ## Put it in the paper
 

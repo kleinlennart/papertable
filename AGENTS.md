@@ -23,8 +23,20 @@ Keep it small. Before adding an argument, check whether modelsummary or tinytabl
 - Snapshots don't show whether LaTeX compiles. After a change to the output, compile a small paper with LuaLaTeX and pdfLaTeX, render a small Quarto file to HTML and PDF, and look at the pages.
 - Examples and tests use data that comes with R.
 - After generating code, also run `jarl check .`, the linter, and fix what it finds. It reads Quarto files too. If a finding is wrong, add `# jarl-ignore <rule>: <reason>` above the line.
-- Every chunk in an article has a short label in lowercase with hyphens, such as `suggested-labels`. Only tables and figures start with `tbl-` or `fig-`.
 - Commits and pull request titles follow [Conventional Commits](https://www.conventionalcommits.org).
+
+### Articles
+
+The articles in `vignettes/articles/` show best practice, not only this package.
+
+- Code: tidyverse for the data and easystats to look at models and samples, in their current versions. No base R that looks outdated, such as `na.omit()` or `$<-`.
+- Packages: in braces, with a link to their page every time, such as `[{carData}](https://cran.r-project.org/package=carData)`. Not "the package {carData}". {papertable} gets no link.
+- Functions: in backticks with parentheses. downlit links them to their help page. If the package is not loaded, name it, or there is no link: `` `report::report_sample()` ``.
+- Surveys, manuals, and books: a link to their official page.
+- Data: a footnote at the first mention says how to open the help page that explains the variables, such as `` `?carData::GSSvocab` ``.
+- Description first: before the models, show who is in the data, with `report::report_sample()` or `count()`. For a categorical variable, that means every level with its number of people.
+- Hints and suggested labels are what makes this package special. Where the text mentions one, show its real output, as `show_hints()` does in `categorical-variables.qmd`.
+- Chunks: each has a short label in lowercase with hyphens, such as `suggested-labels`. Only tables and figures start with `tbl-` or `fig-`.
 
 ## Package development
 
