@@ -165,17 +165,20 @@ packages too, but here it is the default:
   [{stargazer}](https://cran.r-project.org/package=stargazer) and
   [`fixest::etable()`](https://lrberge.github.io/fixest/reference/etable.html),
   one star means *p* \< .1 unless you change it.
-- **A proper line for the stars:** \* *p* \< .05; \*\* *p* \< .01;
-  \*\*\* *p* \< .001 (two-tailed). The *p* is in italics, there is no
-  zero before the point, and the line follows when you change `stars`.
-- **Source and note as APSA asks:** each on its own line, with *Source:*
-  and *Note:* in italics. The line for the stars always comes last.
+- **Notes as APSA asks:** *Source:* and *Note:* in italics, each on its
+  own line, and the stars last: \* *p* \< .05; \*\* *p* \< .01; \*\*\*
+  *p* \< .001 (two-tailed). There is no zero before the point, and the
+  line follows when you change `stars`.
 - **A real minus sign:** −5.344, not -5.344 with a hyphen.
 - **No 0.000:** a coefficient that is too small for three decimals shows
   as \< 0.001, and a message suggests a larger unit. A small *p*-value
   is \< .001.
 - **Consistent numbers:** three decimals for coefficients (0.040, not
-  0.04), two for R², and a comma in large numbers (27,360).
+  0.04), two for R², means, and standard deviations, one for
+  percentages, and a comma in large numbers (27,360). The minimum and
+  maximum of whole numbers have no decimals.
+- **Standard errors where they belong:** each one is close to its
+  coefficient, with more space before the next row.
 - **Only the rows you need:** coefficients you have named, fixed
   effects, *N*, and R². No AIC, BIC, F, or RMSE unless you ask.
 - **Categories with their reference:** one label, `region = "Region"`,
@@ -184,6 +187,11 @@ packages too, but here it is the default:
   example](https://kleinlennart.github.io/papertable/articles/categorical-variables.html).
 - **Readable fixed effects:** “Year fixed effects: Yes” by itself, not
   `FE: year` and an X.
+- **Numbers and categories kept apart:** a descriptive table shows the
+  mean and standard deviation of numbers in one part, and *n* and % of
+  categories in another, each with its own headings.
+- ***n* is not *N*:** *N* is the total, *n* is the number for one
+  variable or category.
 - **Special characters are safe:** a `%`, `&`, or `_` in a label or note
   doesn’t break the LaTeX document.
 - **No guessing about the preamble:** `save_tex()` lists the LaTeX lines
