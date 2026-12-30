@@ -1,4 +1,4 @@
-# Know your sample
+# Know your sample: missing values and descriptive tables
 
 A regression model uses only people who have a value for every variable
 in it. R drops all others, and it is easy to miss.[^1] So the people

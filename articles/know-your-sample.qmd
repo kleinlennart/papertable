@@ -1,5 +1,5 @@
 ---
-title: "Know your sample"
+title: "Know your sample: missing values and descriptive tables"
 description: "Who is in a regression model, and who is missing? How to look at missing values, describe the sample in a table, and compare models on the same people."
 format:
   html:

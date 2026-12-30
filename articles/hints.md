@@ -137,8 +137,8 @@ reg_table(
 
 ## Categories
 
-[Regions, education, and other
-categories](https://kleinlennart.github.io/papertable/articles/categorical-variables.qmd)
+[Categorical variables in regression
+tables](https://kleinlennart.github.io/papertable/articles/categorical-variables.qmd)
 explains them in detail.
 
 ### Levels that look like codes `level-codes`

@@ -1,4 +1,4 @@
-# Regions, education, and other categories
+# Categorical variables in regression tables
 
 A region has no number, so a regression model can’t use it directly. R
 compares the regions instead: one of them is the reference category, and

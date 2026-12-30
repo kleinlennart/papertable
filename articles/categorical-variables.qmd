@@ -1,5 +1,5 @@
 ---
-title: "Regions, education, and other categories"
+title: "Categorical variables in regression tables"
 description: "How to show a categorical variable in a regression table: choose the reference category, name it in the table, and group the levels under a heading."
 format:
   html:

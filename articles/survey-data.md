@@ -1,4 +1,4 @@
-# An example with survey data
+# Regression tables in R: an example with survey data
 
 This example goes from a survey to two finished tables. Render it as a
 web page or as a PDF: the code is the same for both.

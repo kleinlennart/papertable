@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Regression and Descriptive Tables for Papers • papertable</title>
+<title>Publication-ready regression and descriptive tables in R • papertable</title>
 <!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="favicon-96x96.png">
 <link rel="icon" type="”image/svg+xml”" href="favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -15,10 +15,12 @@
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><link href="extra.css" rel="stylesheet">
-<meta property="og:title" content="Regression and Descriptive Tables for Papers">
-<meta name="description" content="Turns regression models, and the data behind them, into clean tables for LaTeX papers and HTML pages, also through Quarto. The defaults follow the style of the American Political Science Association, and every one of them can be changed. Builds on modelsummary and tinytable.">
-<meta property="og:description" content="Turns regression models, and the data behind them, into clean tables for LaTeX papers and HTML pages, also through Quarto. The defaults follow the style of the American Political Science Association, and every one of them can be changed. Builds on modelsummary and tinytable.">
-<meta property="og:image" content="https://kleinlennart.github.io/papertable/logo.png">
+<meta property="og:title" content="Publication-ready regression and descriptive tables in R">
+<meta name="description" content="Turns regression models, and the data behind them, into clean tables for LaTeX papers and HTML pages, also through Quarto. The defaults work well for papers in the social sciences and many other fields, and every one of them can be changed. Builds on modelsummary and tinytable.">
+<meta property="og:description" content="Turns regression models, and the data behind them, into clean tables for LaTeX papers and HTML pages, also through Quarto. The defaults work well for papers in the social sciences and many other fields, and every one of them can be changed. Builds on modelsummary and tinytable.">
+<meta property="og:image" content="https://kleinlennart.github.io/papertable/social-preview.png">
+<meta property="og:image:alt" content="papertable, an R package for publication-ready tables, with hints that help you and your agent get them right. Next to it, two pages of a paper with a descriptive and a regression table">
+<meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -42,8 +44,8 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="articles/know-your-sample.html">Know your sample</a></li>
-    <li><a class="dropdown-item" href="articles/categorical-variables.html">Regions, education, and other categories</a></li>
+<li><a class="dropdown-item" href="articles/know-your-sample.html">Know your sample: missing values and descriptive tables</a></li>
+    <li><a class="dropdown-item" href="articles/categorical-variables.html">Categorical variables in regression tables</a></li>
     <li><a class="dropdown-item" href="articles/hints.html">All hints</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="articles/index.html">More articles...</a></li>
@@ -73,13 +75,14 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="section level1">
 <div class="page-header">
-<img src="logo.png" class="logo" alt=""><h1 id="papertable-">{papertable} 
-<a class="anchor" aria-label="anchor" href="#papertable-"></a>
+<img src="logo.png" class="logo" alt=""><h1 id="papertable">{papertable}<a class="anchor" aria-label="anchor" href="#papertable"></a>
 </h1>
 </div>
 <!-- badges: start -->
 
-<p><strong>{papertable}</strong> turns regression models, and the data behind them, into tables that are ready for a paper. You name the rows, and it takes care of the rest: standard errors, stars, notes, and a clean layout that follows the <a href="https://connect.apsanet.org/stylemanual/wp-content/uploads/sites/43/2023/12/Style-Manual-for-Political-Science-December-2023-Revision.pdf" class="external-link">Style Manual</a> of the American Political Science Association (APSA). No number is copied by hand, to ensure reproducibility.</p>
+<p><a href="https://kleinlennart.github.io/papertable/"><img src="reference/figures/banner.png" width="100%" alt="papertable, an R package for publication-ready tables, with hints that help you and your agent get them right. Next to it, two pages of a paper with a descriptive and a regression table"></a></p>
+<p><strong>{papertable}</strong> turns regression models, and the data behind them, into publication-ready tables for LaTeX and Quarto. You name the rows, and it takes care of the rest: standard errors, stars, notes, and a clean layout. No number is copied by hand, to ensure reproducibility.</p>
+<p>The defaults work well for papers in the social sciences and many other fields, and you can change every one of them.</p>
 <div class="section level2">
 <h2 id="install">Install<a class="anchor" aria-label="anchor" href="#install"></a>
 </h2>
@@ -214,12 +217,12 @@
 <div class="section level2">
 <h2 id="details-it-gets-right">Details it gets right<a class="anchor" aria-label="anchor" href="#details-it-gets-right"></a>
 </h2>
-<p>{papertable} is opinionated. You can set up much of this in other packages too, but here it is the default:</p>
+<p>{papertable} is opinionated. You can set up much of this in other packages too, but here it is the default. The style is based on the <a href="https://connect.apsanet.org/stylemanual/wp-content/uploads/sites/43/2023/12/Style-Manual-for-Political-Science-December-2023-Revision.pdf" class="external-link">Style Manual</a> of the American Political Science Association (APSA), and it suits other fields too:</p>
 <ul>
 <li>
 <strong>Stars that mean what readers expect:</strong> .05, .01, and .001, as in the APSA manual. In <a href="https://cran.r-project.org/package=stargazer" class="external-link">{stargazer}</a> and <a href="https://lrberge.github.io/fixest/reference/etable.html" class="external-link"><code>fixest::etable()</code></a>, one star means <em>p</em> &lt; .1 unless you change it.</li>
 <li>
-<strong>Notes as APSA asks:</strong> <em>Source:</em> and <em>Note:</em> in italics, each on its own line, and the stars last: * <em>p</em> &lt; .05; ** <em>p</em> &lt; .01; *** <em>p</em> &lt; .001 (two-tailed). There is no zero before the point, and the line follows when you change <code>stars</code>.</li>
+<strong>Notes in a clear order:</strong> <em>Source:</em> and <em>Note:</em> in italics, each on its own line, and the stars last: * <em>p</em> &lt; .05; ** <em>p</em> &lt; .01; *** <em>p</em> &lt; .001 (two-tailed). There is no zero before the point, and the line follows when you change <code>stars</code>.</li>
 <li>
 <strong>A real minus sign:</strong> −5.344, not -5.344 with a hyphen.</li>
 <li>
