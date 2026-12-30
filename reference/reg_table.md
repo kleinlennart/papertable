@@ -51,7 +51,7 @@ reg_table(
 - rows:
 
   More rows below the coefficients, written like `labels`:
-  `c("FE: country" = "Country fixed effects")`.
+  `c(aic = "AIC")`.
 
 - digits:
 
@@ -107,14 +107,13 @@ Everything you add in `...` goes to
 [`modelsummary::modelsummary()`](https://modelsummary.com/man/modelsummary.html)
 and replaces the default of `reg_table()`. Some common changes:
 
-|  |  |
-|----|----|
-| To get | Add |
-| robust standard errors | `vcov = "HC2"` |
-| clustered standard errors | `vcov = ~country` |
-| confidence intervals | `statistic = "conf.int"` |
-| odds ratios for a logit model | `exponentiate = TRUE` |
-| fixed effects of a fixest model | `rows = c("FE: country" = "Country fixed effects")` |
+|                               |                          |
+|-------------------------------|--------------------------|
+| To get                        | Add                      |
+| robust standard errors        | `vcov = "HC2"`           |
+| clustered standard errors     | `vcov = ~country`        |
+| confidence intervals          | `statistic = "conf.int"` |
+| odds ratios for a logit model | `exponentiate = TRUE`    |
 
 Robust and clustered standard errors need the sandwich package.
 
@@ -177,11 +176,14 @@ kind of table that `reg_table()` makes:
 
 *N* and R² appear by themselves, R² only for models that have one. With
 `rows`, you add others by their name in modelsummary. Common names are
-`"FE: country"` for the fixed effects of a fixest model, `"logLik"`,
-`"aic"`, `"bic"`, and `"adj.r.squared"`. To see all names for a model,
-run `names(modelsummary::get_gof(model))`.
+`"logLik"`, `"aic"`, `"bic"`, and `"adj.r.squared"`. To see all names
+for a model, run `names(modelsummary::get_gof(model))`.
 
-Fixed effects go above *N*, everything else below R².
+The fixed effects of a fixest model also appear by themselves, above
+*N*: "Country fixed effects: Yes" for `feols(y ~ x | country)`. The name
+comes from the variable. If it is not a common one, such as `cty_id`, a
+message shows how to change it:
+`rows = c("FE: cty_id" = "Country fixed effects")`.
 
 ## See also
 
@@ -206,23 +208,23 @@ reg_table(
     
       // The table is complete without scripts. Only adapt rules to live theme changes.
       if (window.TinyTableRules) {
-        window.TinyTableRules.tables.add("tinytable_aj0842v4sxzqnxsyl01x");
+        window.TinyTableRules.tables.add("tinytable_gejn76nk0f5ctyl27d8c");
         window.addEventListener("load", window.TinyTableRules.watch, { once: true });
       }
     
 
-    #tinytable_aj0842v4sxzqnxsyl01x td.tinytable_css_1, #tinytable_aj0842v4sxzqnxsyl01x th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
-    #tinytable_aj0842v4sxzqnxsyl01x td.tt-s2, #tinytable_aj0842v4sxzqnxsyl01x th.tt-s2 { position: relative; text-align: center }
-    #tinytable_aj0842v4sxzqnxsyl01x td.tinytable_css_3, #tinytable_aj0842v4sxzqnxsyl01x th.tinytable_css_3 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center; padding-top: 0 }
-    #tinytable_aj0842v4sxzqnxsyl01x td.tt-s4, #tinytable_aj0842v4sxzqnxsyl01x th.tt-s4 { position: relative; text-align: center; padding-top: 0 }
-    #tinytable_aj0842v4sxzqnxsyl01x td.tt-s5, #tinytable_aj0842v4sxzqnxsyl01x th.tt-s5 { position: relative; text-align: center; padding-bottom: 0 }
-    #tinytable_aj0842v4sxzqnxsyl01x td.tinytable_css_6, #tinytable_aj0842v4sxzqnxsyl01x th.tinytable_css_6 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
-    #tinytable_aj0842v4sxzqnxsyl01x td.tinytable_css_7, #tinytable_aj0842v4sxzqnxsyl01x th.tinytable_css_7 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
-    #tinytable_aj0842v4sxzqnxsyl01x td.tt-s8, #tinytable_aj0842v4sxzqnxsyl01x th.tt-s8 { position: relative; text-align: left }
-    #tinytable_aj0842v4sxzqnxsyl01x td.tinytable_css_9, #tinytable_aj0842v4sxzqnxsyl01x th.tinytable_css_9 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left; padding-top: 0 }
-    #tinytable_aj0842v4sxzqnxsyl01x td.tt-s10, #tinytable_aj0842v4sxzqnxsyl01x th.tt-s10 { position: relative; text-align: left; padding-top: 0 }
-    #tinytable_aj0842v4sxzqnxsyl01x td.tt-s11, #tinytable_aj0842v4sxzqnxsyl01x th.tt-s11 { position: relative; text-align: left; padding-bottom: 0 }
-    #tinytable_aj0842v4sxzqnxsyl01x td.tinytable_css_12, #tinytable_aj0842v4sxzqnxsyl01x th.tinytable_css_12 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
+    #tinytable_gejn76nk0f5ctyl27d8c td.tinytable_css_1, #tinytable_gejn76nk0f5ctyl27d8c th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
+    #tinytable_gejn76nk0f5ctyl27d8c td.tt-s2, #tinytable_gejn76nk0f5ctyl27d8c th.tt-s2 { position: relative; text-align: center }
+    #tinytable_gejn76nk0f5ctyl27d8c td.tinytable_css_3, #tinytable_gejn76nk0f5ctyl27d8c th.tinytable_css_3 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center; padding-top: 0 }
+    #tinytable_gejn76nk0f5ctyl27d8c td.tt-s4, #tinytable_gejn76nk0f5ctyl27d8c th.tt-s4 { position: relative; text-align: center; padding-top: 0 }
+    #tinytable_gejn76nk0f5ctyl27d8c td.tt-s5, #tinytable_gejn76nk0f5ctyl27d8c th.tt-s5 { position: relative; text-align: center; padding-bottom: 0 }
+    #tinytable_gejn76nk0f5ctyl27d8c td.tinytable_css_6, #tinytable_gejn76nk0f5ctyl27d8c th.tinytable_css_6 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
+    #tinytable_gejn76nk0f5ctyl27d8c td.tinytable_css_7, #tinytable_gejn76nk0f5ctyl27d8c th.tinytable_css_7 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
+    #tinytable_gejn76nk0f5ctyl27d8c td.tt-s8, #tinytable_gejn76nk0f5ctyl27d8c th.tt-s8 { position: relative; text-align: left }
+    #tinytable_gejn76nk0f5ctyl27d8c td.tinytable_css_9, #tinytable_gejn76nk0f5ctyl27d8c th.tinytable_css_9 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left; padding-top: 0 }
+    #tinytable_gejn76nk0f5ctyl27d8c td.tt-s10, #tinytable_gejn76nk0f5ctyl27d8c th.tt-s10 { position: relative; text-align: left; padding-top: 0 }
+    #tinytable_gejn76nk0f5ctyl27d8c td.tt-s11, #tinytable_gejn76nk0f5ctyl27d8c th.tt-s11 { position: relative; text-align: left; padding-bottom: 0 }
+    #tinytable_gejn76nk0f5ctyl27d8c td.tinytable_css_12, #tinytable_gejn76nk0f5ctyl27d8c th.tinytable_css_12 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
     
 
       

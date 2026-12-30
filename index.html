@@ -177,11 +177,11 @@
 <li>
 <strong>Consistent numbers:</strong> three decimals for coefficients (0.040, not 0.04), two for R², and a comma in large numbers (27,360).</li>
 <li>
-<strong>Only the rows you need:</strong> coefficients you have named, <em>N</em>, and R². No AIC, BIC, F, or RMSE unless you ask.</li>
+<strong>Only the rows you need:</strong> coefficients you have named, fixed effects, <em>N</em>, and R². No AIC, BIC, F, or RMSE unless you ask.</li>
 <li>
 <strong>Categories with their reference:</strong> one label, <code>region = "Region"</code>, makes a heading, a row for each region, and a dash for the one that all others are compared with. See <a href="https://kleinlennart.github.io/papertable/articles/categorical-variables.html">an example</a>.</li>
 <li>
-<strong>Readable fixed effects:</strong> “Year fixed effects: Yes”, not <code>FE: year</code> and an X.</li>
+<strong>Readable fixed effects:</strong> “Year fixed effects: Yes” by itself, not <code>FE: year</code> and an X.</li>
 <li>
 <strong>Special characters are safe:</strong> a <code>%</code>, <code>&amp;</code>, or <code>_</code> in a label or note doesn’t break the LaTeX document.</li>
 <li>
@@ -281,9 +281,11 @@ The file R writes: <code>tables/cars.tex</code>
 <span><span class="co"># Another measure of fit</span></span>
 <span><span class="fu"><a href="reference/reg_table.html">reg_table</a></span><span class="op">(</span><span class="va">models</span>, <span class="va">labels</span>, rows <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>aic <span class="op">=</span> <span class="st">"AIC"</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Fixed effects as a row, with a model from {fixest}</span></span>
-<span><span class="va">fe</span> <span class="op">&lt;-</span> <span class="fu">fixest</span><span class="fu">::</span><span class="fu"><a href="https://lrberge.github.io/fixest/reference/feols.html" class="external-link">feols</a></span><span class="op">(</span><span class="va">mpg</span> <span class="op">~</span> <span class="va">wt</span> <span class="op">+</span> <span class="va">hp</span> <span class="op">|</span> <span class="va">cyl</span>, data <span class="op">=</span> <span class="va">mtcars</span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/reg_table.html">reg_table</a></span><span class="op">(</span><span class="va">fe</span>, <span class="va">labels</span>, rows <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"FE: cyl"</span> <span class="op">=</span> <span class="st">"Cylinder fixed effects"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<span><span class="co"># Trade in the EU, with a model from {fixest}. The table gets two more rows:</span></span>
+<span><span class="co"># "Country fixed effects: Yes" and "Year fixed effects: Yes"</span></span>
+<span><span class="va">trade</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/transform.html" class="external-link">transform</a></span><span class="op">(</span><span class="fu">fixest</span><span class="fu">::</span><span class="va"><a href="https://lrberge.github.io/fixest/reference/trade.html" class="external-link">trade</a></span>, country <span class="op">=</span> <span class="va">Destination</span>, year <span class="op">=</span> <span class="va">Year</span><span class="op">)</span></span>
+<span><span class="va">fe</span> <span class="op">&lt;-</span> <span class="fu">fixest</span><span class="fu">::</span><span class="fu"><a href="https://lrberge.github.io/fixest/reference/feols.html" class="external-link">feols</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">Euros</span><span class="op">)</span> <span class="op">~</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">dist_km</span><span class="op">)</span> <span class="op">|</span> <span class="va">country</span> <span class="op">+</span> <span class="va">year</span>, data <span class="op">=</span> <span class="va">trade</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/reg_table.html">reg_table</a></span><span class="op">(</span><span class="va">fe</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"log(dist_km)"</span> <span class="op">=</span> <span class="st">"Distance in km (log)"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p>Every argument of <a href="https://modelsummary.com/man/modelsummary.html" class="external-link"><code>modelsummary::modelsummary()</code></a> except <code>output</code> works here and replaces the default. For colors or lines, go on with <a href="https://vincentarelbundock.github.io/tinytable/" class="external-link">{tinytable}</a>:</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">table</span> <span class="op">|&gt;</span></span>

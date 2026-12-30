@@ -9,6 +9,10 @@
   one row. Labels for single levels, such as `regionNorth = "North"`,
   work as before.
 - [`reg_table()`](https://kleinlennart.github.io/papertable/reference/reg_table.md)
+  shows the fixed effects of fixest models by itself, such as “Country
+  fixed effects: Yes”. If the name of the variable is not a common one,
+  a hint shows how to change it with `rows`.
+- [`reg_table()`](https://kleinlennart.github.io/papertable/reference/reg_table.md)
   gains `compact`. With `TRUE`, there is less space between the rows, so
   that a long table fits on one page
   ([\#2](https://github.com/kleinlennart/papertable/issues/2)).
