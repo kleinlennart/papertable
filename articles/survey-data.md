@@ -3,8 +3,10 @@
 This example goes from a survey to two finished tables. Render it as a
 web page or as a PDF: the code is the same for both.
 
-The data are from the US General Social Survey (GSS). They come with the
-package {carData}, so you can run everything here yourself.
+The data are from the US [General Social Survey](https://gss.norc.org)
+(GSS). They come with
+[{carData}](https://cran.r-project.org/package=carData), so you can run
+everything here yourself.[^1]
 
 ``` r
 
@@ -17,7 +19,8 @@ gss <- carData::GSSvocab |>
   mutate(age = age / 10)
 ```
 
-27,360 of 28,867 people remain. `report_sample()` from {report}
+27,360 of 28,867 people remain.
+[`report::report_sample()`](https://easystats.github.io/report/reference/report_sample.html)
 describes them:
 
 ``` r
@@ -63,45 +66,35 @@ models <- list(
 )
 ```
 
-To name the rows, you need the names in the model:
+Every row needs a name that readers understand. Without labels,
+[`reg_table()`](https://kleinlennart.github.io/papertable/reference/reg_table.html)
+stops and suggests some:
 
 ``` r
 
-names(coef(models[["(3)"]]))
+reg_table(models)
 ```
 
-    [1] "educ"          "age"           "gendermale"    "nativeBornyes"
+    Error in `reg_table()`:
+    ! `labels` is missing: the names of the rows.
+    ℹ Start with these, and change the names:
 
-`model_parameters()` from {parameters} shows them together with the
-results:
+    labels <- c(
+      educ = "Educ",
+      age = "Age",
+      gender = "Gender",          # 2 levels, reference: female
+      nativeBorn = "Native born"  # 2 levels, reference: no
+    )
 
-``` r
-
-parameters::model_parameters(models[["(3)"]], pretty_names = FALSE)
-```
-
-    # Fixed Effects
-
-    Parameter     | Coefficient |       SE |         95% CI | t(27336) |      p
-    ---------------------------------------------------------------------------
-    educ          |        0.35 | 3.74e-03 | [ 0.34,  0.36] |    93.96 | < .001
-    age           |        0.15 | 6.41e-03 | [ 0.13,  0.16] |    22.99 | < .001
-    gendermale    |       -0.14 |     0.02 | [-0.18, -0.09] |    -6.19 | < .001
-    nativeBornyes |        0.78 |     0.04 | [ 0.70,  0.86] |    19.85 | < .001
-
-
-    Uncertainty intervals (equal-tailed) and p-values (two-tailed) computed
-      using a Wald t-distribution approximation.
-
-Now the table:
+Copy them, and change the names:
 
 ``` r
 
 labels <- c(
   educ = "Education (years)",
   age = "Age (decades)",
-  gendermale = "Man",
-  nativeBornyes = "Born in the US"
+  gender = "Gender",
+  nativeBorn = "Born in the US"
 )
 
 vocabulary <- reg_table(
@@ -127,9 +120,9 @@ vocabulary
 |  | (0.009) | (0.009) | (0.013) |
 | Age (decades) |  |  | 0.147\*\*\* |
 |  |  |  | (0.010) |
-| Man |  |  | −0.137\*\*\* |
+| Gender: male (ref. female) |  |  | −0.137\*\*\* |
 |  |  |  | (0.023) |
-| Born in the US |  |  | 0.782\*\*\* |
+| Born in the US: yes (ref. no) |  |  | 0.782\*\*\* |
 |  |  |  | (0.068) |
 | Year fixed effects |  | Yes | Yes |
 | *N* | 27,360 | 27,360 | 27,360 |
@@ -144,7 +137,8 @@ Each additional year of education goes with 0.335 more right answers
 ([Table 1](#tbl-vocabulary), model 1). The other two models change
 little.
 
-For a LaTeX paper, save the same table:
+For a LaTeX paper, save the same table with
+[`save_tex()`](https://kleinlennart.github.io/papertable/reference/save_tex.html):
 
 ``` r
 
@@ -157,11 +151,25 @@ save_tex(vocabulary, "tables/vocabulary.tex")
       \usepackage{tabularray}
       \UseTblrLibrary{siunitx}
 
+Age is in decades for a reason. Vocabulary may grow with age and shrink
+again later, so you might add age squared to the model. With age in
+years,
+[`reg_table()`](https://kleinlennart.github.io/papertable/reference/reg_table.html)
+says:
+
+    ℹ Too small for the number of decimals: "Age squared".
+      Use a larger unit, such as 1,000 dollars instead of dollars.
+
+The table shows such a number as \> −0.001, never as 0.000. In decades,
+the same coefficient is −0.035, which readers can use.
+
 ## A logit model, with other choices
 
 {papertable} also works with other kinds of models. This one uses the
-British Election Panel Study, also from {carData}: who votes for the
-Conservatives?
+[British Election Panel
+Study](https://www.britishelectionstudy.com/data-object/1997-2001-bes-panel-study/),
+also from [{carData}](https://cran.r-project.org/package=carData): who
+votes for the Conservatives?[^2]
 
 Here, the table shows odds ratios with confidence intervals and no
 stars. A logit model has no R², so `rows` adds the log likelihood.
@@ -213,3 +221,10 @@ Table 2: Attitudes to Europe and the Conservative Vote
 
 One more point against European integration goes with 31% higher odds of
 voting Conservative ([Table 2](#tbl-conservative)).
+
+[^1]: To see what each variable means, type
+    [`?carData::GSSvocab`](https://rdrr.io/pkg/carData/man/GSSvocab.html)
+    in the R console. This opens the help page of the data.
+
+[^2]: The variables are explained in
+    [`?carData::BEPS`](https://rdrr.io/pkg/carData/man/BEPS.html).

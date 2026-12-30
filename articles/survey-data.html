@@ -83,9 +83,9 @@
 
 
     <p>This example goes from a survey to two finished tables. Render it as a web page or as a PDF: the code is the same for both.</p>
-<p>The data are from the US General Social Survey (GSS). They come with the package {carData}, so you can run everything here yourself.</p>
+<p>The data are from the US <a href="https://gss.norc.org" class="external-link">General Social Survey</a> (GSS). They come with <a href="https://cran.r-project.org/package=carData" class="external-link">{carData}</a>, so you can run everything here yourself.<a class="footnote-ref" role="doc-noteref" tabindex="0" data-bs-toggle="popover" data-bs-content="&lt;p&gt;To see what each variable means, type &lt;code&gt;&lt;a href=&quot;https://rdrr.io/pkg/carData/man/GSSvocab.html&quot; class=&quot;external-link&quot;&gt;?carData::GSSvocab&lt;/a&gt;&lt;/code&gt; in the R console. This opens the help page of the data.&lt;/p&gt;"><sup>1</sup></a></p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb1"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://kleinlennart.github.io/papertable/">papertable</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tidyverse.tidyverse.org" class="external-link">tidyverse</a></span><span class="op">)</span></span>
 <span></span>
@@ -94,9 +94,9 @@
 <span>  <span class="fu"><a href="https://tidyr.tidyverse.org/reference/drop_na.html" class="external-link">drop_na</a></span><span class="op">(</span><span class="va">vocab</span>, <span class="va">educ</span>, <span class="va">year</span>, <span class="va">age</span>, <span class="va">gender</span>, <span class="va">nativeBorn</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>age <span class="op">=</span> <span class="va">age</span> <span class="op">/</span> <span class="fl">10</span><span class="op">)</span></span></code></pre></div>
 </div>
-<p>27,360 of 28,867 people remain. <code>report_sample()</code> from {report} describes them:</p>
+<p>27,360 of 28,867 people remain. <code><a href="https://easystats.github.io/report/reference/report_sample.html" class="external-link">report::report_sample()</a></code> describes them:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">gss</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span></span>
 <span>    <span class="st">"Right answers"</span> <span class="op">=</span> <span class="va">vocab</span>,</span>
@@ -123,7 +123,7 @@ Born in the US [yes], %      |         91.4</code></pre>
 <p>Do people with more education know more words? The GSS asks for the meaning of ten words and counts the right answers.</p>
 <p>The first model has only education. The second compares people within the same survey year. The third adds age, gender, and place of birth.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">models</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  <span class="st">"(1)"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">vocab</span> <span class="op">~</span> <span class="va">educ</span>, data <span class="op">=</span> <span class="va">gss</span><span class="op">)</span>,</span>
 <span>  <span class="st">"(2)"</span> <span class="op">=</span> <span class="fu">fixest</span><span class="fu">::</span><span class="fu"><a href="https://lrberge.github.io/fixest/reference/feols.html" class="external-link">feols</a></span><span class="op">(</span><span class="va">vocab</span> <span class="op">~</span> <span class="va">educ</span> <span class="op">|</span> <span class="va">year</span>, data <span class="op">=</span> <span class="va">gss</span><span class="op">)</span>,</span>
@@ -133,42 +133,31 @@ Born in the US [yes], %      |         91.4</code></pre>
 <span>  <span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 </div>
-<p>To name the rows, you need the names in the model:</p>
+<p>Every row needs a name that readers understand. Without labels, <code><a href="https://kleinlennart.github.io/papertable/reference/reg_table.html">reg_table()</a></code> stops and suggests some:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">models</span><span class="op">[[</span><span class="st">"(3)"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>[1] "educ"          "age"           "gendermale"    "nativeBornyes"</code></pre>
-</div>
-</div>
-<p><code>model_parameters()</code> from {parameters} shows them together with the results:</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">parameters</span><span class="fu">::</span><span class="fu"><a href="https://easystats.github.io/parameters/reference/model_parameters.html" class="external-link">model_parameters</a></span><span class="op">(</span><span class="va">models</span><span class="op">[[</span><span class="st">"(3)"</span><span class="op">]</span><span class="op">]</span>, pretty_names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
-<div class="cell-output cell-output-stdout">
-<pre><code># Fixed Effects
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/reg_table.html">reg_table</a></span><span class="op">(</span><span class="va">models</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-error">
+<pre><code>Error in `reg_table()`:
+! `labels` is missing: the names of the rows.
+ℹ Start with these, and change the names:
 
-Parameter     | Coefficient |       SE |         95% CI | t(27336) |      p
----------------------------------------------------------------------------
-educ          |        0.35 | 3.74e-03 | [ 0.34,  0.36] |    93.96 | &lt; .001
-age           |        0.15 | 6.41e-03 | [ 0.13,  0.16] |    22.99 | &lt; .001
-gendermale    |       -0.14 |     0.02 | [-0.18, -0.09] |    -6.19 | &lt; .001
-nativeBornyes |        0.78 |     0.04 | [ 0.70,  0.86] |    19.85 | &lt; .001</code></pre>
-</div>
-<div class="cell-output cell-output-stderr">
-<pre><code>
-Uncertainty intervals (equal-tailed) and p-values (two-tailed) computed
-  using a Wald t-distribution approximation.</code></pre>
+labels &lt;- c(
+  educ = "Educ",
+  age = "Age",
+  gender = "Gender",          # 2 levels, reference: female
+  nativeBorn = "Native born"  # 2 levels, reference: no
+)</code></pre>
 </div>
 </div>
-<p>Now the table:</p>
+<p>Copy them, and change the names:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">labels</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  educ <span class="op">=</span> <span class="st">"Education (years)"</span>,</span>
 <span>  age <span class="op">=</span> <span class="st">"Age (decades)"</span>,</span>
-<span>  gendermale <span class="op">=</span> <span class="st">"Man"</span>,</span>
-<span>  nativeBornyes <span class="op">=</span> <span class="st">"Born in the US"</span></span>
+<span>  gender <span class="op">=</span> <span class="st">"Gender"</span>,</span>
+<span>  nativeBorn <span class="op">=</span> <span class="st">"Born in the US"</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">vocabulary</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/reg_table.html">reg_table</a></span><span class="op">(</span></span>
@@ -183,7 +172,7 @@ Uncertainty intervals (equal-tailed) and p-values (two-tailed) computed
 <span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">vocabulary</span></span></code></pre></div>
 <div id="tbl-vocabulary" class="cell quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-vocabulary-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -193,22 +182,22 @@ Table 1: Education and Vocabulary
 <script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.js"></script><script>
       // The table is complete without scripts. Only adapt rules to live theme changes.
       if (window.TinyTableRules) {
-        window.TinyTableRules.tables.add("tinytable_pg3egtgs02cxeb0225b3");
+        window.TinyTableRules.tables.add("tinytable_l3hhtgx38zkkzrcepfnk");
         window.addEventListener("load", window.TinyTableRules.watch, { once: true });
       }
     </script><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.css">
 <style>
-    #tinytable_pg3egtgs02cxeb0225b3 td.tinytable_css_1, #tinytable_pg3egtgs02cxeb0225b3 th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
-    #tinytable_pg3egtgs02cxeb0225b3 td.tinytable_css_2, #tinytable_pg3egtgs02cxeb0225b3 th.tinytable_css_2 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
-    #tinytable_pg3egtgs02cxeb0225b3 td.tt-s3, #tinytable_pg3egtgs02cxeb0225b3 th.tt-s3 { position: relative; text-align: center }
-    #tinytable_pg3egtgs02cxeb0225b3 td.tinytable_css_4, #tinytable_pg3egtgs02cxeb0225b3 th.tinytable_css_4 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
-    #tinytable_pg3egtgs02cxeb0225b3 td.tinytable_css_5, #tinytable_pg3egtgs02cxeb0225b3 th.tinytable_css_5 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
-    #tinytable_pg3egtgs02cxeb0225b3 td.tinytable_css_6, #tinytable_pg3egtgs02cxeb0225b3 th.tinytable_css_6 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
-    #tinytable_pg3egtgs02cxeb0225b3 td.tt-s7, #tinytable_pg3egtgs02cxeb0225b3 th.tt-s7 { position: relative; text-align: left }
-    #tinytable_pg3egtgs02cxeb0225b3 td.tinytable_css_8, #tinytable_pg3egtgs02cxeb0225b3 th.tinytable_css_8 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
+    #tinytable_l3hhtgx38zkkzrcepfnk td.tinytable_css_1, #tinytable_l3hhtgx38zkkzrcepfnk th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
+    #tinytable_l3hhtgx38zkkzrcepfnk td.tinytable_css_2, #tinytable_l3hhtgx38zkkzrcepfnk th.tinytable_css_2 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
+    #tinytable_l3hhtgx38zkkzrcepfnk td.tt-s3, #tinytable_l3hhtgx38zkkzrcepfnk th.tt-s3 { position: relative; text-align: center }
+    #tinytable_l3hhtgx38zkkzrcepfnk td.tinytable_css_4, #tinytable_l3hhtgx38zkkzrcepfnk th.tinytable_css_4 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
+    #tinytable_l3hhtgx38zkkzrcepfnk td.tinytable_css_5, #tinytable_l3hhtgx38zkkzrcepfnk th.tinytable_css_5 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
+    #tinytable_l3hhtgx38zkkzrcepfnk td.tinytable_css_6, #tinytable_l3hhtgx38zkkzrcepfnk th.tinytable_css_6 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
+    #tinytable_l3hhtgx38zkkzrcepfnk td.tt-s7, #tinytable_l3hhtgx38zkkzrcepfnk th.tt-s7 { position: relative; text-align: left }
+    #tinytable_l3hhtgx38zkkzrcepfnk td.tinytable_css_8, #tinytable_l3hhtgx38zkkzrcepfnk th.tinytable_css_8 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
     </style>
 <div class="container">
-      <table class="table tinytable" id="tinytable_pg3egtgs02cxeb0225b3" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+      <table class="table tinytable" id="tinytable_l3hhtgx38zkkzrcepfnk" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
 <thead><tr>
 <th scope="col" data-row="0" data-col="1" class="tinytable_css_8"></th>
                 <th scope="col" data-row="0" data-col="2" class="tinytable_css_4">(1)</th>
@@ -248,7 +237,7 @@ Table 1: Education and Vocabulary
 <td data-row="4" data-col="4" class="tt-s3">(0.010)</td>
 </tr>
 <tr>
-<td data-row="5" data-col="1" class="tt-s7">Man</td>
+<td data-row="5" data-col="1" class="tt-s7">Gender: male (ref. female)</td>
 <td data-row="5" data-col="2" class="tt-s3"></td>
 <td data-row="5" data-col="3" class="tt-s3"></td>
 <td data-row="5" data-col="4" class="tt-s3">−0.137***</td>
@@ -260,7 +249,7 @@ Table 1: Education and Vocabulary
 <td data-row="6" data-col="4" class="tt-s3">(0.023)</td>
 </tr>
 <tr>
-<td data-row="7" data-col="1" class="tt-s7">Born in the US</td>
+<td data-row="7" data-col="1" class="tt-s7">Born in the US: yes (ref. no)</td>
 <td data-row="7" data-col="2" class="tt-s3"></td>
 <td data-row="7" data-col="3" class="tt-s3"></td>
 <td data-row="7" data-col="4" class="tt-s3">0.782***</td>
@@ -299,9 +288,9 @@ Table 1: Education and Vocabulary
 </div>
 </div>
 <p>Each additional year of education goes with 0.335 more right answers (<a href="#tbl-vocabulary" class="quarto-xref">Table 1</a>, model 1). The other two models change little.</p>
-<p>For a LaTeX paper, save the same table:</p>
+<p>For a LaTeX paper, save the same table with <code><a href="https://kleinlennart.github.io/papertable/reference/save_tex.html">save_tex()</a></code>:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/save_tex.html">save_tex</a></span><span class="op">(</span><span class="va">vocabulary</span>, <span class="st">"tables/vocabulary.tex"</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output cell-output-stderr">
 <pre><code>✔ Saved 'tables/vocabulary.tex'.
@@ -311,12 +300,20 @@ Table 1: Education and Vocabulary
   \UseTblrLibrary{siunitx}</code></pre>
 </div>
 </div>
+<p>Age is in decades for a reason. Vocabulary may grow with age and shrink again later, so you might add age squared to the model. With age in years, <code><a href="https://kleinlennart.github.io/papertable/reference/reg_table.html">reg_table()</a></code> says:</p>
+<div class="cell">
+<div class="cell-output cell-output-stderr">
+<pre><code>ℹ Too small for the number of decimals: "Age squared".
+  Use a larger unit, such as 1,000 dollars instead of dollars.</code></pre>
+</div>
+</div>
+<p>The table shows such a number as &gt; −0.001, never as 0.000. In decades, the same coefficient is −0.035, which readers can use.</p>
 </section><section class="level2"><h2 id="a-logit-model-with-other-choices">A logit model, with other choices<a class="anchor" aria-label="anchor" href="#a-logit-model-with-other-choices"></a>
 </h2>
-<p>{papertable} also works with other kinds of models. This one uses the British Election Panel Study, also from {carData}: who votes for the Conservatives?</p>
+<p>{papertable} also works with other kinds of models. This one uses the <a href="https://www.britishelectionstudy.com/data-object/1997-2001-bes-panel-study/" class="external-link">British Election Panel Study</a>, also from <a href="https://cran.r-project.org/package=carData" class="external-link">{carData}</a>: who votes for the Conservatives?<a class="footnote-ref" role="doc-noteref" tabindex="0" data-bs-toggle="popover" data-bs-content="&lt;p&gt;The variables are explained in &lt;code&gt;&lt;a href=&quot;https://rdrr.io/pkg/carData/man/BEPS.html&quot; class=&quot;external-link&quot;&gt;?carData::BEPS&lt;/a&gt;&lt;/code&gt;.&lt;/p&gt;"><sup>2</sup></a></p>
 <p>Here, the table shows odds ratios with confidence intervals and no stars. A logit model has no R², so <code>rows</code> adds the log likelihood.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">beps</span> <span class="op">&lt;-</span> <span class="fu">carData</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/carData/man/BEPS.html" class="external-link">BEPS</a></span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>conservative <span class="op">=</span> <span class="va">vote</span> <span class="op">==</span> <span class="st">"Conservative"</span><span class="op">)</span></span>
 <span></span>
@@ -351,22 +348,22 @@ Table 2: Attitudes to Europe and the Conservative Vote
 <script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.js"></script><script>
       // The table is complete without scripts. Only adapt rules to live theme changes.
       if (window.TinyTableRules) {
-        window.TinyTableRules.tables.add("tinytable_1m7s49k5uztfq7efj3zp");
+        window.TinyTableRules.tables.add("tinytable_hyxy6e6k001fh39vusjf");
         window.addEventListener("load", window.TinyTableRules.watch, { once: true });
       }
     </script><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.css">
 <style>
-    #tinytable_1m7s49k5uztfq7efj3zp td.tinytable_css_1, #tinytable_1m7s49k5uztfq7efj3zp th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
-    #tinytable_1m7s49k5uztfq7efj3zp td.tinytable_css_2, #tinytable_1m7s49k5uztfq7efj3zp th.tinytable_css_2 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
-    #tinytable_1m7s49k5uztfq7efj3zp td.tt-s3, #tinytable_1m7s49k5uztfq7efj3zp th.tt-s3 { position: relative; text-align: center }
-    #tinytable_1m7s49k5uztfq7efj3zp td.tinytable_css_4, #tinytable_1m7s49k5uztfq7efj3zp th.tinytable_css_4 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
-    #tinytable_1m7s49k5uztfq7efj3zp td.tinytable_css_5, #tinytable_1m7s49k5uztfq7efj3zp th.tinytable_css_5 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
-    #tinytable_1m7s49k5uztfq7efj3zp td.tinytable_css_6, #tinytable_1m7s49k5uztfq7efj3zp th.tinytable_css_6 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
-    #tinytable_1m7s49k5uztfq7efj3zp td.tt-s7, #tinytable_1m7s49k5uztfq7efj3zp th.tt-s7 { position: relative; text-align: left }
-    #tinytable_1m7s49k5uztfq7efj3zp td.tinytable_css_8, #tinytable_1m7s49k5uztfq7efj3zp th.tinytable_css_8 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
+    #tinytable_hyxy6e6k001fh39vusjf td.tinytable_css_1, #tinytable_hyxy6e6k001fh39vusjf th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
+    #tinytable_hyxy6e6k001fh39vusjf td.tinytable_css_2, #tinytable_hyxy6e6k001fh39vusjf th.tinytable_css_2 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
+    #tinytable_hyxy6e6k001fh39vusjf td.tt-s3, #tinytable_hyxy6e6k001fh39vusjf th.tt-s3 { position: relative; text-align: center }
+    #tinytable_hyxy6e6k001fh39vusjf td.tinytable_css_4, #tinytable_hyxy6e6k001fh39vusjf th.tinytable_css_4 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
+    #tinytable_hyxy6e6k001fh39vusjf td.tinytable_css_5, #tinytable_hyxy6e6k001fh39vusjf th.tinytable_css_5 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
+    #tinytable_hyxy6e6k001fh39vusjf td.tinytable_css_6, #tinytable_hyxy6e6k001fh39vusjf th.tinytable_css_6 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
+    #tinytable_hyxy6e6k001fh39vusjf td.tt-s7, #tinytable_hyxy6e6k001fh39vusjf th.tt-s7 { position: relative; text-align: left }
+    #tinytable_hyxy6e6k001fh39vusjf td.tinytable_css_8, #tinytable_hyxy6e6k001fh39vusjf th.tinytable_css_8 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
     </style>
 <div class="container">
-      <table class="table tinytable" id="tinytable_1m7s49k5uztfq7efj3zp" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+      <table class="table tinytable" id="tinytable_hyxy6e6k001fh39vusjf" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
 <thead><tr>
 <th scope="col" data-row="0" data-col="1" class="tinytable_css_8"></th>
                 <th scope="col" data-row="0" data-col="2" class="tinytable_css_4">(1)</th>

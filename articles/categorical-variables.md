@@ -6,7 +6,7 @@ every other region gets a coefficient for its difference from it. A
 reader can only understand these numbers if the table names the
 reference.
 
-[`reg_table()`](https://kleinlennart.github.io/papertable/reference/reg_table.md)
+[`reg_table()`](https://kleinlennart.github.io/papertable/reference/reg_table.html)
 does that by itself. This example shows how to prepare the data for it.
 
 ## Who supported Pinochet?
@@ -16,7 +16,9 @@ A survey from April and May of that year asked people about their
 support for the status quo. Did the capital think differently from the
 rest of the country?
 
-The data come with {carData}, so you can run everything here yourself.
+The data come with
+[{carData}](https://cran.r-project.org/package=carData), so you can run
+everything here yourself.[^1]
 
 ``` r
 
@@ -86,6 +88,49 @@ chile <- chile |>
     sex = fct_recode(sex, woman = "F", man = "M"),
     age = age / 10
   )
+```
+
+Before the models, look at how many people each level has.
+[`report::report_sample()`](https://easystats.github.io/report/reference/report_sample.html)
+shows the share and the number:
+
+``` r
+
+chile |>
+  select(Region = region, Education = education) |>
+  report::report_sample(n = TRUE)
+```
+
+    # Descriptive Statistics
+
+    Variable                         |    Summary
+    ---------------------------------------------
+    Region [Santiago], %, n          |  35.5, 948
+    Region [Metropolitan area], %, n |   3.7, 100
+    Region [North], %, n             |  12.0, 321
+    Region [Central], %, n           |  22.3, 595
+    Region [South], %, n             |  26.5, 708
+    Education [Primary], %, n        | 41.1, 1098
+    Education [Secondary], %, n      | 41.8, 1116
+    Education [Postsecondary], %, n  |  17.1, 458
+
+Only 100 people come from the metropolitan area. As the reference, it
+would make every comparison uncertain, and
+[`reg_table()`](https://kleinlennart.github.io/papertable/reference/reg_table.html)
+would tell you so:
+
+    ! The reference for "region" is a small group: "Metropolitan area" (3.7% of the
+      data).
+    ℹ Every coefficient is a comparison with it.
+    ℹ Which group fits depends on the research question.
+    ℹ The largest others: "Santiago" (35.5%), "South" (26.5%), "Central" (22.3%),
+      and "North" (12.0%).
+    ℹ Set the reference before the model:
+      mutate(region = fct_relevel(region, <reference>))
+
+So Santiago stays the reference:
+
+``` r
 
 models <- list(
   "(1)" = lm(statusquo ~ region, data = chile),
@@ -97,7 +142,7 @@ models <- list(
 ## Name the rows
 
 Without labels,
-[`reg_table()`](https://kleinlennart.github.io/papertable/reference/reg_table.md)
+[`reg_table()`](https://kleinlennart.github.io/papertable/reference/reg_table.html)
 stops and suggests some:
 
 ``` r
@@ -226,13 +271,14 @@ reg_table(
 
 Table 2: The Same Models, With the Reference in the Heading
 
-The Style Manual of the American Political Science Association (APSA)
-has no rule for reference categories. It asks for a table that makes
-sense without the text, and it allows a dash in an empty cell.
+The [Style Manual](https://connect.apsanet.org/stylemanual/) of the
+American Political Science Association (APSA) has no rule for reference
+categories. It asks for a table that makes sense without the text, and
+it allows a dash in an empty cell.
 
 ## Hints while you work
 
-[`reg_table()`](https://kleinlennart.github.io/papertable/reference/reg_table.md)
+[`reg_table()`](https://kleinlennart.github.io/papertable/reference/reg_table.html)
 tells you when something could confuse readers. With the codes from the
 original data, it says:
 
@@ -251,16 +297,40 @@ appear in the terminal, never in the document.
 
 ## Without a reference
 
-Some variables have no single reference: ordered factors, variables with
-other contrasts, and interactions such as `region * sex`. Their rows
-appear with the names from the model, and a hint shows how to label them
-one by one:
+Some variables have no single reference. In an interaction, such as
+`region * sex`, the difference between men and women can change from
+region to region. One label is not enough for that, so a hint lists the
+rows that need one:
+
+    ! The models have an interaction that is not in the table.
+    ℹ Without it, the rows of its variables are easy to misread. Add a label for
+      each part:
+      "regionMetropolitan area:sexman" = <label>,
+      "regionNorth:sexman" = <label>,
+      "regionCentral:sexman" = <label>,
+      "regionSouth:sexman" = <label>,
+
+Copy them into `labels`, and write what readers should see:
 
 ``` r
 
 labels <- c(
   region = "Region",
   sex = "Gender",
-  "regionNorth:sexman" = "North × man"
+  "regionMetropolitan area:sexman" = "Metropolitan area × man",
+  "regionNorth:sexman" = "North × man",
+  "regionCentral:sexman" = "Central × man",
+  "regionSouth:sexman" = "South × man"
 )
 ```
+
+An ordered factor has trends instead of a reference. If education were
+one, the hint would say how to change that:
+
+    ! "education" is ordered, so the model has trends instead of a reference.
+    ℹ To compare the levels with a reference, change it before the model:
+      mutate(education = factor(education, ordered = FALSE))
+
+[^1]: To see what each variable means, type
+    [`?carData::Chile`](https://rdrr.io/pkg/carData/man/Chile.html) in
+    the R console. This opens the help page of the data.

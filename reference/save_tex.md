@@ -67,7 +67,7 @@ table <- reg_table(lm(mpg ~ wt, data = mtcars), c(wt = "Weight"))
 
 path <- file.path(tempdir(), "tables", "cars.tex")
 save_tex(table, path)
-#> ✔ Saved /tmp/RtmpC0oatY/tables/cars.tex.
+#> ✔ Saved /tmp/RtmpGAS4Wr/tables/cars.tex.
 #> ℹ The paper needs these lines before `\begin{document}`:
 #>   \usepackage{tabularray}
 #>   \UseTblrLibrary{siunitx}
