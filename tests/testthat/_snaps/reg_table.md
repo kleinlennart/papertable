@@ -65,7 +65,7 @@
       latex(cars_table(digits = 1, stars = c(`+` = 0.1, `*` = 0.05)))
     Message
       i Too small for the number of decimals: "Horsepower".
-        Use a larger unit, such as 1,000 dollars instead of dollars.
+        Use a larger unit before the model, such as income in 1,000 dollars, age in decades, or population in millions.
     Output
       \begin{table}
       \centering
@@ -126,7 +126,7 @@
       table <- reg_table(model, labels)
     Message
       i Too small for the number of decimals: "Displacement (mm³)".
-        Use a larger unit, such as 1,000 dollars instead of dollars.
+        Use a larger unit before the model, such as income in 1,000 dollars, age in decades, or population in millions.
     Code
       print(table, output = "markdown")
     Output

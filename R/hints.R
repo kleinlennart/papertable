@@ -39,7 +39,7 @@ hint_too_small <- function(labels, table) {
     hint(
       c(
         i = "Too small for the number of decimals: {.val {labels}}.",
-        " " = "Use a larger unit, such as 1,000 dollars instead of dollars."
+        " " = "Use a larger unit before the model, such as income in 1,000 dollars, age in decades, or population in millions."
       ),
       class = "papertable_too_small"
     )

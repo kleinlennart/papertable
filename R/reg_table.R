@@ -74,8 +74,8 @@
 #'   `c("FE: country" = "Country fixed effects")`.
 #' @param digits Number of decimal places. A number that is too small for them
 #'   shows as < 0.001, or as > -0.001 if it is negative, and a message names
-#'   its row. A larger unit helps, such as income in 1,000 dollars instead of
-#'   dollars.
+#'   its row. A larger unit helps, such as income in 1,000 dollars, age in
+#'   decades, or population in millions.
 #' @param stars The stars and their significance levels. The line that explains
 #'   them follows by itself. `FALSE` turns both off.
 #' @param include_reference Show a row for the reference category? With `FALSE`,

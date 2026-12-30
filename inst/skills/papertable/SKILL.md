@@ -115,4 +115,4 @@ Any other argument of `modelsummary()` except `output` works in `reg_table()` an
 - Lines that start with `!` are hints. The table was made, but something could confuse readers. Each hint shows the code that fixes it. While Quarto renders, hints are only in the log: read the output of `quarto render`, and don't use `--quiet`.
 - `None of the labels is in model "(2)"`: each model needs at least one labeled coefficient. The error lists the names in the model.
 - LaTeX says `Environment talltblr undefined` or `Undefined control sequence`: lines are missing from the preamble. The comment at the top of the `.tex` file lists all that this table needs. Color and underlined text need more than the two lines above.
-- `Too small for the number of decimals`: the row shows `< 0.001`, because the unit of the variable is too small. Suggest a larger one, such as income in 1,000 dollars, and change the label too.
+- `Too small for the number of decimals`: the row shows `< 0.001`, because the unit of the variable is too small. Suggest a larger one, such as income in 1,000 dollars, age in decades, or population in millions, and change the label too.

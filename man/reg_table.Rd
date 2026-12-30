@@ -35,8 +35,8 @@ prints in italics.}
 
 \item{digits}{Number of decimal places. A number that is too small for them
 shows as < 0.001, or as > -0.001 if it is negative, and a message names
-its row. A larger unit helps, such as income in 1,000 dollars instead of
-dollars.}
+its row. A larger unit helps, such as income in 1,000 dollars, age in
+decades, or population in millions.}
 
 \item{stars}{The stars and their significance levels. The line that explains
 them follows by itself. \code{FALSE} turns both off.}
