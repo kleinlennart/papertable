@@ -63,6 +63,9 @@ style follows the American Political Science Association (APSA).
 \details{
 The same table works in a LaTeX paper (see \code{\link[=save_tex]{save_tex()}}) and in a Quarto
 document, as HTML or PDF. In a script or the terminal, it prints as text.
+
+In Quarto, print the table in a chunk. Give the chunk a label that starts with
+\verb{tbl-}, and write the title as \code{tbl-cap}.
 }
 \section{Change the table}{
 Everything you add in \code{...} goes to \code{\link[modelsummary:modelsummary]{modelsummary::modelsummary()}} and
@@ -72,6 +75,7 @@ replaces the default of \code{reg_table()}. Some common changes:\tabular{ll}{
    clustered standard errors \tab \code{vcov = ~country} \cr
    confidence intervals \tab \code{statistic = "conf.int"} \cr
    odds ratios for a logit model \tab \code{exponentiate = TRUE} \cr
+   fixed effects of a fixest model \tab \code{rows = c("FE: country" = "Country fixed effects")} \cr
 }
 
 

@@ -8,6 +8,9 @@
 #' The same table works in a LaTeX paper (see [save_tex()]) and in a Quarto
 #' document, as HTML or PDF. In a script or the terminal, it prints as text.
 #'
+#' In Quarto, print the table in a chunk. Give the chunk a label that starts with
+#' `tbl-`, and write the title as `tbl-cap`.
+#'
 #' # Change the table
 #'
 #' Everything you add in `...` goes to [modelsummary::modelsummary()] and
@@ -19,6 +22,7 @@
 #' | clustered standard errors | `vcov = ~country` |
 #' | confidence intervals | `statistic = "conf.int"` |
 #' | odds ratios for a logit model | `exponentiate = TRUE` |
+#' | fixed effects of a fixest model | `rows = c("FE: country" = "Country fixed effects")` |
 #'
 #' Robust and clustered standard errors need the sandwich package.
 #'
