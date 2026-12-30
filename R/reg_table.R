@@ -275,7 +275,9 @@ reg_table <- function(
 
   check_samples(models)
   hint_label_style(labels)
-  hint_unused(c(new$single, rows), table)
+  # One set of labels can serve desc_table() too, which shows the outcome
+  unused <- new$single[!names(new$single) %in% outcome_names(models)]
+  hint_unused(c(unused, rows), table)
   if (!"gof_map" %in% names(dots)) {
     hint_fixed_effects(all_rows[setdiff(names(all_rows), names(rows))])
   }

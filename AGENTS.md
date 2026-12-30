@@ -1,8 +1,9 @@
 ## This package
 
-papertable turns regression models into tables that are ready for a paper. It is a thin layer of good defaults on top of modelsummary and tinytable, with two functions:
+papertable turns regression models, and the data behind them, into tables that are ready for a paper. It is a thin layer of good defaults on top of modelsummary and tinytable, with three functions:
 
 - `reg_table()` makes the table from a list of models.
+- `desc_table()` describes the sample, from a data frame or from models, with the same labels.
 - `save_tex()` writes it as a `.tex` file for `\input{}` and creates the folder.
 
 Keep it small. Before adding an argument, check whether modelsummary or tinytable already does the job through `...`.

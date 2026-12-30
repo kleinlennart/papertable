@@ -7,6 +7,7 @@ reference:
   - title: Tables
     contents:
       - reg_table
+      - desc_table
       - save_tex
 
 articles:

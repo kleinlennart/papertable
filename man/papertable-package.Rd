@@ -4,11 +4,11 @@
 \name{papertable-package}
 \alias{papertable}
 \alias{papertable-package}
-\title{papertable: Regression Tables for Papers}
+\title{papertable: Regression and Descriptive Tables for Papers}
 \description{
 \if{html}{\figure{logo.png}{options: style='float: right' alt='logo' width='120'}}
 
-Turns regression models into clean tables for 'LaTeX' papers and 'HTML' pages, also through 'Quarto'. The defaults follow the style of the American Political Science Association, and every one of them can be changed. Builds on 'modelsummary' and 'tinytable'.
+Turns regression models, and the data behind them, into clean tables for 'LaTeX' papers and 'HTML' pages, also through 'Quarto'. The defaults follow the style of the American Political Science Association, and every one of them can be changed. Builds on 'modelsummary' and 'tinytable'.
 }
 \seealso{
 Useful links:

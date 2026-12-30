@@ -38,7 +38,7 @@
 #'
 #' It works with both common ways to compile a paper, LuaLaTeX and pdfLaTeX.
 #'
-#' @param table A table from [reg_table()], or any other tinytable.
+#' @param table A table from [reg_table()] or [desc_table()], or any other tinytable.
 #' @param path Where to save it, such as `"tables/cars.tex"`.
 #' @param overwrite Replace the file if it is already there? With `FALSE`,
 #'   `save_tex()` stops instead.

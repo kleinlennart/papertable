@@ -1,3 +1,8 @@
+# papertable (development version)
+
+* `desc_table()` is new. It describes the sample for a paper: mean, standard deviation, minimum, and maximum of numbers, and the number and percentage of each level of a categorical variable. It takes a data frame or models, and the same labels as `reg_table()`. With both, it shows the sample next to the observations that are in the models, and a hint names large differences. With `by`, each group gets its own columns, and `weights` takes survey weights.
+* `reg_table()` accepts a label for the outcome without a message, so that `desc_table()` can use the same labels.
+
 # papertable 0.2.0
 
 * `reg_table()` needs only one label for a categorical variable, such as `region = "Region"`. The table shows a heading, the levels, and a row with a dash for the reference category. Variables with two levels take one row. Labels for single levels, such as `regionNorth = "North"`, work as before.

@@ -17,6 +17,71 @@ check_names <- function(
   }
 }
 
+check_flag <- function(
+  x,
+  arg = rlang::caller_arg(x),
+  call = rlang::caller_env()
+) {
+  if (!rlang::is_bool(x)) {
+    cli::cli_abort(
+      "{.arg {arg}} must be {.code TRUE} or {.code FALSE}.",
+      call = call
+    )
+  }
+}
+
+check_statistics <- function(statistics, call = rlang::caller_env()) {
+  known <- names(statistic_names)
+  if (!is.character(statistics) || length(statistics) == 0) {
+    statistics <- "<other>"
+  }
+  if (!all(statistics %in% known)) {
+    cli::cli_abort(
+      c(
+        "{.arg statistics} must be some of {.val {known}}.",
+        i = "For others, use {.fn modelsummary::datasummary}."
+      ),
+      call = call
+    )
+  }
+  unique(statistics)
+}
+
+# One name of a variable. Models are checked later, once their data is read
+check_column <- function(name, x, arg, call = rlang::caller_env()) {
+  if (is.null(name)) {
+    return(NULL)
+  }
+  if (!rlang::is_string(name)) {
+    cli::cli_abort(
+      c(
+        "{.arg {arg}} must be the name of one variable.",
+        i = "Write {.code {arg} = \"gender\"}."
+      ),
+      call = call
+    )
+  }
+  if (is.data.frame(x) && !name %in% names(x)) {
+    cli::cli_abort(
+      "{.arg {arg}}: {.val {name}} is not in the data.",
+      call = call
+    )
+  }
+  name
+}
+
+check_tt_dots <- function(dots, call = rlang::caller_env()) {
+  if (length(dots) > 0 && !rlang::is_named(dots)) {
+    cli::cli_abort(
+      c(
+        "Arguments for {.fn tinytable::tt} need a name.",
+        i = "Write, for example, {.code width = 0.8}."
+      ),
+      call = call
+    )
+  }
+}
+
 check_digits <- function(digits, call = rlang::caller_env()) {
   if (!rlang::is_integerish(digits, n = 1, finite = TRUE) || digits < 0) {
     cli::cli_abort(

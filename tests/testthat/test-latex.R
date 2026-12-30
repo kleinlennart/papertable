@@ -47,3 +47,29 @@ test_that("the preamble lines in the file are enough for styled tables", {
     expect_contains(list.files(folder), "paper.pdf")
   }
 })
+
+test_that("a descriptive table compiles with both engines", {
+  skip_on_cran()
+  skip_if_no_program("lualatex", "pdflatex", "pdftotext")
+  data <- survey(mpg = mpg - 25)
+  table <- desc_table(
+    data,
+    gaps_labels,
+    by = "gender",
+    note = "*Note:* 32 cars & 100% of them."
+  )
+
+  folders <- in_folders(c("lualatex", "pdflatex"), "paper.tex", \(engine) {
+    suppressMessages(save_tex(table, "tables/cars.tex"))
+    args <- c("-interaction=nonstopmode", "-halt-on-error", "paper")
+    system2(engine, args, stdout = FALSE)
+  })
+
+  for (folder in folders) {
+    expect_equal(latex_errors(folder), character())
+    text <- pdf_text(file.path(folder, "paper.pdf"))
+    expect_match(text, "Miles per gallon \u2212", fixed = TRUE)
+    expect_match(text, "N 13 19 32", fixed = TRUE)
+    expect_match(text, "32 cars & 100% of them.", fixed = TRUE)
+  }
+})

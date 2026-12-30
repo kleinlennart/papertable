@@ -7,7 +7,7 @@
 save_tex(table, path, overwrite = TRUE)
 }
 \arguments{
-\item{table}{A table from \code{\link[=reg_table]{reg_table()}}, or any other tinytable.}
+\item{table}{A table from \code{\link[=reg_table]{reg_table()}} or \code{\link[=desc_table]{desc_table()}}, or any other tinytable.}
 
 \item{path}{Where to save it, such as \code{"tables/cars.tex"}.}
 

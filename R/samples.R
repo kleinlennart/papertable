@@ -80,7 +80,7 @@ missing_values <- function(model, rows, variables) {
   )
 }
 
-check_samples <- function(models) {
+check_samples <- function(models, describe = FALSE) {
   if (inherits(models, "fixest_multi")) {
     models <- as.list(models)
   }
@@ -88,7 +88,7 @@ check_samples <- function(models) {
     return(invisible())
   }
   if (has_panels(models)) {
-    lapply(models, check_samples)
+    lapply(models, check_samples, describe = describe)
     return(invisible())
   }
   if (!any(vapply(models, drops_rows, NA))) {
@@ -112,6 +112,7 @@ check_samples <- function(models) {
     titles = names(models) %||% sprintf("(%d)", seq_along(models)),
     missing = missing_values(models[[1]], differ, variables),
     variables = variables,
-    data = insight::get_call(models[[1]])$data
+    data = insight::get_call(models[[1]])$data,
+    describe = describe
   )
 }

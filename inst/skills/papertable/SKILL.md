@@ -1,16 +1,17 @@
 ---
 name: papertable
-description: Make regression tables for a LaTeX paper or a Quarto document with the R package papertable. Use when R code calls reg_table() or save_tex(), when the user wants a regression table from lm(), glm(), fixest, or similar models, or when a table in a paper has to be changed or fixed.
+description: Make regression tables and descriptive tables for a LaTeX paper or a Quarto document with the R package papertable. Use when R code calls reg_table(), desc_table(), or save_tex(), when the user wants a regression table from lm(), glm(), fixest, or similar models, or a table that describes the sample or the variables, or when a table in a paper has to be changed or fixed.
 ---
 
-# Regression tables with papertable
+# Tables with papertable
 
-`reg_table()` makes the table and `save_tex()` saves it for LaTeX. Everything else is modelsummary (content) and tinytable (look).
+`reg_table()` makes the regression table, `desc_table()` describes the sample, and `save_tex()` saves it for LaTeX. Everything else is modelsummary (content) and tinytable (look).
 
 This guide is about what the help pages can't tell: how to work, what to ask the user, and what to do when something goes wrong. For arguments and options, read the help of the installed version first, and don't guess:
 
 ```sh
 Rscript -e '?papertable::reg_table' | col -b
+Rscript -e '?papertable::desc_table' | col -b
 Rscript -e '?papertable::save_tex' | col -b
 ```
 
@@ -28,6 +29,13 @@ Rscript -e '?papertable::save_tex' | col -b
 4. Save it with `save_tex()`, or print it in a Quarto chunk.
 5. Compile the paper, and look at the page.
 
+## Describe the sample first
+
+1. Look at the missing values before the models. Which variables have many, and are they missing for the same people?
+2. Make the descriptive table with the data and the models together. It shows whether the people in the models differ from the sample.
+3. Decide with the user which version the paper needs: only the people in the models for a short table, or both. A second one can go into the appendix.
+4. Use one set of `labels` for both tables, with the outcome first.
+
 ## Ask the user
 
 These are choices about the analysis, not about the table:
@@ -35,6 +43,7 @@ These are choices about the analysis, not about the table:
 - **Models, controls, and standard errors.** If they are not clear, ask, and say in `note` what was used.
 - **The reference category.** Suggest the group that the question is about. It should be a clear group, not "other", and not a small one. It is set in the data, before the model, never in the table.
 - **Models with different observations.** If a hint says so, don't just run its code: dropping rows changes the results of the other models. Show the user which variables have missing values and how many rows it costs. The choice is theirs: the same observations for all models, no variable with many missing values, or different samples with a reason in the text.
+- **Survey weights.** Without them, the table shows who took part. With them, it estimates the population. Both can be right, so ask which one the text is about.
 - **What to leave out of a table that is too long.** Dropping a row hides a result. One row for the controls at least tells readers that they are in the model, and the full table can go into the appendix.
 
 In the text, remember that the stars compare each level with the reference, not the levels with each other.
