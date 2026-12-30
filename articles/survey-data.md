@@ -156,7 +156,7 @@ years,
 [`reg_table()`](https://kleinlennart.github.io/papertable/reference/reg_table.html)
 says:
 
-    ℹ Too small for the number of decimals: "Age squared".
+    ℹ Too small for the number of decimals: "Age squared". [rounds-to-zero]
       Use a larger unit before the model, such as income in 1,000 dollars, age in
       decades, or population in millions.
 

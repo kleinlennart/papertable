@@ -130,20 +130,24 @@ births_table <- reg_table(
   births,
   c(education = "Education", age = "Age (years)")
 )
-#> ! The reference for "education" is a small group: "0-5yrs" (4.8% of the data).
+#> ! The reference for `education` is a small group: "0-5yrs" (4.8% of the data).
+#>   [small-reference]
 #> ℹ Every coefficient is a comparison with it.
 #> ℹ Which group fits depends on the research question.
 #> ℹ The largest others: "6-11yrs" (48.4%) and "12+ yrs" (46.8%).
-#> ℹ Set the reference before the model:
-#>   mutate(education = fct_relevel(education, <reference>))
+#> ℹ Set the reference, and fit the model again:
+#> 
+#>   infert <- infert |>
+#>     mutate(education = fct_relevel(education, <reference>))
 ```
 
 The table is made anyway. Other hints are about models that don’t use
 the same observations, levels that look like codes, numbers that are too
 small, or a label that is in none of the models. They are for you, not
 for your readers: in Quarto, they appear in the terminal, never in the
-document. See [more
-examples](https://kleinlennart.github.io/papertable/articles/categorical-variables.html).
+document. See [all
+hints](https://kleinlennart.github.io/papertable/articles/hints.html),
+each with a small example.
 
 ## Details it gets right
 
@@ -155,17 +159,20 @@ packages too, but here it is the default:
   [{stargazer}](https://cran.r-project.org/package=stargazer) and
   [`fixest::etable()`](https://lrberge.github.io/fixest/reference/etable.html),
   one star means *p* \< .1 unless you change it.
-- **A proper line for the stars:** \* *p* \< .05; \*\* *p* \< .01;
-  \*\*\* *p* \< .001 (two-tailed). The *p* is in italics, there is no
-  zero before the point, and the line follows when you change `stars`.
-- **Source and note as APSA asks:** each on its own line, with *Source:*
-  and *Note:* in italics. The line for the stars always comes last.
+- **Notes as APSA asks:** *Source:* and *Note:* in italics, each on its
+  own line, and the stars last: \* *p* \< .05; \*\* *p* \< .01; \*\*\*
+  *p* \< .001 (two-tailed). There is no zero before the point, and the
+  line follows when you change `stars`.
 - **A real minus sign:** −5.344, not -5.344 with a hyphen.
 - **No 0.000:** a coefficient that is too small for three decimals shows
   as \< 0.001, and a message suggests a larger unit. A small *p*-value
   is \< .001.
 - **Consistent numbers:** three decimals for coefficients (0.040, not
-  0.04), two for R², and a comma in large numbers (27,360).
+  0.04), two for R², means, and standard deviations, one for
+  percentages, and a comma in large numbers (27,360). The minimum and
+  maximum of whole numbers have no decimals.
+- **Standard errors where they belong:** each one is close to its
+  coefficient, with more space before the next row.
 - **Only the rows you need:** coefficients you have named, fixed
   effects, *N*, and R². No AIC, BIC, F, or RMSE unless you ask.
 - **Categories with their reference:** one label, `region = "Region"`,
@@ -174,6 +181,11 @@ packages too, but here it is the default:
   example](https://kleinlennart.github.io/papertable/articles/categorical-variables.html).
 - **Readable fixed effects:** “Year fixed effects: Yes” by itself, not
   `FE: year` and an X.
+- **Numbers and categories kept apart:** a descriptive table shows the
+  mean and standard deviation of numbers in one part, and *n* and % of
+  categories in another, each with its own headings.
+- ***n* is not *N*:** *N* is the total, *n* is the number for one
+  variable or category.
 - **Special characters are safe:** a `%`, `&`, or `_` in a label or note
   doesn’t break the LaTeX document.
 - **No guessing about the preamble:**
@@ -321,7 +333,7 @@ Copy these lines into the `AGENTS.md` or `CLAUDE.md` of your paper:
 
 The file is a short guide for agents that comes with the package.
 
-## Thanks
+## Acknowledgments
 
 {papertable} is a thin layer on top of other people’s work:
 
@@ -335,6 +347,11 @@ The file is a short guide for agents that comes with the package.
   [easystats](https://easystats.github.io/easystats/) team: Daniel
   Lüdecke, Dominique Makowski, Mattan S. Ben-Shachar, Indrajeet Patil,
   and [many others](https://github.com/easystats).
+- The hints are partly inspired by [Correct, transparent, and
+  reproducible data
+  agents](https://opensource.posit.co/blog/2026-10-09_ai-newsletter/) by
+  Sara Altman and Simon Couch at Posit. One of its principles is “Help
+  the agent be correct”.
 
 # Package index
 
@@ -349,10 +366,12 @@ The file is a short guide for agents that comes with the package.
 
 # Articles
 
-### Articles
+### Getting started
 
 - [An example with survey
   data](https://kleinlennart.github.io/papertable/articles/survey-data.md):
+
+### Articles
 
 - [Know your
   sample](https://kleinlennart.github.io/papertable/articles/know-your-sample.md):
@@ -367,3 +386,9 @@ The file is a short guide for agents that comes with the package.
   How to show a categorical variable in a regression table: choose the
   reference category, name it in the table, and group the levels under a
   heading.
+
+- [All
+  hints](https://kleinlennart.github.io/papertable/articles/hints.md):
+
+  Every hint that papertable gives, with a small example: what it says,
+  when it appears, and the code that fixes the problem.

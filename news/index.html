@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">papertable</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -15,12 +15,15 @@
     </button>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
-      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/survey-data.html">Getting Started</a></li>
+<li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/survey-data.html">An example with survey data</a></li>
-    <li><a class="dropdown-item" href="../articles/know-your-sample.html">Know your sample</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/know-your-sample.html">Know your sample</a></li>
     <li><a class="dropdown-item" href="../articles/categorical-variables.html">Regions, education, and other categories</a></li>
+    <li><a class="dropdown-item" href="../articles/hints.html">All hints</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -40,9 +43,18 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/kleinlennart/papertable/blob/v0.3.0/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/kleinlennart/papertable/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="papertable-development-version">papertable (development version)<a class="anchor" aria-label="anchor" href="#papertable-development-version"></a></h2>
+<ul><li>Each hint has an ID, such as <code>small-reference</code>, at the end of its first line. In terminals that support it, a click opens the example on a new page, <a href="https://kleinlennart.github.io/papertable/articles/hints.html">All hints</a>.</li>
+<li>Hints show their code with colors and with space around it, so that it is easy to copy. Code that changes the data is now complete, with the name of the data.</li>
+<li>
+<code><a href="../reference/desc_table.html">desc_table()</a></code> no longer compares the models with data that they don’t come from.</li>
+<li>
+<code><a href="../reference/reg_table.html">reg_table()</a></code> no longer says that a categorical variable is in no model if the table has several panels.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.3.0" id="papertable-030">papertable 0.3.0<a class="anchor" aria-label="anchor" href="#papertable-030"></a></h2>
 <ul><li>

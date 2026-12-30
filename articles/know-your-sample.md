@@ -289,13 +289,17 @@ values.
 makes the table anyway, but tells you:
 
     ! The models don't use the same observations: 1,750 in "(1)"; 1,704 in "(2)".
-    ℹ Values are missing in: income (46).
+      [different-samples]
+    ℹ Values are missing in: `income` (46).
     ℹ So a coefficient can also change because of the sample, not only because of
       the other variables. If different samples are what you want, say why in the
       text.
     ℹ To compare the models, fit all of them to the same data:
+
       model_data <- drop_na(chile, yes, age, sex, education, income)
-      More: https://kleinlennart.github.io/papertable/articles/know-your-sample.html
+
+    ℹ Read more: Know your sample
+      (<https://kleinlennart.github.io/papertable/articles/know-your-sample.html>)
 
 Why does that matter? The coefficient of postsecondary education is
 −0.816 in model 1, but −1.125 in model 2. This could have two reasons:

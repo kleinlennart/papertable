@@ -1,0 +1,242 @@
+---
+title: "Regions, education, and other categories"
+description: "How to show a categorical variable in a regression table: choose the reference category, name it in the table, and group the levels under a heading."
+format:
+  html:
+    toc: true
+    code-link: true
+# Only HTML here: pkgdown renders every format, and its CI job has no LaTeX.
+# For a PDF: quarto render categorical-variables.qmd --to pdf
+---
+
+A region has no number, so a regression model can't use it directly. R compares the regions instead: one of them is the reference category, and every other region gets a coefficient for its difference from it. A reader can only understand these numbers if the table names the reference.
+
+`reg_table()` does that by itself. This example shows how to prepare the data for it.
+
+## Who supported Pinochet?
+
+In October 1988, Chile voted on eight more years under Augusto Pinochet. A survey from April and May of that year asked people about their support for the status quo. Did the capital think differently from the rest of the country?
+
+The data come with [{carData}](https://cran.r-project.org/package=carData), so you can run everything here yourself.[^data]
+
+[^data]: To see what each variable means, type `?carData::Chile` in the R console. This opens the help page of the data.
+
+```{r}
+#| label: data
+#| message: false
+library(papertable)
+library(tidyverse)
+
+chile <- carData::Chile |>
+  # Keep people who answered all the questions used here
+  drop_na(statusquo, region, education, age, sex)
+
+chile |>
+  count(region)
+```
+
+The regions are short codes in alphabetical order. R takes the first level as the reference, here `C` for central Chile. That is an accident of the alphabet, not a choice.
+
+## Choose the reference
+
+Pick the reference before you make the model. A good one is:
+
+- **the group your question is about.** To ask how the rest of the country differs from the capital, the capital is the reference.
+- **a clear group.** "Other" or "don't know" mixes different people, and nobody knows what a difference from it means.
+- **not too small.** Every coefficient is a comparison with it, so a small reference makes all of them uncertain.
+
+The last two are advice from Hardy's *Regression with Dummy Variables* ([1993](https://doi.org/10.4135/9781412985628)). Another reference changes the coefficients, but not the model: its predictions and its fit stay the same.
+
+`fct_recode()` gives the levels names that readers understand, and `fct_relevel()` puts them in order. The first one is the reference.
+
+```{r}
+#| label: name-levels
+chile <- chile |>
+  mutate(
+    region = region |>
+      fct_recode(
+        Santiago = "SA",
+        "Metropolitan area" = "M",
+        North = "N",
+        Central = "C",
+        South = "S"
+      ) |>
+      fct_relevel("Santiago", "Metropolitan area", "North", "Central", "South"),
+    education = education |>
+      fct_recode(
+        Primary = "P",
+        Secondary = "S",
+        Postsecondary = "PS"
+      ) |>
+      fct_relevel("Primary", "Secondary", "Postsecondary"),
+    sex = fct_recode(sex, Female = "F", Male = "M"),
+    age = age / 10
+  )
+```
+
+Before the models, look at how many people each level has. `report::report_sample()` shows the share and the number:
+
+```{r}
+#| label: describe-levels
+chile |>
+  select(Region = region, Education = education) |>
+  report::report_sample(n = TRUE)
+```
+
+Only `r sum(chile$region == "Metropolitan area")` people come from the metropolitan area. As the reference, it would make every comparison uncertain, and `reg_table()` would tell you so:
+
+```{r}
+#| label: show-hints
+#| include: false
+# Hints go to the log while a document renders. This puts them on the page.
+show_hints <- function(table) {
+  withr::local_options(knitr.in.progress = NULL)
+  invisible(table)
+}
+```
+
+```{r}
+#| label: hint-small-reference
+#| echo: false
+#| comment: ""
+small <- chile |>
+  mutate(region = fct_relevel(region, "Metropolitan area"))
+show_hints(
+  reg_table(lm(statusquo ~ region, data = small), c(region = "Region"))
+)
+```
+
+So Santiago stays the reference:
+
+```{r}
+#| label: models
+models <- list(
+  "(1)" = lm(statusquo ~ region, data = chile),
+  "(2)" = lm(statusquo ~ region + education, data = chile),
+  "(3)" = lm(statusquo ~ region + education + age + sex, data = chile)
+)
+```
+
+## Name the rows
+
+Without labels, `reg_table()` stops and suggests some:
+
+```{r}
+#| label: suggested-labels
+#| error: true
+reg_table(models)
+```
+
+Copy them, and change the names. A variable needs only one label, however many levels it has.
+
+```{r}
+#| label: labels
+labels <- c(
+  region = "Region",
+  education = "Education",
+  age = "Age (decades)",
+  sex = "Gender"
+)
+
+note <- c(
+  "*Source:* FLACSO/Chile, April and May 1988.",
+  "*Note:* OLS, unweighted. Robust standard errors (HC2). Higher values mean more support for the status quo."
+)
+```
+
+```{r}
+#| label: tbl-status-quo
+#| tbl-cap: "Region, Education, and Support for the Status Quo"
+reg_table(models, labels, note = note, vcov = "HC2")
+```
+
+```{r}
+#| label: check-regions
+#| include: false
+coefs <- map(models, coef)
+regions <- map(coefs, \(x) x[str_starts(names(x), "region")])
+p_regions <- parameters::model_parameters(models[["(3)"]], vcov = "HC2") |>
+  filter(str_starts(Parameter, "region")) |>
+  pull(p)
+stopifnot(
+  "The text no longer fits" = all(unlist(regions) > 0) && all(p_regions < 0.05)
+)
+```
+
+Every number for a region is the difference from Santiago. In all three models, support for the status quo was higher everywhere outside the city. In the south, it was `r sprintf("%.2f", coefs[["(1)"]][["regionSouth"]])` points higher in model 1 and `r sprintf("%.2f", coefs[["(3)"]][["regionSouth"]])` points higher among people of the same education, age, and gender (@tbl-status-quo, model 3). The scale has a standard deviation of about `r round(sd(chile$statusquo))`.
+
+The stars belong to the same comparison. They say whether a region differs from Santiago, not whether the north differs from the south.
+
+A variable with two levels, such as gender, takes one row, which names both.
+
+## A shorter table
+
+With many variables, the rows for the reference take up space. With `include_reference = FALSE`, the heading names it instead:
+
+```{r}
+#| label: tbl-status-quo-short
+#| tbl-cap: "The Same Models, With the Reference in the Heading"
+reg_table(
+  models,
+  labels,
+  note = note,
+  vcov = "HC2",
+  include_reference = FALSE
+)
+```
+
+The [Style Manual](https://connect.apsanet.org/stylemanual/) of the American Political Science Association (APSA) has no rule for reference categories. It asks for a table that makes sense without the text, and it allows a dash in an empty cell.
+
+## Hints while you work
+
+`reg_table()` tells you when something could confuse readers. With the codes from the original data, it says:
+
+```{r}
+#| label: hint-codes
+#| echo: false
+#| comment: ""
+original <- lm(statusquo ~ region, data = carData::Chile)
+show_hints(reg_table(original, labels["region"]))
+```
+
+The table is made anyway. When you render a Quarto document, the hints appear in the terminal, never in the document.
+
+## Without a reference
+
+Some variables have no single reference. In an interaction, such as `region * sex`, the difference between men and women can change from region to region. One label is not enough for that, so a hint lists the rows that need one:
+
+```{r}
+#| label: hint-interaction
+#| echo: false
+#| comment: ""
+interaction <- lm(statusquo ~ region * sex, data = chile)
+show_hints(reg_table(interaction, labels[c("region", "sex")]))
+```
+
+Copy them into `labels`, and write what readers should see:
+
+```{r}
+#| label: interaction-labels
+#| eval: false
+labels <- c(
+  region = "Region",
+  sex = "Gender",
+  "regionMetropolitan area:sexMale" = "Metropolitan area × male",
+  "regionNorth:sexMale" = "North × male",
+  "regionCentral:sexMale" = "Central × male",
+  "regionSouth:sexMale" = "South × male"
+)
+```
+
+An ordered factor has trends instead of a reference. If education were one, the hint would say how to change that:
+
+```{r}
+#| label: hint-ordered
+#| echo: false
+#| comment: ""
+ordered <- chile |>
+  mutate(education = factor(education, ordered = TRUE))
+show_hints(
+  reg_table(lm(statusquo ~ education, data = ordered), labels["education"])
+)
+```

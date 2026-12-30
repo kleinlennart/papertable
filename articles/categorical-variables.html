@@ -28,7 +28,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">papertable</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -37,13 +37,16 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
+<li class="nav-item"><a class="nav-link" href="../articles/survey-data.html">Getting Started</a></li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/survey-data.html">An example with survey data</a></li>
-    <li><a class="dropdown-item" href="../articles/know-your-sample.html">Know your sample</a></li>
+<li><a class="dropdown-item" href="../articles/know-your-sample.html">Know your sample</a></li>
     <li><a class="dropdown-item" href="../articles/categorical-variables.html">Regions, education, and other categories</a></li>
+    <li><a class="dropdown-item" href="../articles/hints.html">All hints</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -74,7 +77,7 @@
 
 
 
-      <small class="dont-index">Source: <a href="https://github.com/kleinlennart/papertable/blob/v0.3.0/vignettes/articles/categorical-variables.qmd" class="external-link"><code>vignettes/articles/categorical-variables.qmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/kleinlennart/papertable/blob/main/vignettes/articles/categorical-variables.qmd" class="external-link"><code>vignettes/articles/categorical-variables.qmd</code></a></small>
       <div class="d-none name"><code></code></div>
     </div>
 
@@ -171,14 +174,16 @@ Education [Postsecondary], %, n  |  17.1, 458</code></pre>
 <p>Only 100 people come from the metropolitan area. As the reference, it would make every comparison uncertain, and <code><a href="https://kleinlennart.github.io/papertable/reference/reg_table.html">reg_table()</a></code> would tell you so:</p>
 <div class="cell">
 <div class="cell-output cell-output-stderr">
-<pre><code>! The reference for "region" is a small group: "Metropolitan area" (3.7% of the
-  data).
+<pre><code>! The reference for `region` is a small group: "Metropolitan area" (3.7% of the
+  data). [small-reference]
 ℹ Every coefficient is a comparison with it.
 ℹ Which group fits depends on the research question.
 ℹ The largest others: "Santiago" (35.5%), "South" (26.5%), "Central" (22.3%),
   and "North" (12.0%).
-ℹ Set the reference before the model:
-  mutate(region = fct_relevel(region, &lt;reference&gt;))</code></pre>
+ℹ Set the reference, and fit the model again:
+
+  small &lt;- small |&gt;
+    mutate(region = fct_relevel(region, &lt;reference&gt;))</code></pre>
 </div>
 </div>
 <p>So Santiago stays the reference:</p>
@@ -235,29 +240,29 @@ Table 1: Region, Education, and Support for the Status Quo
 <script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.js"></script><script>
       // The table is complete without scripts. Only adapt rules to live theme changes.
       if (window.TinyTableRules) {
-        window.TinyTableRules.tables.add("tinytable_r2ao5qdjs2d75v88fqzq");
+        window.TinyTableRules.tables.add("tinytable_ab8ptnafs1x4zk6a6cbc");
         window.addEventListener("load", window.TinyTableRules.watch, { once: true });
       }
     </script><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.css">
 <style>
-    #tinytable_r2ao5qdjs2d75v88fqzq td.tinytable_css_1, #tinytable_r2ao5qdjs2d75v88fqzq th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
-    #tinytable_r2ao5qdjs2d75v88fqzq td.tinytable_css_2, #tinytable_r2ao5qdjs2d75v88fqzq th.tinytable_css_2 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center; padding-top: 0 }
-    #tinytable_r2ao5qdjs2d75v88fqzq td.tt-s3, #tinytable_r2ao5qdjs2d75v88fqzq th.tt-s3 { position: relative; text-align: center; padding-top: 0 }
-    #tinytable_r2ao5qdjs2d75v88fqzq td.tt-s4, #tinytable_r2ao5qdjs2d75v88fqzq th.tt-s4 { position: relative; text-align: center; padding-bottom: 0 }
-    #tinytable_r2ao5qdjs2d75v88fqzq td.tt-s5, #tinytable_r2ao5qdjs2d75v88fqzq th.tt-s5 { position: relative; text-align: center }
-    #tinytable_r2ao5qdjs2d75v88fqzq td.tinytable_css_6, #tinytable_r2ao5qdjs2d75v88fqzq th.tinytable_css_6 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
-    #tinytable_r2ao5qdjs2d75v88fqzq td.tinytable_css_7, #tinytable_r2ao5qdjs2d75v88fqzq th.tinytable_css_7 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
-    #tinytable_r2ao5qdjs2d75v88fqzq td.tinytable_css_8, #tinytable_r2ao5qdjs2d75v88fqzq th.tinytable_css_8 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left; padding-top: 0 }
-    #tinytable_r2ao5qdjs2d75v88fqzq td.tt-s9, #tinytable_r2ao5qdjs2d75v88fqzq th.tt-s9 { position: relative; text-align: left; padding-top: 0 }
-    #tinytable_r2ao5qdjs2d75v88fqzq td.tt-s10, #tinytable_r2ao5qdjs2d75v88fqzq th.tt-s10 { position: relative; text-align: left; padding-bottom: 0 }
-    #tinytable_r2ao5qdjs2d75v88fqzq td.tt-s11, #tinytable_r2ao5qdjs2d75v88fqzq th.tt-s11 { position: relative; text-align: left; padding-left: 1em; padding-top: 0 }
-    #tinytable_r2ao5qdjs2d75v88fqzq td.tt-s12, #tinytable_r2ao5qdjs2d75v88fqzq th.tt-s12 { position: relative; text-align: left; padding-left: 1em; padding-bottom: 0 }
-    #tinytable_r2ao5qdjs2d75v88fqzq td.tt-s13, #tinytable_r2ao5qdjs2d75v88fqzq th.tt-s13 { position: relative; text-align: left; padding-left: 1em }
-    #tinytable_r2ao5qdjs2d75v88fqzq td.tt-s14, #tinytable_r2ao5qdjs2d75v88fqzq th.tt-s14 { position: relative; text-align: left }
-    #tinytable_r2ao5qdjs2d75v88fqzq td.tinytable_css_15, #tinytable_r2ao5qdjs2d75v88fqzq th.tinytable_css_15 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
+    #tinytable_ab8ptnafs1x4zk6a6cbc td.tinytable_css_1, #tinytable_ab8ptnafs1x4zk6a6cbc th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
+    #tinytable_ab8ptnafs1x4zk6a6cbc td.tinytable_css_2, #tinytable_ab8ptnafs1x4zk6a6cbc th.tinytable_css_2 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center; padding-top: 0 }
+    #tinytable_ab8ptnafs1x4zk6a6cbc td.tt-s3, #tinytable_ab8ptnafs1x4zk6a6cbc th.tt-s3 { position: relative; text-align: center; padding-top: 0 }
+    #tinytable_ab8ptnafs1x4zk6a6cbc td.tt-s4, #tinytable_ab8ptnafs1x4zk6a6cbc th.tt-s4 { position: relative; text-align: center; padding-bottom: 0 }
+    #tinytable_ab8ptnafs1x4zk6a6cbc td.tt-s5, #tinytable_ab8ptnafs1x4zk6a6cbc th.tt-s5 { position: relative; text-align: center }
+    #tinytable_ab8ptnafs1x4zk6a6cbc td.tinytable_css_6, #tinytable_ab8ptnafs1x4zk6a6cbc th.tinytable_css_6 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
+    #tinytable_ab8ptnafs1x4zk6a6cbc td.tinytable_css_7, #tinytable_ab8ptnafs1x4zk6a6cbc th.tinytable_css_7 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
+    #tinytable_ab8ptnafs1x4zk6a6cbc td.tinytable_css_8, #tinytable_ab8ptnafs1x4zk6a6cbc th.tinytable_css_8 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left; padding-top: 0 }
+    #tinytable_ab8ptnafs1x4zk6a6cbc td.tt-s9, #tinytable_ab8ptnafs1x4zk6a6cbc th.tt-s9 { position: relative; text-align: left; padding-top: 0 }
+    #tinytable_ab8ptnafs1x4zk6a6cbc td.tt-s10, #tinytable_ab8ptnafs1x4zk6a6cbc th.tt-s10 { position: relative; text-align: left; padding-bottom: 0 }
+    #tinytable_ab8ptnafs1x4zk6a6cbc td.tt-s11, #tinytable_ab8ptnafs1x4zk6a6cbc th.tt-s11 { position: relative; text-align: left; padding-left: 1em; padding-top: 0 }
+    #tinytable_ab8ptnafs1x4zk6a6cbc td.tt-s12, #tinytable_ab8ptnafs1x4zk6a6cbc th.tt-s12 { position: relative; text-align: left; padding-left: 1em; padding-bottom: 0 }
+    #tinytable_ab8ptnafs1x4zk6a6cbc td.tt-s13, #tinytable_ab8ptnafs1x4zk6a6cbc th.tt-s13 { position: relative; text-align: left; padding-left: 1em }
+    #tinytable_ab8ptnafs1x4zk6a6cbc td.tt-s14, #tinytable_ab8ptnafs1x4zk6a6cbc th.tt-s14 { position: relative; text-align: left }
+    #tinytable_ab8ptnafs1x4zk6a6cbc td.tinytable_css_15, #tinytable_ab8ptnafs1x4zk6a6cbc th.tinytable_css_15 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
     </style>
 <div class="container">
-      <table class="table tinytable" id="tinytable_r2ao5qdjs2d75v88fqzq" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+      <table class="table tinytable" id="tinytable_ab8ptnafs1x4zk6a6cbc" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
 <thead><tr>
 <th scope="col" data-row="0" data-col="1" class="tinytable_css_15"></th>
                 <th scope="col" data-row="0" data-col="2" class="tinytable_css_6">(1)</th>
@@ -436,28 +441,28 @@ Table 2: The Same Models, With the Reference in the Heading
 <script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.js"></script><script>
       // The table is complete without scripts. Only adapt rules to live theme changes.
       if (window.TinyTableRules) {
-        window.TinyTableRules.tables.add("tinytable_pb7cj8bnjgfjigjokcqa");
+        window.TinyTableRules.tables.add("tinytable_wep4ifyyrtbvrx9kqrco");
         window.addEventListener("load", window.TinyTableRules.watch, { once: true });
       }
     </script><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.css">
 <style>
-    #tinytable_pb7cj8bnjgfjigjokcqa td.tinytable_css_1, #tinytable_pb7cj8bnjgfjigjokcqa th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
-    #tinytable_pb7cj8bnjgfjigjokcqa td.tinytable_css_2, #tinytable_pb7cj8bnjgfjigjokcqa th.tinytable_css_2 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center; padding-top: 0 }
-    #tinytable_pb7cj8bnjgfjigjokcqa td.tt-s3, #tinytable_pb7cj8bnjgfjigjokcqa th.tt-s3 { position: relative; text-align: center; padding-top: 0 }
-    #tinytable_pb7cj8bnjgfjigjokcqa td.tt-s4, #tinytable_pb7cj8bnjgfjigjokcqa th.tt-s4 { position: relative; text-align: center; padding-bottom: 0 }
-    #tinytable_pb7cj8bnjgfjigjokcqa td.tt-s5, #tinytable_pb7cj8bnjgfjigjokcqa th.tt-s5 { position: relative; text-align: center }
-    #tinytable_pb7cj8bnjgfjigjokcqa td.tinytable_css_6, #tinytable_pb7cj8bnjgfjigjokcqa th.tinytable_css_6 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
-    #tinytable_pb7cj8bnjgfjigjokcqa td.tinytable_css_7, #tinytable_pb7cj8bnjgfjigjokcqa th.tinytable_css_7 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
-    #tinytable_pb7cj8bnjgfjigjokcqa td.tinytable_css_8, #tinytable_pb7cj8bnjgfjigjokcqa th.tinytable_css_8 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left; padding-top: 0 }
-    #tinytable_pb7cj8bnjgfjigjokcqa td.tt-s9, #tinytable_pb7cj8bnjgfjigjokcqa th.tt-s9 { position: relative; text-align: left; padding-top: 0 }
-    #tinytable_pb7cj8bnjgfjigjokcqa td.tt-s10, #tinytable_pb7cj8bnjgfjigjokcqa th.tt-s10 { position: relative; text-align: left; padding-bottom: 0 }
-    #tinytable_pb7cj8bnjgfjigjokcqa td.tt-s11, #tinytable_pb7cj8bnjgfjigjokcqa th.tt-s11 { position: relative; text-align: left; padding-left: 1em; padding-top: 0 }
-    #tinytable_pb7cj8bnjgfjigjokcqa td.tt-s12, #tinytable_pb7cj8bnjgfjigjokcqa th.tt-s12 { position: relative; text-align: left; padding-left: 1em; padding-bottom: 0 }
-    #tinytable_pb7cj8bnjgfjigjokcqa td.tt-s13, #tinytable_pb7cj8bnjgfjigjokcqa th.tt-s13 { position: relative; text-align: left }
-    #tinytable_pb7cj8bnjgfjigjokcqa td.tinytable_css_14, #tinytable_pb7cj8bnjgfjigjokcqa th.tinytable_css_14 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
+    #tinytable_wep4ifyyrtbvrx9kqrco td.tinytable_css_1, #tinytable_wep4ifyyrtbvrx9kqrco th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
+    #tinytable_wep4ifyyrtbvrx9kqrco td.tinytable_css_2, #tinytable_wep4ifyyrtbvrx9kqrco th.tinytable_css_2 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center; padding-top: 0 }
+    #tinytable_wep4ifyyrtbvrx9kqrco td.tt-s3, #tinytable_wep4ifyyrtbvrx9kqrco th.tt-s3 { position: relative; text-align: center; padding-top: 0 }
+    #tinytable_wep4ifyyrtbvrx9kqrco td.tt-s4, #tinytable_wep4ifyyrtbvrx9kqrco th.tt-s4 { position: relative; text-align: center; padding-bottom: 0 }
+    #tinytable_wep4ifyyrtbvrx9kqrco td.tt-s5, #tinytable_wep4ifyyrtbvrx9kqrco th.tt-s5 { position: relative; text-align: center }
+    #tinytable_wep4ifyyrtbvrx9kqrco td.tinytable_css_6, #tinytable_wep4ifyyrtbvrx9kqrco th.tinytable_css_6 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
+    #tinytable_wep4ifyyrtbvrx9kqrco td.tinytable_css_7, #tinytable_wep4ifyyrtbvrx9kqrco th.tinytable_css_7 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
+    #tinytable_wep4ifyyrtbvrx9kqrco td.tinytable_css_8, #tinytable_wep4ifyyrtbvrx9kqrco th.tinytable_css_8 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left; padding-top: 0 }
+    #tinytable_wep4ifyyrtbvrx9kqrco td.tt-s9, #tinytable_wep4ifyyrtbvrx9kqrco th.tt-s9 { position: relative; text-align: left; padding-top: 0 }
+    #tinytable_wep4ifyyrtbvrx9kqrco td.tt-s10, #tinytable_wep4ifyyrtbvrx9kqrco th.tt-s10 { position: relative; text-align: left; padding-bottom: 0 }
+    #tinytable_wep4ifyyrtbvrx9kqrco td.tt-s11, #tinytable_wep4ifyyrtbvrx9kqrco th.tt-s11 { position: relative; text-align: left; padding-left: 1em; padding-top: 0 }
+    #tinytable_wep4ifyyrtbvrx9kqrco td.tt-s12, #tinytable_wep4ifyyrtbvrx9kqrco th.tt-s12 { position: relative; text-align: left; padding-left: 1em; padding-bottom: 0 }
+    #tinytable_wep4ifyyrtbvrx9kqrco td.tt-s13, #tinytable_wep4ifyyrtbvrx9kqrco th.tt-s13 { position: relative; text-align: left }
+    #tinytable_wep4ifyyrtbvrx9kqrco td.tinytable_css_14, #tinytable_wep4ifyyrtbvrx9kqrco th.tinytable_css_14 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
     </style>
 <div class="container">
-      <table class="table tinytable" id="tinytable_pb7cj8bnjgfjigjokcqa" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+      <table class="table tinytable" id="tinytable_wep4ifyyrtbvrx9kqrco" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
 <thead><tr>
 <th scope="col" data-row="0" data-col="1" class="tinytable_css_14"></th>
                 <th scope="col" data-row="0" data-col="2" class="tinytable_css_6">(1)</th>
@@ -607,15 +612,18 @@ Table 2: The Same Models, With the Reference in the Heading
 <p><code><a href="https://kleinlennart.github.io/papertable/reference/reg_table.html">reg_table()</a></code> tells you when something could confuse readers. With the codes from the original data, it says:</p>
 <div class="cell">
 <div class="cell-output cell-output-stderr">
-<pre><code>! The levels of "region" look like codes: "C", "M", "N", "S", and "SA".
-ℹ Give them names before the model:
-  mutate(region = fct_recode(region,
-    &lt;name&gt; = "C",
-    &lt;name&gt; = "M",
-    &lt;name&gt; = "N",
-    &lt;name&gt; = "S",
-    &lt;name&gt; = "SA"
-  ))</code></pre>
+<pre><code>! The levels of `region` look like codes: "C", "M", "N", "S", and "SA".
+  [level-codes]
+ℹ Give them names, and fit the model again:
+
+  &lt;data&gt; &lt;- carData::Chile |&gt;
+    mutate(region = fct_recode(region,
+      &lt;name&gt; = "C",
+      &lt;name&gt; = "M",
+      &lt;name&gt; = "N",
+      &lt;name&gt; = "S",
+      &lt;name&gt; = "SA"
+    ))</code></pre>
 </div>
 </div>
 <p>The table is made anyway. When you render a Quarto document, the hints appear in the terminal, never in the document.</p>
@@ -625,8 +633,9 @@ Table 2: The Same Models, With the Reference in the Heading
 <div class="cell">
 <div class="cell-output cell-output-stderr">
 <pre><code>! The models have an interaction that is not in the table.
-ℹ Without it, the rows of its variables are easy to misread. Add a label for
-  each part:
+  [missing-interaction]
+ℹ Without it, the rows of its variables are easy to misread. Add to `labels`:
+
   "regionMetropolitan area:sexMale" = &lt;label&gt;,
   "regionNorth:sexMale" = &lt;label&gt;,
   "regionCentral:sexMale" = &lt;label&gt;,
@@ -648,9 +657,12 @@ Table 2: The Same Models, With the Reference in the Heading
 <p>An ordered factor has trends instead of a reference. If education were one, the hint would say how to change that:</p>
 <div class="cell">
 <div class="cell-output cell-output-stderr">
-<pre><code>! "education" is ordered, so the model has trends instead of a reference.
-ℹ To compare the levels with a reference, change it before the model:
-  mutate(education = factor(education, ordered = FALSE))</code></pre>
+<pre><code>! `education` is ordered, so the model has trends instead of a reference.
+  [ordered-factor]
+ℹ To compare the levels with a reference, change it, and fit the model again:
+
+  ordered &lt;- ordered |&gt;
+    mutate(education = factor(education, ordered = FALSE))</code></pre>
 </div>
 </div>
 </section><script id="quarto-html-after-body" type="application/javascript">
